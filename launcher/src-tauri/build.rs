@@ -28,8 +28,12 @@ fn main() {
         .unwrap_or_default();
 
     println!("cargo:rustc-env=DISCORD_CLIENT_ID={}", get("DISCORD_CLIENT_ID"));
-    let backend = get("SWIFT_BACKEND_URL");
-    if !backend.is_empty() {
+    // Public address of the Nocturne online service. Set SWIFT_BACKEND_URL=off for a build without it.
+    let backend = match get("SWIFT_BACKEND_URL") {
+        s if s.is_empty() => "https://api.nocturneclient.fr".to_string(),
+        s => s,
+    };
+    if backend != "off" {
         println!("cargo:rustc-env=SWIFT_BACKEND_URL={backend}");
     }
     println!("cargo:rerun-if-env-changed=SWIFT_BACKEND_URL");
