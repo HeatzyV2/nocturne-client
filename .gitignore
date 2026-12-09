@@ -46,3 +46,5 @@ launcher/backend/data/
 *.db
 .env
 launcher/backend/dist.zip
+
+.claude/

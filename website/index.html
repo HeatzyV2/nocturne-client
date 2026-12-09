@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nocturne Client — le client PvP de Minecraft 1.21.11</title>
+  <meta name="description" content="Nocturne Client : 52 modules PvP et confort, une interface soignée, des capes et des emotes partagées. Mod Fabric gratuit pour Minecraft 1.21.11.">
+  <meta name="theme-color" content="#07080f">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/logo-512.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Nocturne Client">
+  <meta property="og:description" content="Le client PvP Fabric pour Minecraft 1.21.11. La nuit t'appartient.">
+  <meta property="og:image" content="https://nocturneclient.fr/assets/img/menu.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="assets/fonts/geist_semibold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="aurora" aria-hidden="true"><span></span><span></span></div>
+
+  <header class="top" id="top">
+    <a class="brand" href="#top" aria-label="Nocturne Client, accueil">
+      <img src="assets/favicon.svg" alt="" width="36" height="36">
+      <span><b>Nocturne</b><small>Client</small></span>
+    </a>
+    <nav class="links" id="links" aria-label="Sections">
+      <a href="#mod">Le mod</a>
+      <a href="#style">Style</a>
+      <a href="#online">En ligne</a>
+      <a href="#launcher">Launcher</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="#telecharger">Télécharger</a>
+    <button class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot"></span> Minecraft 1.21.11 · Fabric</p>
+        <h1>La nuit<br><em>t'appartient.</em></h1>
+        <p class="lead">Nocturne Client, c'est 52 modules PvP et confort dans une interface pensée au pixel près. Ajoute des capes, un badge et des emotes partagées avec les autres joueurs Nocturne.</p>
+        <div class="cta">
+          <a class="btn btn-primary btn-lg" href="#telecharger" data-latest-link>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
+            Télécharger <span class="ver" data-latest-version></span>
+          </a>
+          <a class="btn btn-ghost btn-lg" href="#mod">Découvrir</a>
+        </div>
+        <ul class="trust">
+          <li>Gratuit</li><li>100 % côté client</li><li>Aucune automatisation</li>
+        </ul>
+      </div>
+      <div class="hero-shot">
+        <div class="moon" aria-hidden="true"></div>
+        <figure class="frame tilt">
+          <img src="assets/img/menu.jpg" width="1600" height="900" alt="Le menu principal de Nocturne : ciel étoilé, lune et ton skin en 3D">
+        </figure>
+      </div>
+      <svg class="ridges" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 140 C160 90 280 150 420 118 S700 60 860 110 1180 70 1440 120 V220 H0Z" fill="#12132a"/>
+        <path d="M0 175 C200 140 320 190 520 160 S860 130 1040 165 1300 140 1440 160 V220 H0Z" fill="#0b0c18"/>
+        <path d="M0 205 C240 185 420 215 700 196 S1150 185 1440 200 V220 H0Z" fill="#07080f"/>
+      </svg>
+    </section>
+
+    <section class="stats" aria-label="En chiffres">
+      <div><b data-count="52">52</b><span>modules</span></div>
+      <div><b data-count="14">14</b><span>palettes</span></div>
+      <div><b data-count="22">22</b><span>couteaux</span></div>
+      <div><b>0</b><span>paquet en plus</span></div>
+    </section>
+
+    <section id="mod" class="section">
+      <div class="head reveal">
+        <p class="kicker">Le mod</p>
+        <h2>Tout ce qu'il faut.<br>Rien de trop.</h2>
+        <p>Combat, visuel, utilitaires : chaque module s'active en un clic et se règle en direct, avec un aperçu sous les yeux.</p>
+      </div>
+      <figure class="frame wide reveal">
+        <img src="assets/img/modules.jpg" width="1600" height="900" loading="lazy" alt="La page Combat de l'interface Nocturne avec les réglages du réticule">
+      </figure>
+      <div class="cards">
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="m14.5 17.5 3 3 3-3-3-3M13 19l6-6M3 3l7 7M3 3h4M3 3v4m11.5-.5L21 3m0 0h-4m4 0v4M6.5 17.5l-3 3"/></svg></div>
+          <h3>Combat</h3>
+          <p>CPS, keystrokes, réticule en 5 styles, combos, indicateur d'attaque, état de l'armure, compteur d'objets, reach, totems…</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></div>
+          <h3>Visuel</h3>
+          <p>Fullbright, zoom fluide, nametags, particules filtrées, contour de bloc, reflets, lucioles, ciel personnalisé, motion blur…</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
+          <h3>Utilitaires</h3>
+          <p>Coordonnées avec biome et conversion Nether, FPS, ping, horloge, galerie de captures d'écran intégrée.</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
+          <h3>Recherche partout</h3>
+          <p>Ctrl+F ou commence à taper. Tout se pilote aussi au clavier : Tab, flèches, Ctrl+1 à 9.</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg></div>
+          <h3>Éditeur de HUD</h3>
+          <p>Déplace, redimensionne et aligne chaque élément sur une grille magnétique, en jeu comme depuis le menu.</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 16V8l6-4 6 4v8"/><path d="M10 20v-5h4v5"/></svg></div>
+          <h3>Profils</h3>
+          <p>Un profil par serveur ou par style de jeu : bascule en un clic, sans rien perdre.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="style" class="section alt">
+      <div class="split reveal">
+        <div class="split-copy">
+          <p class="kicker">Personnalisation</p>
+          <h2>Ton ciel,<br>tes couleurs.</h2>
+          <p>14 palettes, de Nocturne à Midnight Gold, ou ta propre couleur. Règle l'échelle, la densité et la vitesse des animations : l'aperçu se met à jour à chaque changement.</p>
+          <ul class="ticks">
+            <li>Polices Geist et Inter, nettes à toutes les tailles</li>
+            <li>Bords d'un pixel exact, courbes anti-aliasées</li>
+            <li>Menu principal maison, ou retour au menu vanilla</li>
+          </ul>
+        </div>
+        <figure class="frame"><img src="assets/img/appearance.jpg" width="1600" height="900" loading="lazy" alt="La page Apparence avec les 14 palettes de couleurs"></figure>
+      </div>
+
+      <div class="split reverse reveal">
+        <div class="split-copy">
+          <p class="kicker">En jeu</p>
+          <h2>Le style,<br>jusque dans la main.</h2>
+          <p>22 modèles de couteaux en 3D avec leurs finitions et animations d'inspection. Ajoute des emotes, des animations de mort, un HUD Spotify avec paroles synchronisées et une vue libre.</p>
+          <div class="chips">
+            <span>Couteaux 3D</span><span>Emotes</span><span>Animations de mort</span><span>Spotify + paroles</span><span>Freelook</span><span>Aura</span><span>Glint perso</span>
+          </div>
+        </div>
+        <figure class="frame"><img src="assets/img/spotify.jpg" width="854" height="480" loading="lazy" alt="Le HUD Spotify en jeu avec la pochette et les paroles"></figure>
+      </div>
+    </section>
+
+    <section id="online" class="section">
+      <div class="head reveal">
+        <p class="kicker">Nocturne Online</p>
+        <h2>Joue avec<br>les autres noctambules.</h2>
+        <p>Avec le launcher Nocturne, ton jeu se connecte au service Nocturne. Tu peux tout couper module par module.</p>
+      </div>
+      <div class="online reveal">
+        <article>
+          <div class="badge-demo"><span class="moon-glyph">☾</span> Steve</div>
+          <h3>Badge Nocturne</h3>
+          <p>Une lune devant le pseudo des joueurs Nocturne, au-dessus de leur tête et dans le tab.</p>
+        </article>
+        <article>
+          <div class="cape-demo" aria-hidden="true"><i></i></div>
+          <h3>Capes</h3>
+          <p>Les capes de ton compte Nocturne, animées comprises, visibles par tous les joueurs Nocturne.</p>
+        </article>
+        <article>
+          <div class="emote-demo" aria-hidden="true"><span>👋</span></div>
+          <h3>Emotes partagées</h3>
+          <p>Tes emotes s'affichent chez les joueurs Nocturne du même serveur, signées par ton compte.</p>
+        </article>
+        <article>
+          <div class="lock-demo" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <h3>Connexion vérifiée</h3>
+          <p>Ton token Minecraft ne quitte jamais ton PC : c'est Mojang qui confirme ton identité au service.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="launcher" class="section alt">
+      <div class="split reveal">
+        <div class="split-copy">
+          <p class="kicker">Launcher <span class="soon">Bientôt</span></p>
+          <h2>Toutes tes instances,<br>un seul endroit.</h2>
+          <p>Le launcher Nocturne installe le mod et Fabric pour toi, le tient à jour tout seul et branche le jeu sur Nocturne Online.</p>
+          <ul class="ticks">
+            <li>Instances séparées : Vanilla, Fabric, Quilt, Forge, NeoForge</li>
+            <li>Mods, shaders et modpacks Modrinth en un clic</li>
+            <li>Points de restauration avant chaque mise à jour</li>
+            <li>Skins, même hors ligne</li>
+          </ul>
+          <a class="btn btn-ghost" href="https://github.com/HeatzyV2/nocturne-client/tree/main/launcher">Voir le code du launcher</a>
+        </div>
+        <figure class="launcher-mock" aria-hidden="true">
+          <div class="lm-bar"><img src="assets/favicon.svg" alt=""><b>Nocturne</b> Client<i></i><i></i><i></i></div>
+          <div class="lm-body">
+            <div class="lm-side"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+            <div class="lm-main">
+              <div class="lm-hero"><img src="assets/img/menu.jpg" alt=""><div><small>Instance</small><b>Nocturne 1.21.11</b><span class="lm-play">JOUER</span></div></div>
+              <div class="lm-cards"><span></span><span></span><span></span></div>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section id="telecharger" class="section">
+      <div class="head reveal center">
+        <p class="kicker">Télécharger</p>
+        <h2>Prêt en une minute.</h2>
+      </div>
+      <div class="downloads">
+        <article class="dl main reveal">
+          <img src="assets/logo-512.png" width="72" height="72" alt="">
+          <h3>Mod Nocturne Client</h3>
+          <p class="meta"><span data-latest-version>Dernière version</span> · Minecraft 1.21.11 · <span data-latest-size>Fabric</span></p>
+          <a class="btn btn-primary btn-lg" data-latest-link href="https://github.com/HeatzyV2/nocturne-client/releases/latest">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
+            Télécharger le .jar
+          </a>
+          <a class="alt" href="https://github.com/HeatzyV2/nocturne-client/releases">Toutes les versions</a>
+        </article>
+        <ol class="steps reveal">
+          <li><b>Installe Fabric Loader</b> 0.20.1 ou plus pour Minecraft 1.21.11 avec <a href="https://fabricmc.net/use/installer/">l'installeur officiel</a>.</li>
+          <li><b>Ajoute Fabric API</b> pour 1.21.11, <a href="https://modrinth.com/mod/fabric-api/versions?g=1.21.11">depuis Modrinth</a>.</li>
+          <li><b>Glisse les deux .jar</b> dans <code>.minecraft/mods</code>.</li>
+          <li><b>Lance le profil Fabric</b> et appuie sur <kbd>Shift droit</kbd> pour ouvrir Nocturne.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="faq" class="section alt faq">
+      <div class="head reveal center">
+        <p class="kicker">FAQ</p>
+        <h2>Questions fréquentes</h2>
+      </div>
+      <div class="qa">
+        <details class="reveal"><summary>Est-ce que je risque un ban ?</summary>
+          <p>Nocturne tourne entièrement côté client. Il n'envoie aucun paquet en plus, n'automatise aucun combat et n'affiche rien que le jeu vanilla ne sache déjà. Chaque serveur a ses propres règles : vérifie-les avant de jouer.</p></details>
+        <details class="reveal"><summary>C'est gratuit ?</summary>
+          <p>Oui, le mod est gratuit.</p></details>
+        <details class="reveal"><summary>Quelle version de Minecraft ?</summary>
+          <p>Minecraft Java 1.21.11 avec Fabric Loader 0.20.1 ou plus et Fabric API. Il faut Java 21, déjà fourni par le launcher Minecraft.</p></details>
+        <details class="reveal"><summary>Est-ce que ça marche avec mes autres mods ?</summary>
+          <p>Il est fait pour cohabiter avec les autres mods Fabric. Si un mod entre en conflit, signale-le dans les <a href="https://github.com/HeatzyV2/nocturne-client/issues">issues GitHub</a>.</p></details>
+        <details class="reveal"><summary>Les capes et le badge marchent sans le launcher ?</summary>
+          <p>Les fonctions en ligne ont besoin du service Nocturne, que le launcher configure tout seul. Sans lui, le mod fonctionne entièrement hors ligne, et les emotes passent par des relais publics.</p></details>
+        <details class="reveal"><summary>Le code est-il ouvert ?</summary>
+          <p>Le code est public sur <a href="https://github.com/HeatzyV2/nocturne-client">GitHub</a> : tu peux le lire et compiler le mod toi-même. La licence reste propriétaire, donc pas de redistribution sans accord.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <a class="brand" href="#top"><img src="assets/favicon.svg" alt="" width="28" height="28"><span><b>Nocturne</b><small>Client</small></span></a>
+    <nav aria-label="Liens">
+      <a href="https://github.com/HeatzyV2/nocturne-client">GitHub</a>
+      <a href="https://github.com/HeatzyV2/nocturne-client/releases">Versions</a>
+      <a href="https://github.com/HeatzyV2/nocturne-client/issues">Signaler un bug</a>
+      <a href="assets/fonts/Geist-OFL.txt">Polices</a>
+    </nav>
+    <p>Nocturne Client n'est pas affilié à Mojang ou Microsoft. Minecraft est une marque de Mojang AB.</p>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
