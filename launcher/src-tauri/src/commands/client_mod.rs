@@ -1037,6 +1037,22 @@ pub async fn import_client_mod_jar(path: String, mc_version: Option<String>) -> 
 
 #[cfg(test)]
 mod tests {
+    /// Live check against the real GitHub releases of the mod (network): `cargo test -- --ignored live_`.
+    #[tokio::test]
+    #[ignore]
+    async fn live_github_release_is_found_for_nocturne_instances() {
+        let r = super::fetch_latest("stable", super::SWIFT_MC_VERSION, std::time::Duration::from_secs(20))
+            .await
+            .expect("GitHub answered")
+            .expect("a release jar for 1.21.11");
+        assert!(r.name.starts_with("nocturne-client-") && r.name.ends_with(".jar"), "{}", r.name);
+        assert!(r.url.starts_with("https://github.com/HeatzyV2/nocturne-client/releases/download/"), "{}", r.url);
+        let bytes = reqwest::get(&r.url).await.unwrap().bytes().await.unwrap();
+        assert_eq!(bytes.len() as u64, r.size);
+        assert_eq!(&bytes[..2], b"PK", "a jar");
+        println!("live release: {} {} ({} bytes)", r.version, r.url, r.size);
+    }
+
     use super::{
         cmp_candidates, is_newer_version, launch_check_due, parse_version_str, pick_release, pick_release_for, version_key,
         versions_to_prune, Candidate, LAUNCH_CHECK_EVERY_SECS,
