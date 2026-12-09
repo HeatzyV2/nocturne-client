@@ -1,0 +1,58 @@
+# HTTPS in front of the Nocturne Client backend.
+#
+# Runs on the machine that hosts the Pterodactyl node (it needs ports 80 and 443).
+# Caddy gets and renews the Let's Encrypt certificate on its own.
+# Replace 127.0.0.1:10049 with the IP:port of the backend's allocation.
+
+api.nocturneclient.fr {
+	encode gzip
+
+	# Share packs and chat images go through here
+	request_body {
+		max_size 512MB
+	}
+
+	reverse_proxy 127.0.0.1:10049 {
+		header_up X-Forwarded-Proto https
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}
+
+# Admin panel: the same backend serves it (it recognises the host). Consider adding basicauth or an
+# access proxy in front: the panel is the control room of the whole platform.
+admin.nocturneclient.fr {
+	encode gzip
+
+	reverse_proxy 127.0.0.1:10049 {
+		header_up X-Forwarded-Proto https
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}
+
+# Optional public file host for uploaded images (set CDN_BASE_URL=https://cdn.nocturneclient.fr).
+# Only the asset files are exposed here.
+cdn.nocturneclient.fr {
+	encode gzip
+
+	@assets path /assets/*
+	handle @assets {
+		rewrite * /cdn{uri}
+		reverse_proxy 127.0.0.1:10049
+	}
+	handle {
+		respond 404
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}

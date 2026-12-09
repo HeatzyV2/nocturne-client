@@ -1,0 +1,680 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+/*
+ * Nocturne Client design tokens.
+ *
+ * Nocturne: periwinkle accent (`swift` token = #8587FF) with a sky-blue second
+ * accent (#65C8F8) on an obsidian / midnight base, like the in-game client. The neutral scale
+ * replaces Tailwind's own so every `neutral-*` class in the app shares it.
+ * Nuxt UI reads the `--ui-*` variables below for all of its components.
+ */
+@theme static {
+	--font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	/* Headings: Inter, heavy. Pixelify stays for the brand mark only (`font-pixel`). */
+	--font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-pixel: 'Pixelify Sans', 'Inter', system-ui, sans-serif;
+	/* Big uppercase headlines on the Home (player name, Play, news titles): condensed and heavy */
+	--font-headline: 'Barlow Condensed', 'Inter', system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+
+	--color-swift-50: #f0f0ff;
+	--color-swift-100: #e3e3ff;
+	--color-swift-200: #cbcbff;
+	--color-swift-300: #aeaffe;
+	--color-swift-400: #9a9bff;
+	--color-swift-500: #8587ff;
+	--color-swift-600: #6c69f2;
+	--color-swift-700: #5a55d6;
+	--color-swift-800: #4a46ad;
+	--color-swift-900: #3e3c88;
+	--color-swift-950: #25234f;
+
+	--color-neutral-50: #f4f4fa;
+	--color-neutral-100: #e6e6f0;
+	--color-neutral-200: #cdcedc;
+	--color-neutral-300: #a8a9bd;
+	--color-neutral-400: #7e8098;
+	--color-neutral-500: #63647a;
+	--color-neutral-600: #4a4b62;
+	--color-neutral-700: #33354a;
+	--color-neutral-800: #202237;
+	--color-neutral-900: #10111b;
+	--color-neutral-950: #09090f;
+
+	/* Soft, rounded surfaces */
+	--radius-xs: 4px;
+	--radius-sm: 6px;
+	--radius-md: 8px;
+	--radius-lg: 10px;
+	--radius-xl: 12px;
+	--radius-2xl: 16px;
+	--radius-3xl: 20px;
+	--radius-4xl: 24px;
+
+	/* Diffuse shadows: depth without hard edges */
+	--shadow-2xs: 0 1px 2px rgb(0 0 0 / 0.35);
+	--shadow-xs: 0 1px 3px rgb(0 0 0 / 0.4);
+	--shadow-sm: 0 2px 8px rgb(0 0 0 / 0.35);
+	--shadow-md: 0 6px 18px rgb(0 0 0 / 0.38);
+	--shadow-lg: 0 10px 30px rgb(0 0 0 / 0.42);
+	--shadow-xl: 0 16px 44px rgb(0 0 0 / 0.46);
+	--shadow-2xl: 0 24px 64px rgb(0 0 0 / 0.5);
+
+	--ease-swift: cubic-bezier(0.2, 0.8, 0.2, 1);
+	/* Slight overshoot, for the one or two moments that deserve it */
+	--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/*
+ * Base tokens = OLED, the default theme: pure black canvas, Nocturne blue accent.
+ * The biome themes further down only set four colours each; the rest of the
+ * scale is derived from them.
+ */
+:root,
+.dark {
+	--sw-canvas: #000000;
+	--sw-stage: #000000;
+	--sw-surface: #0a0a0a;
+	--sw-surface-2: #111111;
+	--sw-surface-3: #1a1a1a;
+	--sw-line: #1c1c1c;
+	--sw-line-soft: #141414;
+	--sw-line-strong: #2a2a2a;
+	--sw-accent: var(--color-swift-500);
+	--sw-accent-hover: #9a9bff;
+	--sw-accent-soft: rgb(133 135 255 / 0.14);
+	/* Secondary accent: non-critical touches only (hover borders, small highlights), never text */
+	--sw-accent-2: #65c8f8;
+	/* Text and icons placed on a solid accent */
+	--sw-accent-fg: #0b0c18;
+	/* How far the CTA gradient darkens the accent (% of accent kept) */
+	--sw-accent-depth: 70%;
+	--sw-success: #6fd8b0;
+	--sw-warning: #f2c46d;
+	--sw-danger: #f27a8a;
+	--sw-radius-panel: 16px;
+
+	/* Kept for components that still read them: now a soft edge, not a hard "side" */
+	--sw-ink: rgb(255 255 255 / 0.06);
+	--sw-block-side: rgb(0 0 0 / 0.35);
+
+	/*
+	 * Accent effects. Derived from --sw-accent so every theme (ember, aurora…)
+	 * gets its own gradient and glow without extra overrides.
+	 */
+	--sw-accent-gradient: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--sw-accent) 78%, #ffffff) 0%,
+		var(--sw-accent) 42%,
+		color-mix(in srgb, var(--sw-accent) var(--sw-accent-depth), #000000) 100%
+	);
+	--sw-accent-glow: 0 0 0 1px color-mix(in srgb, var(--sw-accent) 60%, transparent),
+		0 16px 44px -10px color-mix(in srgb, var(--sw-accent) 75%, transparent);
+
+	/* Frosted glass, for surfaces laid over imagery or the canvas */
+	--sw-glass-bg: rgb(133 135 255 / 0.06);
+	--sw-glass-border: rgb(169 154 255 / 0.16);
+	--sw-glass-blur: 18px;
+
+	--ui-bg: var(--sw-canvas);
+	--ui-bg-muted: var(--sw-surface);
+	--ui-bg-elevated: var(--sw-surface-2);
+	--ui-bg-accented: var(--sw-surface-3);
+	--ui-bg-inverted: var(--color-neutral-50);
+	--ui-border: var(--sw-line);
+	--ui-border-muted: var(--sw-line-soft);
+	--ui-border-accented: var(--sw-line-strong);
+	--ui-border-inverted: var(--color-neutral-50);
+	--ui-text-dimmed: var(--color-neutral-500);
+	/* Lightest shade that keeps 4.5:1 (WCAG AA) on the raised surfaces of every theme */
+	--ui-text-muted: #9ba1ad;
+	--ui-text-toned: var(--color-neutral-300);
+	--ui-text: var(--color-neutral-200);
+	--ui-text-highlighted: #f3f4f6;
+	--ui-text-inverted: var(--color-neutral-950);
+	--ui-primary: var(--sw-accent);
+	--ui-radius: 0.625rem;
+}
+
+/* OLED keeps the base tokens above; the class is kept for the legacy `.oled` hook. */
+
+/* Nocturne — the brand theme: obsidian night with periwinkle moonlight */
+html.theme-swift {
+	--sw-canvas: #07080f;
+	--sw-stage: #0a0c17;
+	--sw-surface: #10111b;
+	--sw-surface-2: #171827;
+	--sw-surface-3: #202237;
+	--sw-line: rgb(169 154 255 / 0.10);
+	--sw-line-soft: rgb(169 154 255 / 0.06);
+	--sw-line-strong: rgb(169 154 255 / 0.18);
+}
+
+/*
+ * Biome themes. Each sets canvas, surface, accent and secondary accent; this
+ * rule derives stage, raised surfaces, lines and accent states from them.
+ * Their accents are light, so text on a solid accent is dark (contrast ≥ 5.4:1
+ * against every accent, where white would drop to 1.6–3.6:1).
+ */
+html.theme-nether,
+html.theme-end,
+html.theme-warden,
+html.theme-plains,
+html.theme-ocean,
+html.theme-desert,
+html.theme-cherry,
+html.theme-lush,
+html.theme-frozen {
+	--sw-stage: color-mix(in srgb, var(--sw-canvas) 55%, var(--sw-surface));
+	--sw-surface-2: color-mix(in srgb, var(--sw-surface), #ffffff 4%);
+	--sw-surface-3: color-mix(in srgb, var(--sw-surface), #ffffff 8%);
+	--sw-line: color-mix(in srgb, var(--sw-surface), #ffffff 8%);
+	--sw-line-soft: color-mix(in srgb, var(--sw-surface), #ffffff 4%);
+	/* Hover and input borders pick up the secondary accent */
+	--sw-line-strong: color-mix(in srgb, var(--sw-surface), var(--sw-accent-2) 38%);
+	--sw-accent-hover: color-mix(in srgb, var(--sw-accent), #ffffff 16%);
+	--sw-accent-soft: color-mix(in srgb, var(--sw-accent) 14%, transparent);
+	--sw-accent-fg: #0b0d12;
+	--sw-accent-depth: 86%;
+}
+
+html.theme-nether {
+	--sw-canvas: #1a0a08;
+	--sw-surface: #2b120e;
+	--sw-accent: #e8590c;
+	--sw-accent-2: #7a1f1f;
+}
+html.theme-end {
+	--sw-canvas: #0f0a1a;
+	--sw-surface: #1c1329;
+	--sw-accent: #b983ff;
+	--sw-accent-2: #e8d77c;
+}
+html.theme-warden {
+	--sw-canvas: #050b10;
+	--sw-surface: #0d1a20;
+	--sw-accent: #4cc9c0;
+	--sw-accent-2: #1e3a3d;
+}
+html.theme-plains {
+	--sw-canvas: #0f140d;
+	--sw-surface: #1a2216;
+	--sw-accent: #7cb342;
+	--sw-accent-2: #d9b26a;
+}
+html.theme-ocean {
+	--sw-canvas: #061a1f;
+	--sw-surface: #0d2a31;
+	--sw-accent: #3ab6b0;
+	--sw-accent-2: #1f5c63;
+}
+html.theme-desert {
+	--sw-canvas: #1a140a;
+	--sw-surface: #2b2213;
+	--sw-accent: #e0a84c;
+	--sw-accent-2: #5c8a3c;
+}
+html.theme-cherry {
+	--sw-canvas: #160e12;
+	--sw-surface: #241620;
+	--sw-accent: #f4a6c1;
+	--sw-accent-2: #8c5a72;
+}
+html.theme-lush {
+	--sw-canvas: #0a140c;
+	--sw-surface: #152418;
+	--sw-accent: #5cd68a;
+	--sw-accent-2: #c97bd1;
+}
+html.theme-frozen {
+	--sw-canvas: #0a1418;
+	--sw-surface: #132229;
+	--sw-accent: #8fd8f0;
+	--sw-accent-2: #3d6b7a;
+}
+
+html,
+body {
+	background: var(--sw-canvas);
+}
+
+
+body {
+	margin: 0;
+	font-family: var(--font-sans);
+	font-size: 14px;
+	line-height: 1.5;
+	color: var(--ui-text);
+	font-feature-settings: 'cv11', 'ss01';
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+.font-display {
+	font-family: var(--font-display);
+	font-weight: 700;
+	letter-spacing: -0.015em;
+}
+
+.font-headline {
+	font-family: var(--font-headline);
+	font-weight: 700;
+	letter-spacing: 0.01em;
+}
+
+/* Brand mark only: the pixel wordmark */
+.font-pixel {
+	font-family: var(--font-pixel);
+	letter-spacing: 0.02em;
+}
+
+::selection {
+	background: color-mix(in srgb, var(--sw-accent) 35%, transparent);
+}
+
+input::placeholder,
+textarea::placeholder {
+	color: var(--color-neutral-600);
+}
+
+:focus-visible {
+	outline: 2px solid var(--sw-accent);
+	outline-offset: 2px;
+}
+
+/* ---------- primitives ---------- */
+
+/*
+ * Nocturne surfaces: soft, rounded panels with a hairline border and a diffuse
+ * shadow. Raised things lift a little and catch the accent on hover.
+ */
+.sw-block {
+	background: var(--sw-surface);
+	border: 1px solid var(--sw-line);
+	border-radius: var(--sw-radius-panel, 16px);
+	box-shadow: var(--shadow-sm);
+}
+.sw-block-flat {
+	background: var(--sw-surface-2);
+	border: 1px solid var(--sw-line);
+	border-radius: var(--sw-radius-panel, 16px);
+}
+.sw-block-interactive {
+	transition: transform 180ms var(--ease-swift), box-shadow 180ms var(--ease-swift), background-color 180ms var(--ease-swift),
+		border-color 180ms var(--ease-swift);
+}
+.sw-block-interactive:hover {
+	background: var(--sw-surface-2);
+	border-color: color-mix(in srgb, var(--sw-accent) 35%, var(--sw-line));
+	transform: translateY(-2px);
+	box-shadow: var(--shadow-md);
+}
+.sw-block-interactive:active {
+	transform: translateY(0);
+	box-shadow: var(--shadow-sm);
+}
+
+/* Page title: the condensed uppercase headline of the Home and Settings */
+.sw-page-title {
+	font-family: var(--font-headline);
+	font-size: 36px;
+	font-weight: 800;
+	line-height: 1;
+	letter-spacing: 0.01em;
+	text-transform: uppercase;
+	color: var(--ui-text-highlighted);
+}
+
+/* Page body: the same width and gutters as the Home */
+.sw-page {
+	margin-inline: auto;
+	max-width: 1320px;
+	padding: clamp(24px, 5vh, 48px) clamp(24px, 4.5vw, 72px) 56px;
+}
+
+/* A label above a group of cards (instance group, worlds of an instance…) */
+.sw-section-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 14px;
+}
+.sw-section-head::after {
+	content: '';
+	height: 1px;
+	flex: 1;
+	background: var(--sw-line);
+}
+
+/* Emphasised name text (nametags, player card) */
+.sw-sign-text {
+	font-family: var(--font-display);
+	font-weight: 700;
+}
+
+/* Primary call to action: solid accent, rounded, with a soft accent glow */
+.sw-chunk {
+	--chunk-bg: var(--sw-accent);
+	--chunk-fg: var(--sw-accent-fg);
+	position: relative;
+	background: var(--chunk-bg);
+	color: var(--chunk-fg);
+	border-radius: 14px;
+	box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08) inset, 0 10px 32px -6px color-mix(in srgb, var(--chunk-bg) 65%, transparent);
+	transform: translateY(0);
+	transition: transform 160ms var(--ease-swift), box-shadow 160ms var(--ease-swift), filter 160ms var(--ease-swift);
+}
+.sw-chunk:not(:disabled):hover {
+	filter: brightness(1.1);
+	transform: translateY(-1px);
+	box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12) inset, 0 14px 40px -6px color-mix(in srgb, var(--chunk-bg) 80%, transparent);
+}
+.sw-chunk:not(:disabled):active {
+	transform: translateY(1px) scale(0.99);
+}
+
+/* Entrances and idle motion */
+@keyframes sw-pop {
+	from { opacity: 0; transform: translateY(8px) scale(0.97); }
+	to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.sw-pop-in {
+	animation: sw-pop 260ms var(--ease-swift) both;
+}
+@keyframes sw-bob {
+	50% { transform: translateY(-4px); }
+}
+.sw-bob {
+	animation: sw-bob 2.4s ease-in-out infinite;
+}
+@keyframes sw-blink {
+	50% { opacity: 0; }
+}
+
+/* Small uppercase section label */
+.sw-eyebrow {
+	font-family: var(--font-sans);
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--ui-text-dimmed);
+}
+
+/* Home: "View all" style links next to a section label */
+.sw-home-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 11.5px;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: color-mix(in srgb, var(--sw-accent), #ffffff 35%);
+	transition: color 160ms var(--ease-swift);
+}
+.sw-home-link:hover {
+	color: var(--ui-text-highlighted);
+}
+
+/* Home: a section with nothing to show yet */
+.sw-home-empty {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 14px 16px;
+	border-radius: 10px;
+	border: 1px dashed var(--sw-line-strong);
+	font-size: 13px;
+	line-height: 1.45;
+	color: var(--ui-text-muted);
+}
+
+/* Panel: the default card */
+.sw-panel {
+	background: var(--sw-surface);
+	border: 1px solid var(--sw-line);
+	box-shadow: var(--shadow-sm);
+	border-radius: var(--sw-radius-panel, 16px);
+}
+
+/* Text or icon on a solid accent background */
+.sw-on-accent {
+	color: var(--sw-accent-fg);
+}
+
+/* Frosted panel laid over imagery or the scene */
+.sw-glass {
+	background: color-mix(in srgb, var(--sw-surface) 72%, transparent);
+	border: 1px solid var(--sw-line-strong);
+	-webkit-backdrop-filter: blur(var(--sw-glass-blur));
+	backdrop-filter: blur(var(--sw-glass-blur));
+}
+
+/* Settings card — padded section container */
+.sw-settings-card {
+	background: var(--sw-surface);
+	border: 1px solid var(--sw-line);
+	box-shadow: var(--shadow-sm);
+	border-radius: var(--sw-radius-panel, 16px);
+	padding: 1.25rem 1.35rem;
+}
+
+/* Settings: the small tile holding a section or row icon */
+.sw-settings-icon {
+	display: flex;
+	width: 38px;
+	height: 38px;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	border-radius: 10px;
+	background: var(--sw-accent-soft);
+	color: var(--sw-accent);
+}
+.sw-settings-icon-sm {
+	width: 32px;
+	height: 32px;
+	border-radius: 9px;
+	background: var(--sw-surface-2);
+	color: var(--ui-text-muted);
+}
+
+/* Settings: a selectable option card (display mode, update channel…) */
+.sw-option {
+	display: block;
+	min-width: 0;
+	border-radius: 12px;
+	border: 1px solid var(--sw-line);
+	background: var(--sw-surface-2);
+	padding: 0.85rem 0.95rem;
+	text-align: left;
+	transition: background-color 160ms var(--ease-swift), border-color 160ms var(--ease-swift), box-shadow 160ms var(--ease-swift);
+}
+.sw-option:not(:disabled):hover {
+	border-color: var(--sw-line-strong);
+	background: var(--sw-surface-3);
+}
+.sw-option:disabled {
+	opacity: 0.5;
+}
+.sw-option.is-active {
+	border-color: var(--sw-accent);
+	background: color-mix(in srgb, var(--sw-accent) 8%, var(--sw-surface-2));
+	box-shadow: 0 0 0 3px var(--sw-accent-soft);
+}
+.sw-option-dot {
+	width: 16px;
+	height: 16px;
+	flex-shrink: 0;
+	border-radius: 999px;
+	border: 2px solid var(--sw-line-strong);
+	transition: border-color 160ms var(--ease-swift), box-shadow 160ms var(--ease-swift);
+}
+.sw-option.is-active .sw-option-dot {
+	border-color: var(--sw-accent);
+	box-shadow: inset 0 0 0 3px var(--sw-surface-2), inset 0 0 0 8px var(--sw-accent);
+}
+
+/* Selectable chip (theme / language) */
+.sw-choice {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	border-radius: 12px;
+	border: 1px solid var(--sw-line);
+	background: var(--sw-surface-2);
+	padding: 0.7rem 0.9rem;
+	text-align: left;
+	transition: background-color 160ms var(--ease-swift), border-color 160ms var(--ease-swift), box-shadow 160ms var(--ease-swift);
+}
+.sw-choice:hover {
+	background: var(--sw-surface-3);
+	border-color: var(--sw-line-strong);
+}
+.sw-choice.is-active {
+	border-color: var(--sw-accent);
+	box-shadow: 0 0 0 3px var(--sw-accent-soft);
+	background: var(--sw-surface-3);
+}
+
+.sw-panel-interactive {
+	transition: border-color 160ms var(--ease-swift), background-color 160ms var(--ease-swift);
+}
+.sw-panel-interactive:hover {
+	background: var(--sw-surface-2);
+	border-color: var(--sw-line-strong);
+}
+
+/* Skeleton block */
+.sw-skeleton {
+	background: var(--sw-surface-3);
+	border-radius: 8px;
+	animation: sw-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes sw-pulse {
+	50% { opacity: 0.45; }
+}
+
+/* Home / hero scene: navy depth, Nocturne glow, faint block grid */
+.sw-scene {
+	background:
+		radial-gradient(90% 70% at 72% 28%, color-mix(in srgb, var(--sw-accent) 30%, transparent) 0%, transparent 60%),
+		radial-gradient(60% 50% at 12% 88%, rgb(168 85 247 / 0.14) 0%, transparent 60%),
+		linear-gradient(180deg, color-mix(in srgb, var(--sw-surface) 70%, #0b1220) 0%, var(--sw-canvas) 100%);
+}
+.sw-scene-grid {
+	background:
+		repeating-linear-gradient(90deg, color-mix(in srgb, var(--sw-accent) 9%, transparent) 0 1px, transparent 1px 56px),
+		repeating-linear-gradient(0deg, color-mix(in srgb, var(--sw-accent) 9%, transparent) 0 1px, transparent 1px 56px);
+	-webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 100%);
+	mask-image: linear-gradient(180deg, transparent 0%, #000 100%);
+}
+
+/* ---------- motion ---------- */
+
+.page-enter-active,
+.page-leave-active {
+	transition: opacity 180ms var(--ease-swift), transform 180ms var(--ease-swift);
+}
+.page-enter-from {
+	opacity: 0;
+	transform: translateY(6px);
+}
+.page-leave-to {
+	opacity: 0;
+}
+
+.sw-fade-enter-active,
+.sw-fade-leave-active {
+	transition: opacity 120ms var(--ease-swift);
+}
+.sw-fade-enter-from,
+.sw-fade-leave-to {
+	opacity: 0;
+}
+
+/* Backdrop swap: the new image fades in over the old one */
+.sw-crossfade-enter-active,
+.sw-crossfade-leave-active {
+	transition: opacity 250ms var(--ease-swift);
+}
+.sw-crossfade-leave-active {
+	position: absolute;
+}
+.sw-crossfade-enter-from,
+.sw-crossfade-leave-to {
+	opacity: 0;
+}
+
+/* Home scene: slow crossfade with a slight settle in scale */
+.sw-scene-enter-active {
+	transition: opacity 900ms var(--ease-swift), scale 1600ms var(--ease-swift);
+}
+.sw-scene-leave-active {
+	position: absolute;
+	transition: opacity 900ms var(--ease-swift);
+}
+.sw-scene-enter-from {
+	opacity: 0;
+	scale: 1.08;
+}
+.sw-scene-leave-to {
+	opacity: 0;
+}
+
+/* Content swap (instance change, player render) */
+.sw-rise-enter-active {
+	transition: opacity 220ms var(--ease-swift), transform 220ms var(--ease-swift);
+}
+.sw-rise-leave-active {
+	transition: opacity 120ms var(--ease-swift);
+}
+.sw-rise-enter-from {
+	opacity: 0;
+	transform: translateY(8px);
+}
+.sw-rise-leave-to {
+	opacity: 0;
+}
+
+/* One-off entrance for page sections; stagger with animation-delay */
+.sw-rise-in {
+	animation: sw-rise-in 240ms var(--ease-swift) both;
+}
+@keyframes sw-rise-in {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}
+
+/* ---------- scrollbars ---------- */
+
+*::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+	background: rgb(255 255 255 / 0.12);
+	border: 3px solid transparent;
+	background-clip: padding-box;
+	border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+	background-color: rgb(255 255 255 / 0.16);
+}
+*::-webkit-scrollbar-track {
+	background: transparent;
+}

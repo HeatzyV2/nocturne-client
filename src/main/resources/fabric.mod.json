@@ -1,0 +1,40 @@
+{
+	"schemaVersion": 1,
+	"id": "nocturne",
+	"version": "${version}",
+	"name": "Nocturne Client",
+	"description": "A premium, client-side PvP client for Minecraft Java Edition.",
+	"authors": [
+		"Nocturne"
+	],
+	"license": "All-Rights-Reserved",
+	"icon": "assets/nocturne/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"dev.nocturne.client.NocturneClient",
+			"dev.nocturne.client.NocturneClientMod"
+		]
+	},
+	"mixins": [
+		{
+			"config": "nocturne.mixins.json",
+			"environment": "client"
+		},
+		{
+			"config": "nocturne_fx.mixins.json",
+			"environment": "client"
+		},
+		{
+			"config": "nocturne_tags.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*",
+		"walksylib": ">=2.0.1"
+	}
+}

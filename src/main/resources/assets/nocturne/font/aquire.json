@@ -1,0 +1,19 @@
+{
+  "providers": [
+    {
+      "type": "ttf",
+      "file": "nocturne:aquire-bold.ttf",
+      "shift": [0.0, 0.0],
+      "size": 12.5,
+      "oversample": 3.0
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:uniform"
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
+  ]
+}

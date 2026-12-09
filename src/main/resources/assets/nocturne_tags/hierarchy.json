@@ -1,0 +1,190 @@
+{
+  "updatedAt": "2026-11-12",
+  "factionName": "Nocturne",
+  "roles": {
+    "PARRAIN": {
+      "tagText": "PARRAIN",
+      "color": 16777045,
+      "colorHex": "#FFFF55",
+      "icon": "MOON"
+    },
+    "SEGUNDO": {
+      "tagText": "SEGUNDO",
+      "color": 16755200,
+      "colorHex": "#FFAA00",
+      "icon": "MOON"
+    },
+    "CONSIGLIERE": {
+      "tagText": "CONSIGLIERE",
+      "color": 16777045,
+      "colorHex": "#FFFF55",
+      "icon": "MOON"
+    },
+    "VICE_CONSI": {
+      "tagText": "VICE CONSI",
+      "color": 16755200,
+      "colorHex": "#FFAA00",
+      "icon": "MOON"
+    },
+    "CAPO": {
+      "tagText": "CAPO",
+      "color": 16733525,
+      "colorHex": "#FF5555",
+      "icon": "MOON"
+    },
+    "SOLDAT": {
+      "tagText": "SOLDAT",
+      "color": 16733525,
+      "colorHex": "#FF5555",
+      "icon": "MOON"
+    },
+    "TRUSTED": {
+      "tagText": "TRUSTED",
+      "color": 5592575,
+      "colorHex": "#5555FF",
+      "icon": "MOON"
+    },
+    "CONFRERE": {
+      "tagText": "CONFRERE",
+      "color": 4286945,
+      "colorHex": "#4169E1",
+      "icon": "MOON"
+    },
+    "CONFRERES": {
+      "tagText": "CONFRERE",
+      "color": 4286945,
+      "colorHex": "#4169E1",
+      "icon": "MOON"
+    }
+  },
+  "members": {
+    "1ce766d3-55e0-4ef1-be45-2b3b895d1203": {
+      "username": "Todea",
+      "role": "PARRAIN"
+    },
+    "460d63ea-71b6-4ca0-8f45-e265cf0818b5": {
+      "username": "_Gaara_",
+      "role": "SEGUNDO"
+    },
+    "76049763-f249-413f-bdd2-c0d55ac56a5f": {
+      "username": "__Gaara__",
+      "role": "SEGUNDO"
+    },
+    "fb45d9fa-c458-4343-b764-cdc62be41312": {
+      "username": "Wizkhali",
+      "role": "CONSIGLIERE"
+    },
+    "c56afe53-67dd-476e-bb95-8cdb5ad516f9": {
+      "username": "Wizkhalif",
+      "role": "CONSIGLIERE"
+    },
+    "50891425-6973-483b-81d9-c1874fe82e6f": {
+      "username": "JustGoodGuy",
+      "role": "VICE_CONSI"
+    },
+    "e7021bec-8949-4ebb-9715-7280f93079ab": {
+      "username": "__Death____",
+      "role": "CAPO"
+    },
+    "7420913d-fec9-45d8-9cc9-0747e42a4c7d": {
+      "username": "WALL33R_",
+      "role": "CAPO"
+    },
+    "5cd8a20b-9104-409e-a928-797128c090ef": {
+      "username": "BvP",
+      "role": "CAPO"
+    },
+    "940322a9-f701-4d8a-84ee-afc28ee7bbf2": {
+      "username": "ikow_",
+      "role": "CAPO"
+    },
+    "ab014614-f34a-4734-8736-c0c7d4e6cbbf": {
+      "username": "_C4m__",
+      "role": "SOLDAT"
+    },
+    "b4ecde8f-44a4-4e15-a033-339658c3b6f6": {
+      "username": "Saillard0s",
+      "role": "SOLDAT"
+    },
+    "dbb8db03-dfcb-4e4d-8843-180b91bca4fd": {
+      "username": "Freesty_",
+      "role": "SOLDAT"
+    },
+    "e16852ce-e607-4207-9846-00178e6dc793": {
+      "username": "NotYouyou",
+      "role": "SOLDAT"
+    },
+    "e785dcb8-0182-49f0-bc0b-023fe249cce6": {
+      "username": "6h27",
+      "role": "SOLDAT"
+    },
+    "d868002a-3b95-4127-8c43-bf0bfa756e2a": {
+      "username": "MMG4L",
+      "role": "SOLDAT"
+    },
+    "7f508786-8eac-43da-8fa1-3e712cbae814": {
+      "username": "MMG5L",
+      "role": "SOLDAT"
+    },
+    "ecbda280-1e7c-42a1-b2ab-af05f6e04f1a": {
+      "username": "____Gamma____",
+      "role": "SOLDAT"
+    },
+    "16d1ded8-0c1f-42c7-a11b-ecbd507adb4e": {
+      "username": "SignedLYCKAANN",
+      "role": "SOLDAT"
+    },
+    "89b31a67-e5c9-479b-b185-07df6a856b91": {
+      "username": "3t6v",
+      "role": "SOLDAT"
+    },
+    "7faed0be-1a19-45df-90c9-e9c61bb62e50": {
+      "username": "jermagaming",
+      "role": "SOLDAT"
+    },
+    "9b65605f-0b7e-441a-95d0-ac069ca8f831": {
+      "username": "EZRRRIO",
+      "role": "SOLDAT"
+    },
+    "948c1b63-6462-438a-9c53-307ade38e586": {
+      "username": "Oqaa",
+      "role": "SOLDAT"
+    },
+    "12bcd389-6ac2-4ae5-a214-2aeb18b5d35b": {
+      "username": "Fr0sty_dnt",
+      "role": "SOLDAT"
+    },
+    "32f3b560-b5d7-41f3-90a2-15a8dcb65ba6": {
+      "username": "imaxmi",
+      "role": "SOLDAT"
+    },
+    "add428fa-4101-4b74-8e19-ff9bbae716e4": {
+      "username": "Twix_dnt",
+      "role": "SOLDAT"
+    },
+    "268c8b85-5d8e-4def-b3b4-e0bbdd651b8c": {
+      "username": "lucksy88",
+      "role": "SOLDAT"
+    },
+    "2e99e344-764e-46f5-ad5d-27218b9e44ad": {
+      "username": "__Mx_",
+      "role": "SOLDAT"
+    },
+    "7613f44a-fae6-4b56-8362-7a1d47c358aa": {
+      "username": "Blackautruche",
+      "role": "SOLDAT"
+    },
+    "55a198ac-4f23-4a56-a419-4f962f1e71e8": {
+      "username": "Thatlapeacee",
+      "role": "SOLDAT"
+    },
+    "f14d6700-3069-4ea3-89d2-af074589d167": {
+      "username": "SakurafyX",
+      "role": "TRUSTED"
+    },
+    "7345ee03-76dd-4822-8d64-b6bdc5109252": {
+      "username": "Alboriss",
+      "role": "CONFRERE"
+    }
+  }
+}

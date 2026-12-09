@@ -1,0 +1,94 @@
+package dev.nocturne.client.module;
+
+import dev.nocturne.client.core.Nocturne;
+import dev.nocturne.client.module.combat.ArmorStatusModule;
+import dev.nocturne.client.module.combat.AttackIndicatorModule;
+import dev.nocturne.client.module.combat.ClickTracker;
+import dev.nocturne.client.module.combat.ComboModule;
+import dev.nocturne.client.module.combat.CpsModule;
+import dev.nocturne.client.module.combat.CrosshairModule;
+import dev.nocturne.client.module.combat.HitColorModule;
+import dev.nocturne.client.module.combat.KeystrokesModule;
+import dev.nocturne.client.module.combat.ToggleSprintModule;
+import dev.nocturne.client.module.utility.ClockModule;
+import dev.nocturne.client.module.utility.CoordinatesModule;
+import dev.nocturne.client.module.utility.FpsModule;
+import dev.nocturne.client.module.utility.PingModule;
+import dev.nocturne.client.module.utility.ScreenshotsModule;
+import dev.nocturne.client.module.visual.DirectionHudModule;
+import dev.nocturne.client.module.visual.FullbrightModule;
+import dev.nocturne.client.module.visual.NametagsModule;
+import dev.nocturne.client.module.visual.ParticlesModule;
+import dev.nocturne.client.module.visual.PotionHudModule;
+import dev.nocturne.client.module.visual.ScoreboardModule;
+import dev.nocturne.client.module.visual.TimeDisplayModule;
+import dev.nocturne.client.module.visual.ZoomModule;
+
+/** The list of built-in modules, in display order. */
+public final class Modules {
+	private Modules() {
+	}
+
+	public static void registerAll(ModuleManager manager) {
+		ClickTracker clicks = new ClickTracker(Nocturne.get().bus());
+		// Combat
+		manager.register(new CpsModule(clicks));
+		manager.register(new KeystrokesModule(clicks));
+		manager.register(new CrosshairModule());
+		Hooks.hitColor = manager.register(new HitColorModule());
+		manager.register(new ToggleSprintModule());
+		manager.register(new ArmorStatusModule());
+		manager.register(new ComboModule());
+		manager.register(new AttackIndicatorModule());
+		manager.register(new dev.nocturne.client.module.combat.ItemCounterModule());
+		dev.nocturne.client.module.combat.CombatTracker.install(Nocturne.get().bus());
+		manager.register(new dev.nocturne.client.module.combat.TargetHudModule());
+		manager.register(new dev.nocturne.client.module.combat.ReachDisplayModule());
+		manager.register(new dev.nocturne.client.module.combat.TotemPopModule());
+		manager.register(new dev.nocturne.client.module.combat.HitSoundsModule());
+		manager.register(new dev.nocturne.client.module.combat.HitboxesModule());
+		manager.register(new dev.nocturne.client.module.combat.LowHealthModule());
+		manager.register(new dev.nocturne.client.module.combat.ArmorWarningModule());
+		manager.register(new dev.nocturne.client.module.combat.CombatTimerModule());
+		// Visual
+		Hooks.fullbright = manager.register(new FullbrightModule());
+		Hooks.zoom = manager.register(new ZoomModule());
+		Hooks.nametags = manager.register(new NametagsModule());
+		manager.register(new PotionHudModule());
+		manager.register(new DirectionHudModule());
+		manager.register(new ScoreboardModule());
+		Hooks.particles = manager.register(new ParticlesModule());
+		Hooks.blockOutline = manager.register(new dev.nocturne.client.module.visual.BlockOutlineModule());
+		Hooks.lowFire = manager.register(new dev.nocturne.client.module.visual.LowFireModule());
+		manager.register(new TimeDisplayModule());
+		manager.register(new dev.nocturne.client.module.visual.JumpCirclesModule());
+		manager.register(new dev.nocturne.client.module.visual.FirefliesModule());
+		Hooks.reflections = manager.register(new dev.nocturne.client.module.visual.ReflectionsModule());
+		Hooks.knives = manager.register(new dev.nocturne.client.module.visual.knife.CsKnivesModule());
+		// Utility
+		manager.register(new CoordinatesModule());
+		manager.register(new FpsModule());
+		manager.register(new PingModule());
+		manager.register(new ClockModule());
+		Hooks.online = manager.register(new dev.nocturne.client.module.utility.OnlineModule());
+		// Spotify: the Spotify HUD ported from Nocturne 1.1 (with 3D lyrics) replaces the Now Playing module.
+		manager.register(new ScreenshotsModule());
+		// Features ported from Nocturne Client 1.1, configured here like every other module.
+		manager.register(new dev.nocturne.client.module.ported.DeathAnimationsModule());
+		manager.register(new dev.nocturne.client.module.ported.AuraModule());
+		manager.register(new dev.nocturne.client.module.ported.EmotesModule());
+		manager.register(new dev.nocturne.client.module.ported.CustomSkyModule());
+		manager.register(new dev.nocturne.client.module.ported.EnchantGlintModule());
+		manager.register(new dev.nocturne.client.module.ported.FreelookModule());
+		manager.register(new dev.nocturne.client.module.ported.MotionBlurModule());
+		manager.register(new dev.nocturne.client.module.ported.ViewmodelModule());
+		manager.register(new dev.nocturne.client.module.ported.CustomFovModule());
+		manager.register(new dev.nocturne.client.module.ported.SaturationModule());
+		manager.register(new dev.nocturne.client.module.ported.SwingSpeedModule());
+		manager.register(new dev.nocturne.client.module.ported.NoirTagsModule());
+		manager.register(new dev.nocturne.client.module.ported.SpotifyHudModule());
+		manager.register(new dev.nocturne.client.module.ported.ModularHudModule());
+		manager.register(new dev.nocturne.client.module.ported.DiscordPresenceModule());
+		dev.nocturne.client.module.ported.PortedSync.install(manager);
+	}
+}

@@ -1,0 +1,701 @@
+"""Source of Nocturne's translations. Run to regenerate src/main/resources/assets/nocturne/lang/{en_us,fr_fr}.json.
+
+Every entry is key: (English, French), so the two files can never drift apart.
+"""
+import json
+import os
+import sys
+
+T = {}
+
+
+def add(key, en, fr):
+    if key in T:
+        raise SystemExit("duplicate key " + key)
+    T[key] = (en, fr)
+
+
+def module(mid, name_en, name_fr, desc_en, desc_fr):
+    add(f"nocturne.module.{mid}", name_en, name_fr)
+    add(f"nocturne.module.{mid}.desc", desc_en, desc_fr)
+
+
+def setting(key, en, fr, desc_en=None, desc_fr=None):
+    add(key, en, fr)
+    if desc_en:
+        add(key + ".desc", desc_en, desc_fr)
+
+
+def enum(name, values):
+    for const, (en, fr) in values.items():
+        add(f"nocturne.enum.{name}.{const}", en, fr)
+
+
+# --------------------------------------------------------------------------- navigation & shell
+for k, en, fr in [
+    ("overview", "Overview", "Accueil"), ("combat", "Combat", "Combat"), ("visual", "Visual", "Visuel"),
+    ("utility", "Utility", "Utilitaires"), ("hud", "HUD", "HUD"), ("appearance", "Appearance", "Apparence"),
+    ("keybinds", "Keybinds", "Raccourcis"), ("profiles", "Profiles", "Profils"), ("settings", "Settings", "Paramètres"),
+]:
+    add(f"nocturne.nav.{k}", en, fr)
+add("nocturne.nav.resource_packs", "Resource packs", "Packs de ressources")
+add("nocturne.page.packs.eyebrow", "Modrinth", "Modrinth")
+add("nocturne.packs.search", "Search resource packs…", "Rechercher des packs…")
+add("nocturne.packs.sort.downloads", "Popular", "Populaires")
+add("nocturne.packs.sort.newest", "Newest", "Nouveaux")
+add("nocturne.packs.sort.updated", "Updated", "Mis à jour")
+add("nocturne.packs.only_version", "Only %s", "Seulement %s")
+add("nocturne.packs.loading", "Loading…", "Chargement…")
+add("nocturne.packs.error", "Modrinth could not be reached. Check your connection.", "Impossible de joindre Modrinth. Vérifiez votre connexion.")
+add("nocturne.packs.empty", "No resource pack found.", "Aucun pack trouvé.")
+add("nocturne.packs.open_folder", "Open folder", "Ouvrir le dossier")
+add("nocturne.packs.credit", "Packs from Modrinth", "Packs fournis par Modrinth")
+add("nocturne.packs.credit_count", "%s packs on Modrinth", "%s packs sur Modrinth")
+add("nocturne.packs.by", "by %s", "par %s")
+add("nocturne.packs.downloads", "%s downloads", "%s téléchargements")
+add("nocturne.packs.download", "Download", "Télécharger")
+add("nocturne.packs.downloading", "Downloading…", "Téléchargement…")
+add("nocturne.packs.retry", "Retry", "Réessayer")
+add("nocturne.packs.enable", "Enable", "Activer")
+add("nocturne.packs.disable", "Disable", "Désactiver")
+add("nocturne.packs.downloaded", "%s downloaded. Click Enable to use it.", "%s téléchargé. Cliquez sur Activer pour l'utiliser.")
+add("nocturne.packs.failed", "%s could not be downloaded.", "%s n'a pas pu être téléchargé.")
+add("nocturne.packs.enabled", "%s enabled.", "%s activé.")
+add("nocturne.packs.disabled", "%s disabled.", "%s désactivé.")
+add("nocturne.packs.enable_failed", "%s could not be enabled.", "%s n'a pas pu être activé.")
+for k, en, fr in [("combat", "Combat", "Combat"), ("visual", "Visual", "Visuel"), ("utility", "Utility", "Utilitaires")]:
+    add(f"nocturne.category.{k}", en, fr)
+
+add("nocturne.search.placeholder", "Search modules…", "Rechercher un module…")
+add("nocturne.search.empty", "No module found", "Aucun module trouvé")
+add("nocturne.search.empty.hint", "Try another word, or clear the search with Esc.", "Essayez un autre mot, ou effacez la recherche avec Échap.")
+add("nocturne.action.close", "Close", "Fermer")
+add("nocturne.action.done", "Done", "Terminé")
+add("nocturne.action.reset", "Reset to defaults", "Rétablir les valeurs par défaut")
+add("nocturne.action.favorite", "Pin to Overview", "Épingler à l'accueil")
+add("nocturne.action.unfavorite", "Unpin", "Désépingler")
+add("nocturne.state.on", "On", "Activé")
+add("nocturne.state.off", "Off", "Désactivé")
+add("nocturne.state.enabled", "Enabled", "Activé")
+add("nocturne.state.disabled", "Disabled", "Désactivé")
+
+add("nocturne.page.modules.eyebrow", "Modules", "Modules")
+add("nocturne.page.hud.eyebrow", "Heads-up display", "Affichage tête haute")
+add("nocturne.page.search.eyebrow", "Search", "Recherche")
+add("nocturne.page.search.title", "Results for “%s”", "Résultats pour « %s »")
+add("nocturne.page.appearance.eyebrow", "Personalisation", "Personnalisation")
+add("nocturne.page.keybinds.eyebrow", "Controls", "Contrôles")
+add("nocturne.page.profiles.eyebrow", "Configurations", "Configurations")
+add("nocturne.page.settings.eyebrow", "Client", "Client")
+
+add("nocturne.section.keybind", "Keybind", "Raccourci")
+add("nocturne.section.settings", "Settings", "Réglages")
+add("nocturne.section.layout", "Layout", "Disposition")
+add("nocturne.section.style", "Style", "Style")
+add("nocturne.section.preview", "Preview", "Aperçu")
+
+# --------------------------------------------------------------------------- overview
+# Main menu
+add("nocturne.menu.singleplayer", "Singleplayer", "Solo")
+add("nocturne.menu.singleplayer.desc", "Your worlds, or a new one.", "Tes mondes, ou un nouveau.")
+add("nocturne.menu.multiplayer", "Multiplayer", "Multijoueur")
+add("nocturne.menu.multiplayer.desc", "Your servers and LAN games.", "Tes serveurs et les parties en réseau local.")
+add("nocturne.menu.realms", "Realms", "Realms")
+add("nocturne.menu.realms.desc", "Worlds hosted by Minecraft Realms.", "Les mondes hébergés par Minecraft Realms.")
+add("nocturne.menu.nocturne", "Nocturne", "Nocturne")
+add("nocturne.menu.nocturne.desc", "Modules, HUD, appearance and profiles.", "Modules, HUD, apparence et profils.")
+add("nocturne.menu.mods", "Mods", "Mods")
+add("nocturne.menu.mods.desc", "Installed mods and their settings.", "Les mods installés et leurs réglages.")
+add("nocturne.menu.options", "Options", "Options")
+add("nocturne.menu.options.desc", "Video, sound, controls and language.", "Vidéo, son, commandes et langue.")
+add("nocturne.menu.quit", "Quit", "Quitter")
+add("nocturne.menu.section.play", "Play", "Jouer")
+add("nocturne.menu.section.client", "Client", "Client")
+add("nocturne.menu.quit.desc", "Close the game.", "Fermer le jeu.")
+add("nocturne.menu.resume.world", "Resume world", "Reprendre le monde")
+add("nocturne.menu.resume.server", "Rejoin server", "Rejoindre le serveur")
+add("nocturne.menu.greeting.morning", "Good morning, %s", "Bonjour, %s")
+add("nocturne.menu.greeting.afternoon", "Good afternoon, %s", "Bon après-midi, %s")
+add("nocturne.menu.greeting.evening", "Good evening, %s", "Bonsoir, %s")
+add("nocturne.menu.greeting.night", "Good night, %s", "Bonne nuit, %s")
+add("nocturne.menu.hint", "↑ ↓  Enter  ·  R to resume", "↑ ↓  Entrée  ·  R pour reprendre")
+add("nocturne.menu.vanilla", "Vanilla menu", "Menu vanilla")
+add("nocturne.menu.back_to_nocturne", "Nocturne menu", "Menu Nocturne")
+setting("nocturne.preferences.custom_main_menu", "Nocturne main menu", "Menu principal Nocturne", "Replace Minecraft's title screen with Nocturne's.", "Remplace l'écran titre de Minecraft par celui de Nocturne.")
+
+add("nocturne.overview.eyebrow", "Overview", "Accueil")
+add("nocturne.overview.welcome", "Welcome to", "Bienvenue sur")
+add("nocturne.overview.brand", "Nocturne.", "Nocturne.")
+add("nocturne.overview.subtitle", "A quiet, precise client. Everything you need for the game, nothing that gets in its way.",
+    "Un client sobre et précis. Tout ce qu'il faut pour jouer, rien qui ne vous gêne.")
+add("nocturne.overview.stat.modules", "Modules active", "Modules actifs")
+add("nocturne.overview.stat.hud", "HUD elements", "Éléments du HUD")
+add("nocturne.overview.stat.conflicts", "Keybind conflicts", "Conflits de raccourcis")
+add("nocturne.overview.stat.config", "Configuration", "Configuration")
+add("nocturne.overview.state.saved", "Saved", "Enregistrée")
+add("nocturne.overview.state.pending", "Saving…", "En cours…")
+add("nocturne.overview.profile", "Active profile", "Profil actif")
+add("nocturne.overview.recent", "Recently used", "Utilisés récemment")
+add("nocturne.overview.recent.empty", "Modules you toggle appear here.", "Les modules que vous activez apparaîtront ici.")
+add("nocturne.overview.quick", "Quick modules", "Modules rapides")
+add("nocturne.overview.quick.hint", "Pin modules with the star to keep them here.", "Épinglez des modules avec l'étoile pour les retrouver ici.")
+add("nocturne.overview.hud", "HUD editor", "Éditeur de HUD")
+add("nocturne.overview.hud.empty", "Your layout appears here once the HUD has been shown.", "Votre disposition apparaîtra ici une fois le HUD affiché.")
+add("nocturne.overview.hud.count", "%s elements on screen", "%s éléments à l'écran")
+
+# --------------------------------------------------------------------------- HUD & editor
+add("nocturne.hud.open_editor", "Open HUD editor", "Ouvrir l'éditeur de HUD")
+add("nocturne.hud.editor", "HUD Editor", "Éditeur de HUD")
+add("nocturne.hud.editor.grid", "Grid (G)", "Grille (G)")
+add("nocturne.hud.editor.snap", "Snapping", "Magnétisme")
+add("nocturne.hud.editor.panel", "Inspector (H)", "Inspecteur (H)")
+add("nocturne.hud.editor.reset", "Reset position", "Réinitialiser la position")
+add("nocturne.hud.editor.elements", "Elements", "Éléments")
+add("nocturne.hud.editor.hint", "Drag to move  ·  Scroll to resize  ·  Arrows to nudge  ·  Shift disables snapping  ·  Right-click resets",
+    "Glisser pour déplacer  ·  Molette pour redimensionner  ·  Flèches pour ajuster  ·  Maj désactive le magnétisme  ·  Clic droit réinitialise")
+for k, en, fr in [("combo", "Combo", "Combo"), ("cps", "CPS", "CPS"), ("toggle_sprint", "Sprint", "Sprint"),
+                  ("clock", "Time", "Heure"), ("fps", "FPS", "FPS"), ("ping", "Ping", "Ping"), ("time_display", "Day", "Jour")]:
+    add(f"nocturne.hud.label.{k}", en, fr)
+add("nocturne.hud.sprint.vanilla", "Sprint (vanilla toggle)", "Sprint (bascule vanilla)")
+add("nocturne.hud.sprint.toggled", "Toggled", "Activé")
+add("nocturne.hud.sprint.held", "Sprinting", "En sprint")
+add("nocturne.hud.day", "Day %s", "Jour %s")
+add("nocturne.hud.facing", "Facing", "Direction")
+add("nocturne.hud.biome", "Biome", "Biome")
+add("nocturne.hud.overworld", "Overworld", "Surface")
+add("nocturne.hud.nether", "Nether", "Nether")
+for k, en, fr in [("north", "North", "Nord"), ("south", "South", "Sud"), ("east", "East", "Est"), ("west", "West", "Ouest"),
+                  ("up", "Up", "Haut"), ("down", "Down", "Bas")]:
+    add(f"nocturne.direction.{k}", en, fr)
+
+# HUD element style (shared by every HUD module)
+setting("nocturne.hud.anchor", "Anchor", "Ancrage", "Screen region the position is measured from.", "Zone de l'écran à partir de laquelle la position est mesurée.")
+setting("nocturne.hud.x", "Horizontal offset", "Décalage horizontal")
+setting("nocturne.hud.y", "Vertical offset", "Décalage vertical")
+setting("nocturne.hud.scale", "Scale", "Échelle")
+setting("nocturne.hud.opacity", "Opacity", "Opacité")
+setting("nocturne.hud.background", "Background", "Arrière-plan")
+setting("nocturne.hud.padding", "Padding", "Marge intérieure")
+setting("nocturne.hud.align", "Alignment", "Alignement")
+setting("nocturne.hud.font", "Font", "Police")
+setting("nocturne.hud.shadow", "Text shadow", "Ombre du texte")
+setting("nocturne.hud.visibility", "Visibility", "Visibilité")
+setting("nocturne.hud.custom_colors", "Custom colours", "Couleurs personnalisées", "Override the global HUD colours for this element.", "Remplace les couleurs globales du HUD pour cet élément.")
+setting("nocturne.hud.text_color", "Text colour", "Couleur du texte")
+setting("nocturne.hud.accent_color", "Accent colour", "Couleur d'accent")
+setting("nocturne.hud.background_color", "Background colour", "Couleur d'arrière-plan")
+
+# --------------------------------------------------------------------------- keybinds
+add("nocturne.keybind.toggle", "Toggle key", "Touche d'activation")
+add("nocturne.keybind.clickgui", "Open Nocturne", "Ouvrir Nocturne")
+add("nocturne.keybind.hud_editor", "Open HUD editor", "Ouvrir l'éditeur de HUD")
+# Minecraft's Controls screen (Options → Controls → Key Binds)
+add("key.category.nocturne.nocturne", "Nocturne", "Nocturne")
+add("key.nocturne.open", "Open Nocturne", "Ouvrir Nocturne")
+add("key.nocturne.hud_editor", "Open HUD editor", "Ouvrir l'éditeur de HUD")
+add("nocturne.keybind.listening", "Press a key…", "Appuyez sur une touche…")
+add("nocturne.keybind.none", "None", "Aucune")
+add("nocturne.keybind.clear", "Clear", "Effacer")
+add("nocturne.keybind.conflict", "Also used by %s", "Déjà utilisée par %s")
+add("nocturne.keybinds.group.client", "Client", "Client")
+add("nocturne.keybinds.filter.all", "All", "Tous")
+add("nocturne.keybinds.filter.bound", "Assigned", "Assignés")
+add("nocturne.keybinds.filter.conflicts", "Conflicts", "Conflits")
+add("nocturne.keybinds.no_conflicts", "No conflicts", "Aucun conflit")
+add("nocturne.keybinds.conflicts", "%s conflicts", "%s conflits")
+add("nocturne.keybinds.conflict_one", "1 conflict", "1 conflit")
+add("nocturne.keybinds.empty", "Nothing to show with this filter.", "Rien à afficher avec ce filtre.")
+add("nocturne.keybinds.reset_all", "Reset all", "Tout réinitialiser")
+add("nocturne.keybinds.reset_all.confirm", "Click again to confirm", "Cliquez à nouveau pour confirmer")
+add("nocturne.keybinds.reset_all.done", "All keybinds restored to their defaults", "Tous les raccourcis ont été rétablis")
+
+# --------------------------------------------------------------------------- profiles
+add("nocturne.profile.title", "Profiles", "Profils")
+add("nocturne.profile.error.title", "Profile error", "Erreur de profil")
+add("nocturne.profile.default_name", "Profile", "Profil")
+add("nocturne.profile.load", "Load", "Charger")
+add("nocturne.profile.new", "New", "Nouveau")
+add("nocturne.profile.import", "Import", "Importer")
+add("nocturne.profile.export", "Export", "Exporter")
+add("nocturne.profile.rename", "Rename", "Renommer")
+add("nocturne.profile.duplicate", "Duplicate", "Dupliquer")
+add("nocturne.profile.delete", "Delete", "Supprimer")
+add("nocturne.profile.delete.confirm", "Confirm", "Confirmer")
+add("nocturne.profile.delete.hint", "Click Confirm within 3 seconds to delete this profile.", "Cliquez sur Confirmer dans les 3 secondes pour supprimer ce profil.")
+add("nocturne.profile.open_folder", "Open folder", "Ouvrir le dossier")
+add("nocturne.profile.active", "Active", "Actif")
+add("nocturne.profile.inactive", "Saved profile", "Profil enregistré")
+add("nocturne.profile.meta.modified", "Last modified", "Dernière modification")
+add("nocturne.profile.meta.size", "Size", "Taille")
+add("nocturne.profile.meta.format", "Format", "Format")
+add("nocturne.profile.drop_hint", "Drop .json files on the window to import them.", "Déposez des fichiers .json sur la fenêtre pour les importer.")
+add("nocturne.profile.export.title", "Export Nocturne profile", "Exporter un profil Nocturne")
+add("nocturne.profile.import.title", "Import Nocturne profiles", "Importer des profils Nocturne")
+add("nocturne.profile.file_type", "Nocturne profile (*.json)", "Profil Nocturne (*.json)")
+add("nocturne.profile.saved", "Profile “%s” saved", "Profil « %s » enregistré")
+add("nocturne.profile.loaded", "Profile “%s” loaded", "Profil « %s » chargé")
+add("nocturne.profile.created", "Profile “%s” created", "Profil « %s » créé")
+add("nocturne.profile.renamed", "Renamed to “%s”", "Renommé en « %s »")
+add("nocturne.profile.deleted", "Profile “%s” deleted", "Profil « %s » supprimé")
+add("nocturne.profile.duplicated", "Copy “%s” created", "Copie « %s » créée")
+add("nocturne.profile.exported", "Exported to %s", "Exporté vers %s")
+add("nocturne.profile.imported", "Profile “%s” imported", "Profil « %s » importé")
+add("nocturne.profile.error.save", "Could not save “%s”", "Impossible d'enregistrer « %s »")
+add("nocturne.profile.error.missing", "Profile “%s” no longer exists", "Le profil « %s » n'existe plus")
+add("nocturne.profile.error.corrupt", "“%s” is damaged; it was set aside and defaults are used", "« %s » est endommagé ; il a été mis de côté et les valeurs par défaut sont utilisées")
+add("nocturne.profile.error.invalid", "“%s” is not a valid Nocturne profile", "« %s » n'est pas un profil Nocturne valide")
+add("nocturne.profile.error.name", "“%s” is not a valid name", "« %s » n'est pas un nom valide")
+add("nocturne.profile.error.exists", "A profile named “%s” already exists", "Un profil nommé « %s » existe déjà")
+add("nocturne.profile.error.last", "The last profile cannot be deleted", "Le dernier profil ne peut pas être supprimé")
+add("nocturne.profile.error.export", "Could not export “%s”", "Impossible d'exporter « %s »")
+add("nocturne.profile.error.import", "“%s” was rejected: not a valid Nocturne profile", "« %s » a été refusé : ce n'est pas un profil Nocturne valide")
+
+# --------------------------------------------------------------------------- screenshots
+add("nocturne.screenshots.open_folder", "Open folder", "Ouvrir le dossier")
+add("nocturne.screenshots.refresh", "Refresh", "Actualiser")
+add("nocturne.screenshots.empty", "No screenshots yet. Press F2 in game to take one.", "Aucune capture pour l'instant. Appuyez sur F2 en jeu pour en prendre une.")
+add("nocturne.screenshots.count", "%s screenshots · click one to open it", "%s captures · cliquez pour l'ouvrir")
+
+# --------------------------------------------------------------------------- appearance
+add("nocturne.appearance.title", "Appearance", "Apparence")
+add("nocturne.appearance.reset", "Reset to default", "Rétablir par défaut")
+add("nocturne.appearance.reset.done", "Appearance restored to the Nocturne defaults", "Apparence rétablie aux valeurs Nocturne")
+add("nocturne.appearance.section.accent", "Accent", "Accent")
+add("nocturne.appearance.section.interface", "Interface", "Interface")
+add("nocturne.appearance.section.modules", "Modules", "Modules")
+add("nocturne.appearance.section.hud", "HUD", "HUD")
+add("nocturne.appearance.section.palette", "Palette", "Palette")
+add("nocturne.appearance.section.ambient", "Ambient light", "Lumière ambiante")
+add("nocturne.appearance.preview", "Live preview", "Aperçu en direct")
+add("nocturne.appearance.preview.title", "Night falls.", "La nuit tombe.")
+add("nocturne.appearance.preview.body", "Every setting on the left is applied here as you change it.", "Chaque réglage à gauche s'applique ici dès que vous le modifiez.")
+setting("nocturne.appearance.theme", "Theme", "Thème")
+setting("nocturne.appearance.accent", "Main colour", "Couleur principale", "Adjusted automatically if it would be hard to read.", "Ajustée automatiquement si elle devient difficile à lire.")
+setting("nocturne.appearance.accent2", "Second colour", "Couleur secondaire", "Used for ambient light and gradients.", "Utilisée pour la lumière d'ambiance et les dégradés.")
+setting("nocturne.appearance.ambient", "Ambient light", "Lumière d'ambiance", "Soft moving light in the theme's colours behind the interface.", "Une lumière douce et mouvante aux couleurs du thème derrière l'interface.")
+setting("nocturne.appearance.ambient_intensity", "Ambient intensity", "Intensité de l'ambiance")
+setting("nocturne.appearance.glass_opacity", "Panel opacity", "Opacité des panneaux", "Lower values let more of the background show through.", "Plus la valeur est basse, plus l'arrière-plan transparaît.")
+enum("themepreset", {"nocturne": ("Nocturne", "Nocturne"), "aurora": ("Aurora", "Aurore"), "glacier": ("Glacier", "Glacier"), "ember": ("Ember", "Braise"),
+                     "sakura": ("Sakura", "Sakura"), "crimson": ("Crimson", "Écarlate"), "graphite": ("Graphite", "Graphite"), "custom": ("Custom", "Personnalisé")})
+setting("nocturne.appearance.ui_scale", "Interface scale", "Échelle de l'interface")
+setting("nocturne.appearance.animation_speed", "Animation speed", "Vitesse des animations", "0 turns animations off.", "0 désactive les animations.")
+setting("nocturne.appearance.density", "Density", "Densité")
+setting("nocturne.appearance.ui_font", "Interface font", "Police de l'interface")
+setting("nocturne.appearance.background_blur", "Background blur", "Flou d'arrière-plan")
+setting("nocturne.appearance.show_descriptions", "Module descriptions", "Descriptions des modules")
+setting("nocturne.appearance.icon_style", "Icon style", "Style des icônes")
+setting("nocturne.appearance.hud_font", "HUD font", "Police du HUD")
+setting("nocturne.appearance.hud_text", "HUD text", "Texte du HUD")
+setting("nocturne.appearance.hud_background", "HUD background", "Arrière-plan du HUD")
+setting("nocturne.appearance.hud_radius", "HUD corner radius", "Arrondi du HUD")
+setting("nocturne.appearance.hud_shadow", "HUD text shadow", "Ombre du texte du HUD")
+
+# --------------------------------------------------------------------------- settings page & preferences
+add("nocturne.settings.section.general", "General", "Général")
+add("nocturne.settings.section.storage", "Storage", "Stockage")
+add("nocturne.settings.section.about", "About", "À propos")
+add("nocturne.settings.open_folder", "Open config folder", "Ouvrir le dossier de configuration")
+add("nocturne.settings.save_now", "Save now", "Enregistrer maintenant")
+add("nocturne.settings.about.version", "Version %s · Minecraft 1.21.11 · Fabric", "Version %s · Minecraft 1.21.11 · Fabric")
+add("nocturne.settings.about.text", "Nocturne is a client-side Fabric mod. It never sends extra packets, automates combat or alters what servers see: every module only changes what you see and how you interact with your own game.",
+    "Nocturne est un mod Fabric côté client. Il n'envoie aucun paquet supplémentaire, n'automatise pas le combat et ne modifie pas ce que voient les serveurs : chaque module change uniquement ce que vous voyez et votre manière d'interagir avec votre propre jeu.")
+add("nocturne.settings.about.licences", "Full licence texts are included in the mod file under /licenses.", "Les textes complets des licences sont inclus dans le fichier du mod, dossier /licenses.")
+setting("nocturne.preferences.language", "Language", "Langue")
+setting("nocturne.preferences.clickgui_key", "Open Nocturne", "Ouvrir Nocturne")
+setting("nocturne.preferences.hud_editor_key", "Open HUD editor", "Ouvrir l'éditeur de HUD")
+setting("nocturne.preferences.notifications", "Notifications", "Notifications", "Small confirmations when a module is toggled by key or a profile changes.", "Courtes confirmations quand un module est activé par touche ou qu'un profil change.")
+setting("nocturne.preferences.auto_save", "Auto-save", "Enregistrement automatique", "Changes are written shortly after you make them.", "Les modifications sont écrites peu après avoir été faites.")
+setting("nocturne.preferences.pause_singleplayer", "Pause in singleplayer", "Pause en solo", "Pause the game while Nocturne is open.", "Met le jeu en pause quand Nocturne est ouvert.")
+
+# --------------------------------------------------------------------------- enums
+enum("language", {"english": ("English", "English"), "french": ("Français", "Français"), "game": ("Game language", "Langue du jeu")})
+enum("fontfamily", {"geist": ("Geist", "Geist"), "inter": ("Inter", "Inter")})
+enum("hudfont", {"geist": ("Geist", "Geist"), "geist_mono": ("Geist Mono", "Geist Mono"), "inter": ("Inter", "Inter"), "minecraft": ("Minecraft", "Minecraft")})
+enum("fontchoice", {"inherit": ("Global", "Global"), "geist": ("Geist", "Geist"), "geist_mono": ("Geist Mono", "Geist Mono"), "inter": ("Inter", "Inter"), "minecraft": ("Minecraft", "Minecraft")})
+enum("density", {"comfortable": ("Comfortable", "Confortable"), "compact": ("Compact", "Compacte")})
+enum("iconstyle", {"tinted": ("Tinted", "Teintées"), "monochrome": ("Monochrome", "Monochromes")})
+enum("hudanchor", {"top_left": ("Top left", "En haut à gauche"), "top_center": ("Top centre", "En haut au centre"), "top_right": ("Top right", "En haut à droite"),
+                   "middle_left": ("Middle left", "Au milieu à gauche"), "center": ("Centre", "Centre"), "middle_right": ("Middle right", "Au milieu à droite"),
+                   "bottom_left": ("Bottom left", "En bas à gauche"), "bottom_center": ("Bottom centre", "En bas au centre"), "bottom_right": ("Bottom right", "En bas à droite")})
+enum("hudalign", {"left": ("Left", "Gauche"), "center": ("Centre", "Centre"), "right": ("Right", "Droite")})
+enum("hudvisibility", {"always": ("Always", "Toujours"), "no_screen": ("Hide in menus", "Masquer dans les menus"),
+                       "no_debug": ("Hide with F3", "Masquer avec F3"), "multiplayer": ("Multiplayer only", "Multijoueur uniquement")})
+enum("labelmode", {"label_first": ("Label first", "Libellé d'abord"), "value_first": ("Value first", "Valeur d'abord"), "value_only": ("Value only", "Valeur seule")})
+enum("display", {"left": ("Left", "Gauche"), "left_right": ("Left | Right", "Gauche | Droite"), "combined": ("Combined", "Combiné")})
+enum("style", {"cross": ("Cross", "Croix"), "dot": ("Dot", "Point"), "cross_dot": ("Cross + dot", "Croix + point"), "circle": ("Circle", "Cercle"),
+               "t_shape": ("T shape", "Forme en T"), "bar": ("Bar", "Barre"), "ring": ("Ring", "Anneau"), "percent": ("Percent", "Pourcentage")})
+enum("layout", {"vertical": ("Vertical", "Vertical"), "horizontal": ("Horizontal", "Horizontal"), "single_line": ("Single line", "Une ligne"), "multi_line": ("Multi-line", "Plusieurs lignes")})
+enum("durability", {"percent": ("Percent", "Pourcentage"), "value": ("Value", "Valeur"), "none": ("Hidden", "Masquée")})
+enum("sort", {"duration": ("Duration", "Durée"), "name": ("Name", "Nom")})
+enum("source", {"world": ("World time", "Heure du monde"), "local": ("Local time", "Heure locale")})
+enum("mode", {"toggle": ("Toggle", "Bascule"), "hold": ("Hold", "Maintien")})
+
+# --------------------------------------------------------------------------- shared setting names
+for k, en, fr in [
+    ("label_mode", "Label", "Libellé"), ("color", "Colour", "Couleur"), ("style", "Style", "Style"), ("layout", "Layout", "Disposition"),
+    ("scale", "Scale", "Échelle"), ("opacity", "Opacity", "Opacité"), ("radius", "Corner radius", "Arrondi"), ("gap", "Gap", "Espacement"),
+    ("width", "Width", "Largeur"), ("offset", "Offset", "Décalage"), ("background_opacity", "Background opacity", "Opacité de l'arrière-plan"),
+]:
+    add(f"nocturne.setting.{k}", en, fr)
+
+# --------------------------------------------------------------------------- modules
+module("cps", "CPS", "CPS", "Clicks per second, counted from your own inputs.", "Clics par seconde, comptés à partir de vos propres entrées.")
+setting("nocturne.module.cps.display", "Display", "Affichage")
+
+module("keystrokes", "Keystrokes", "Touches", "Shows movement keys, mouse buttons and jump as you press them.", "Affiche les touches de déplacement, les clics et le saut quand vous les pressez.")
+setting("nocturne.module.keystrokes.show_mouse", "Mouse buttons", "Boutons de la souris")
+setting("nocturne.module.keystrokes.show_space", "Jump bar", "Barre de saut")
+setting("nocturne.module.keystrokes.show_cps", "CPS under mouse keys", "CPS sous les clics")
+setting("nocturne.module.keystrokes.key_size", "Key size", "Taille des touches")
+setting("nocturne.module.keystrokes.key_color", "Key colour", "Couleur des touches")
+setting("nocturne.module.keystrokes.pressed_color", "Pressed colour", "Couleur pressée")
+setting("nocturne.module.keystrokes.pressed_text", "Pressed text", "Texte pressé")
+
+module("crosshair", "Crosshair", "Viseur", "Replaces the crosshair with a crisp, configurable one.", "Remplace le viseur par un viseur net et configurable.")
+setting("nocturne.module.crosshair.size", "Length", "Longueur")
+setting("nocturne.module.crosshair.thickness", "Thickness", "Épaisseur")
+setting("nocturne.module.crosshair.dot_size", "Dot size", "Taille du point")
+setting("nocturne.module.crosshair.outline", "Outline", "Contour")
+setting("nocturne.module.crosshair.outline_color", "Outline colour", "Couleur du contour")
+setting("nocturne.module.crosshair.target_highlight", "Highlight on target", "Surligner sur une cible", "Changes colour while you aim at an entity.", "Change de couleur quand vous visez une entité.")
+setting("nocturne.module.crosshair.target_color", "Target colour", "Couleur sur cible")
+
+module("hit_color", "Hit Color", "Couleur d'impact", "Changes the red tint of entities that take damage.", "Change la teinte rouge des entités qui subissent des dégâts.")
+setting("nocturne.module.hit_color.intensity", "Intensity", "Intensité")
+setting("nocturne.module.hit_color.duration", "Duration", "Durée")
+setting("nocturne.module.hit_color.on_death", "Keep on death", "Conserver à la mort")
+
+module("toggle_sprint", "Toggle Sprint", "Sprint automatique", "Press sprint once to keep sprinting, like the vanilla toggle option.", "Appuyez une fois sur sprint pour continuer à sprinter, comme l'option vanilla.")
+
+module("armor_status", "Armor Status", "État de l'armure", "Your armour and held item with their durability.", "Votre armure et l'objet tenu avec leur durabilité.")
+setting("nocturne.module.armor_status.durability", "Durability", "Durabilité")
+setting("nocturne.module.armor_status.show_held", "Held item", "Objet tenu")
+setting("nocturne.module.armor_status.colorize", "Colour by wear", "Couleur selon l'usure")
+
+module("combo", "Combo Counter", "Compteur de combo", "Counts consecutive hits you land without being hit back.", "Compte les coups consécutifs portés sans être touché.")
+setting("nocturne.module.combo.timeout", "Reset after", "Réinitialiser après")
+setting("nocturne.module.combo.show_zero", "Show when zero", "Afficher à zéro")
+
+module("attack_indicator", "Attack Indicator", "Indicateur d'attaque", "Shows the attack cooldown under the crosshair.", "Affiche la recharge d'attaque sous le viseur.")
+setting("nocturne.module.attack_indicator.track_color", "Track colour", "Couleur de fond")
+setting("nocturne.module.attack_indicator.hide_when_ready", "Hide when ready", "Masquer quand prêt")
+
+module("fullbright", "Fullbright", "Pleine lumière", "Lights up dark areas, like a permanent night vision.", "Éclaire les zones sombres, comme une vision nocturne permanente.")
+setting("nocturne.module.fullbright.strength", "Strength", "Intensité")
+
+module("zoom", "Zoom", "Zoom", "Hold a key to zoom in, with smooth transitions.", "Maintenez une touche pour zoomer, avec des transitions fluides.")
+setting("nocturne.module.zoom.zoom_key", "Zoom key", "Touche de zoom")
+setting("nocturne.module.zoom.factor", "Zoom factor", "Facteur de zoom")
+setting("nocturne.module.zoom.smooth", "Smooth", "Fluide")
+setting("nocturne.module.zoom.scroll_adjust", "Scroll to adjust", "Ajuster à la molette")
+setting("nocturne.module.zoom.reduce_sensitivity", "Reduce sensitivity", "Réduire la sensibilité")
+setting("nocturne.module.zoom.cinematic", "Cinematic camera", "Caméra cinématique")
+
+module("nametags", "Custom Nametags", "Noms personnalisés", "Size, background and range of name tags above players and entities.", "Taille, fond et portée des noms au-dessus des joueurs et entités.")
+setting("nocturne.module.nametags.custom_background", "Custom background", "Fond personnalisé")
+setting("nocturne.module.nametags.distance", "Render distance", "Distance d'affichage")
+setting("nocturne.module.nametags.show_own", "Show own name", "Afficher son propre nom", "Visible in third person.", "Visible à la troisième personne.")
+
+module("potion_hud", "Potion HUD", "Effets actifs", "Active effects with their remaining time.", "Effets actifs avec leur durée restante.")
+setting("nocturne.module.potion_hud.show_icons", "Icons", "Icônes")
+setting("nocturne.module.potion_hud.show_names", "Names", "Noms")
+setting("nocturne.module.potion_hud.blink", "Blink when ending", "Clignoter à la fin")
+setting("nocturne.module.potion_hud.sort", "Sort by", "Trier par")
+setting("nocturne.module.potion_hud.hide_vanilla", "Hide vanilla effects", "Masquer les effets vanilla")
+
+module("direction_hud", "Direction HUD", "Boussole", "A compass strip showing where you are facing.", "Une boussole qui indique votre direction.")
+setting("nocturne.module.direction_hud.show_degrees", "Degrees", "Degrés")
+
+module("scoreboard", "Scoreboard", "Tableau des scores", "Restyles the sidebar scoreboard. It only changes how it looks.", "Modifie le style du tableau des scores. Seule l'apparence change.")
+setting("nocturne.module.scoreboard.hide_numbers", "Hide red numbers", "Masquer les nombres rouges")
+setting("nocturne.module.scoreboard.title_background", "Title background", "Fond du titre")
+setting("nocturne.module.scoreboard.text_shadow", "Text shadow", "Ombre du texte")
+setting("nocturne.module.scoreboard.offset_y", "Vertical offset", "Décalage vertical")
+
+module("particles", "Particles", "Particules", "Reduce or hide particle types to clear up the view.", "Réduit ou masque certaines particules pour dégager la vue.")
+setting("nocturne.module.particles.density", "Density", "Densité")
+setting("nocturne.module.particles.hide_crits", "Hide critical hits", "Masquer les coups critiques")
+setting("nocturne.module.particles.hide_explosions", "Hide explosions", "Masquer les explosions")
+setting("nocturne.module.particles.hide_potions", "Hide potion swirls", "Masquer les effets de potion")
+setting("nocturne.module.particles.hide_smoke", "Hide smoke", "Masquer la fumée")
+setting("nocturne.module.particles.hide_weather", "Hide rain splashes", "Masquer les éclaboussures de pluie")
+
+module("time_display", "Time Display", "Heure du jeu", "In-game time of day, or your local time.", "L'heure du jeu, ou votre heure locale.")
+setting("nocturne.module.time_display.source", "Source", "Source")
+setting("nocturne.module.time_display.show_day", "Day number", "Numéro du jour")
+
+module("coordinates", "Coordinates", "Coordonnées", "Your position, facing and optionally biome.", "Votre position, direction et éventuellement le biome.")
+setting("nocturne.module.coordinates.decimals", "Decimals", "Décimales")
+setting("nocturne.module.coordinates.facing", "Facing", "Direction")
+setting("nocturne.module.coordinates.biome", "Biome", "Biome")
+setting("nocturne.module.coordinates.nether_coords", "Nether/Overworld conversion", "Conversion Nether/Surface")
+
+module("fps", "FPS", "FPS", "Frames per second.", "Images par seconde.")
+module("ping", "Ping", "Ping", "Latency to the server, as reported by the server.", "Latence vers le serveur, telle que le serveur l'indique.")
+module("clock", "Clock", "Horloge", "Your computer's local time.", "L'heure locale de votre ordinateur.")
+setting("nocturne.module.clock.24h", "24-hour clock", "Format 24 heures")
+setting("nocturne.module.time_display.24h", "24-hour clock", "Format 24 heures")
+setting("nocturne.module.clock.seconds", "Seconds", "Secondes")
+setting("nocturne.module.clock.date", "Date", "Date")
+module("screenshots", "Screenshot Manager", "Captures d'écran", "Browse and open your screenshots without leaving the game.", "Parcourez et ouvrez vos captures sans quitter le jeu.")
+
+# --------------------------------------------------------------------------- 1.0.2 visuals
+module("cs_knives", "CS Knives", "Couteaux CS", "Swords in your hand become CS knives, with their original draw, inspect, slash and stab animations, held by your own arm. Only you see them.", "Les épées en main deviennent des couteaux CS, avec leurs animations d'origine (sortie, inspection, coups, estoc), tenus par votre propre bras. Vous seul les voyez.")
+setting("nocturne.module.cs_knives.knife", "Knife", "Couteau")
+setting("nocturne.module.cs_knives.skin", "Colour", "Couleur")
+setting("nocturne.module.cs_knives.inspect_key", "Inspect key", "Touche d'inspection", "Hold it with the Butterfly to keep flipping.", "Maintenez-la avec le Butterfly pour enchaîner les flips.")
+setting("nocturne.module.cs_knives.size", "Size", "Taille")
+setting("nocturne.module.cs_knives.speed", "Animation speed", "Vitesse des animations")
+setting("nocturne.module.cs_knives.sounds", "CS sounds", "Sons CS")
+setting("nocturne.module.cs_knives.volume", "Volume", "Volume")
+setting("nocturne.module.cs_knives.trail", "Blade trail", "Traînée de lame")
+setting("nocturne.module.cs_knives.trail_color", "Trail colour", "Couleur de la traînée")
+setting("nocturne.module.cs_knives.trail_life", "Trail length", "Longueur de la traînée")
+enum("csknife", {"karambit": ("Karambit", "Karambit"), "butterfly": ("Butterfly", "Butterfly"), "bayonet": ("Bayonet", "Baïonnette"),
+                 "bowie": ("Bowie", "Bowie"), "classic": ("Classic", "Classique"), "m9_bayonet": ("M9 Bayonet", "Baïonnette M9"),
+                 "flip": ("Flip", "Flip"), "gut": ("Gut", "Gut"), "huntsman": ("Huntsman", "Huntsman"), "falchion": ("Falchion", "Falchion"),
+                 "shadow_daggers": ("Shadow Daggers", "Shadow Daggers"), "navaja": ("Navaja", "Navaja"), "stiletto": ("Stiletto", "Stiletto"),
+                 "ursus": ("Ursus", "Ursus"), "talon": ("Talon", "Talon"), "skeleton": ("Skeleton", "Skeleton"), "nomad": ("Nomad", "Nomad"),
+                 "paracord": ("Paracord", "Paracord"), "survival": ("Survival", "Survie"), "kukri": ("Kukri", "Kukri"),
+                 "default_ct": ("CT knife", "Couteau CT"), "default_t": ("T knife", "Couteau T")})
+enum("knifeskin", {"factory": ("Factory", "D'usine"), "amethyst_marble": ("Amethyst Marble", "Marbre améthyste"), "blackout": ("Blackout", "Blackout"),
+                   "solar_fade": ("Solar Fade", "Fade solaire"), "damascus": ("Damascus", "Damas"), "carbon_weave": ("Carbon Weave", "Fibre de carbone"),
+                   "crimson_web": ("Crimson Web", "Toile cramoisie"), "aurora": ("Aurora", "Aurore"), "porcelain": ("Porcelain", "Porcelaine"),
+                   "circuit": ("Circuit", "Circuit"), "obsidian_gold": ("Obsidian Gold", "Obsidienne dorée"), "ice_fracture": ("Ice Fracture", "Glace fracturée"),
+                   "bronze_patina": ("Bronze Patina", "Patine bronze"), "ember": ("Ember", "Braise")})
+
+module("reflections", "Reflections", "Reflets", "Flat ground reflects the world like wet stone, with light ripples, stronger in the rain.", "Le sol plat reflète le monde comme de la pierre mouillée, avec de légères ondulations, plus fortes sous la pluie.")
+setting("nocturne.module.reflections.strength", "Strength", "Intensité")
+setting("nocturne.module.reflections.ripples", "Ripples", "Ondulations")
+setting("nocturne.module.reflections.distance", "Distance", "Distance")
+
+module("jump_circles", "Jump Circles", "Cercles de saut", "A ring of light spreads on the ground when you jump and land.", "Un anneau de lumière se propage au sol quand vous sautez et atterrissez.")
+setting("nocturne.module.jump_circles.color_source", "Colour", "Couleur")
+setting("nocturne.module.jump_circles.color", "Custom colour", "Couleur personnalisée")
+setting("nocturne.module.jump_circles.size", "Size", "Taille")
+setting("nocturne.module.jump_circles.duration", "Duration", "Durée")
+setting("nocturne.module.jump_circles.on_landing", "On landing", "À l'atterrissage")
+enum("colorsource", {"theme": ("Theme", "Thème"), "custom": ("Custom", "Personnalisée")})
+
+module("fireflies", "Fireflies", "Lucioles", "Small lights drift around you at night. Pure decoration, only you see them.", "De petites lumières flottent autour de vous la nuit. Pure décoration, vous seul les voyez.")
+setting("nocturne.module.fireflies.when", "When", "Quand")
+setting("nocturne.module.fireflies.palette", "Colour", "Couleur")
+setting("nocturne.module.fireflies.color", "Custom colour", "Couleur personnalisée")
+setting("nocturne.module.fireflies.count", "Count", "Nombre")
+setting("nocturne.module.fireflies.radius", "Radius", "Rayon")
+enum("when", {"night": ("At night", "La nuit"), "always": ("Always", "Toujours")})
+enum("palette", {"firefly": ("Firefly", "Luciole"), "theme": ("Theme", "Thème"), "custom": ("Custom", "Personnalisée")})
+
+module("now_playing", "Spotify HUD", "HUD Spotify", "Cover, title, artist and progress of the song playing in Spotify (Windows). Read-only.", "Pochette, titre, artiste et progression du morceau en cours sur Spotify (Windows). Lecture seule.")
+setting("nocturne.module.now_playing.source", "Source", "Source")
+setting("nocturne.module.now_playing.show_art", "Cover", "Pochette")
+setting("nocturne.module.now_playing.show_progress", "Progress", "Progression")
+setting("nocturne.module.now_playing.hide_when_paused", "Hide when paused", "Masquer en pause")
+enum("source", {"spotify": ("Spotify", "Spotify"), "any_player": ("Any player", "Tout lecteur")})
+
+# --------------------------------------------------------------------------- translations that were missing
+module("block_outline", "Block Outline", "Contour de bloc", "Colour, thickness and an optional fill for the outline of the block you look at.", "Couleur, épaisseur et remplissage optionnel du contour du bloc visé.")
+setting("nocturne.module.block_outline.color_source", "Colour", "Couleur")
+setting("nocturne.module.block_outline.thickness", "Thickness", "Épaisseur")
+setting("nocturne.module.block_outline.fill", "Fill", "Remplissage")
+setting("nocturne.module.block_outline.fill_opacity", "Fill opacity", "Opacité du remplissage")
+module("low_fire", "Low Fire", "Feu bas", "Lowers and fades the fire overlay, and softens the hurt camera shake.", "Abaisse et atténue le feu à l'écran, et adoucit la secousse de dégâts.")
+setting("nocturne.module.low_fire.fire_height", "Fire height", "Hauteur du feu")
+setting("nocturne.module.low_fire.fire_opacity", "Fire opacity", "Opacité du feu")
+setting("nocturne.module.low_fire.hurt_cam", "Hurt camera shake", "Secousse de dégâts")
+module("item_counter", "Item Counter", "Compteur d'objets", "How many arrows, pearls, golden apples, potions, totems and blocks you carry.", "Nombre de flèches, perles, pommes dorées, potions, totems et blocs que vous portez.")
+setting("nocturne.module.item_counter.hide_empty", "Hide empty", "Masquer les vides")
+for kind, en, fr in [("arrows", "Arrows", "Flèches"), ("pearls", "Ender pearls", "Perles de l'Ender"), ("gapples", "Golden apples", "Pommes dorées"),
+                     ("potions", "Potions", "Potions"), ("totems", "Totems", "Totems"), ("blocks", "Blocks", "Blocs")]:
+    setting(f"nocturne.module.item_counter.show_{kind}", en, fr)
+enum("themepreset", {"azure": ("Azure", "Azur"), "forest": ("Forest", "Forêt"), "midnight_gold": ("Midnight Gold", "Or de minuit"),
+                     "royal": ("Royal", "Royal"), "arctic": ("Arctic", "Arctique"), "obsidian": ("Obsidian", "Obsidienne")})
+setting("nocturne.appearance.ambient_mode", "Ambient colours", "Couleurs ambiantes")
+enum("ambientmode", {"theme": ("Theme", "Thème"), "custom": ("Custom", "Personnalisées"), "two_color": ("Two colours", "Deux couleurs")})
+setting("nocturne.appearance.ambient_primary", "Primary light", "Lumière principale")
+setting("nocturne.appearance.ambient_secondary", "Secondary light", "Lumière secondaire")
+setting("nocturne.appearance.ambient_opacity", "Light opacity", "Opacité de la lumière")
+setting("nocturne.appearance.ambient_radius", "Light size", "Taille de la lumière")
+setting("nocturne.appearance.ambient_animation", "Animated light", "Lumière animée")
+setting("nocturne.appearance.toggle_style", "Toggle style", "Style des interrupteurs")
+enum("togglestyle", {"modern": ("Modern", "Moderne"), "classic": ("Classic", "Classique")})
+setting("nocturne.appearance.see_through", "See-through menu", "Menu transparent")
+setting("nocturne.preferences.hud_chat_editing", "Edit the HUD from the chat", "Modifier le HUD depuis le chat")
+
+
+# Ported from Nocturne Client 1.1 (WalksyLib menu keybind)
+add("key.nocturne.open_menu", "Open Nocturne Client Menu", "Ouvrir le menu Nocturne Client")
+add("category.nocturne", "Nocturne Client", "Nocturne Client")
+
+
+# HUD readouts of the modular HUD ported from Nocturne Client 1.1
+add("nocturne.hud.armor_points", "armor", "armure")
+add("nocturne.hud.no_combo", "No combo", "Pas de combo")
+add("nocturne.hud.combo", "Combo %s", "Combo %s")
+add("nocturne.hud.combo_one", "%s hit", "%s coup")
+add("nocturne.hud.playtime", "Playtime %s", "Temps de jeu %s")
+add("nocturne.hud.reach", "Reach %s", "Portée %s")
+add("nocturne.hud.singleplayer", "Singleplayer", "Solo")
+add("nocturne.hud.sprinting", "Sprinting", "Sprint")
+add("nocturne.hud.sprinting_toggled", "Sprinting (toggled)", "Sprint (toggle)")
+add("nocturne.hud.sneaking", "Sneaking", "Accroupi")
+add("nocturne.hud.sneaking_toggled", "Sneaking (toggled)", "Accroupi (toggle)")
+add("nocturne.perf.advice.low_fps", "Low FPS: lower video settings", "FPS bas : baisse les réglages vidéo")
+add("nocturne.perf.advice.stutter", "Stutter: close apps, give more RAM", "Saccades : ferme les applis, donne plus de RAM")
+add("nocturne.perf.advice.far_view", "Low FPS: lower render distance", "FPS bas : baisse la distance de rendu")
+
+
+# --------------------------------------------------------------------------- ported from Nocturne Client 1.1
+module("death_animations", "Death Animations", "Animations de mort", "Cinematic 3D death sequences when a player dies.", "Séquences de mort cinématiques en 3D quand un joueur meurt.")
+setting("nocturne.module.death_animations.animation", "Animation", "Animation")
+setting("nocturne.module.death_animations.random", "Random animation", "Animation aléatoire")
+setting("nocturne.module.death_animations.speed", "Speed", "Vitesse")
+module("aura", "Aura", "Aura", "An animated aura around you or other players.", "Une aura animée autour de vous ou des autres joueurs.")
+setting("nocturne.module.aura.style", "Style", "Style")
+setting("nocturne.module.aura.color", "Colour", "Couleur")
+setting("nocturne.module.aura.target", "Players", "Joueurs")
+setting("nocturne.module.aura.first_person", "Show in first person", "Visible en première personne")
+module("emotes", "Emotes", "Emotes", "Hold the wheel key, point at an emote and release to play it. Sneak to stop. Also /emote.", "Maintenez la touche de la roue, visez une emote et relâchez pour la jouer. Accroupissez-vous pour l'arrêter. Aussi /emote.")
+setting("nocturne.module.emotes.wheel_key", "Wheel key", "Touche de la roue")
+setting("nocturne.module.emotes.hold_to_choose", "Release to play", "Relâcher pour jouer", "Off: the key opens the wheel and you click an emote.", "Désactivé : la touche ouvre la roue et vous cliquez sur une emote.")
+add("nocturne.emote_wheel.title", "Emotes", "Emotes")
+add("nocturne.emote_wheel.stop", "Stop", "Arrêter")
+add("nocturne.emote_wheel.playing", "Playing", "En cours")
+add("nocturne.emote_wheel.hint_hold", "Point at an emote and release  ·  Right click to cancel", "Visez une emote et relâchez  ·  Clic droit pour annuler")
+add("nocturne.emote_wheel.hint_click", "Click an emote  ·  Esc to close", "Cliquez sur une emote  ·  Échap pour fermer")
+setting("nocturne.module.emotes.sneak_to_stop", "Sneak to stop", "S'accroupir pour arrêter")
+setting("nocturne.module.emotes.wheelie", "Sprint wheelie", "Wheelie en sprint")
+module("enchant_glint", "Enchant Glint", "Reflets d'enchantement", "Custom textures, tint and bloom for the enchantment glint.", "Textures, teinte et halo personnalisés pour le reflet d'enchantement.")
+setting("nocturne.module.enchant_glint.target", "Applies to", "S'applique à")
+setting("nocturne.module.enchant_glint.item_style", "Item glint", "Reflet des objets")
+setting("nocturne.module.enchant_glint.armor_style", "Armour glint", "Reflet de l'armure")
+setting("nocturne.module.enchant_glint.tint", "Colour tint", "Teinte")
+setting("nocturne.module.enchant_glint.tint_color", "Tint colour", "Couleur de la teinte")
+setting("nocturne.module.enchant_glint.intensity", "Intensity", "Intensité")
+setting("nocturne.module.enchant_glint.bloom", "Bloom", "Halo")
+module("freelook", "Freelook", "Vue libre", "Hold Left Alt to look around without turning.", "Maintenez Alt gauche pour regarder autour sans tourner.")
+setting("nocturne.module.freelook.toggle_mode", "Toggle instead of hold", "Basculer au lieu de maintenir")
+module("motion_blur", "Motion Blur", "Flou de mouvement", "Blurs the image when the camera moves.", "Floute l'image quand la caméra bouge.")
+setting("nocturne.module.motion_blur.strength", "Strength", "Intensité")
+module("viewmodel", "Viewmodel", "Position de la main", "Moves, rotates and scales the item in your hand.", "Déplace, tourne et redimensionne l'objet en main.")
+for k, en, fr in [("x", "Left / right", "Gauche / droite"), ("y", "Height", "Hauteur"), ("z", "Depth", "Profondeur"), ("scale", "Scale", "Taille"),
+                  ("pitch", "Pitch", "Tangage"), ("yaw", "Yaw", "Lacet"), ("roll", "Roll", "Roulis"), ("offhand", "Apply to off hand", "Appliquer à la main secondaire")]:
+    setting(f"nocturne.module.viewmodel.{k}", en, fr)
+module("custom_fov", "Custom FOV", "FOV personnalisé", "Field of view beyond the vanilla slider.", "Champ de vision au-delà du curseur vanilla.")
+setting("nocturne.module.custom_fov.fov", "FOV", "FOV")
+setting("nocturne.module.custom_fov.no_dynamic", "Disable dynamic FOV", "Désactiver le FOV dynamique")
+module("saturation", "Saturation", "Saturation", "Makes the world's colours more or less vivid.", "Rend les couleurs du monde plus ou moins vives.")
+setting("nocturne.module.saturation.level", "Level", "Niveau")
+module("swing_speed", "Swing Speed", "Vitesse de frappe", "Speed of the arm swing animation.", "Vitesse de l'animation du bras.")
+setting("nocturne.module.swing_speed.multiplier", "Speed", "Vitesse")
+module("noir_tags", "Noir Tags", "Noir Tags", "Nocturne ranks next to member names, and their capes.", "Grades Nocturne à côté du nom des membres, et leurs capes.")
+setting("nocturne.module.noir_tags.tags", "Rank tags", "Grades")
+setting("nocturne.module.noir_tags.capes", "Capes", "Capes")
+module("spotify_hud", "Spotify HUD", "Spotify HUD", "The playing song with synced lyrics, on a card and floating in 3D around you.", "Le morceau en cours avec paroles synchronisées, sur une carte et flottant en 3D autour de vous.")
+for k, en, fr in [("card", "Show the card", "Afficher la carte"), ("position", "Card position", "Position de la carte"), ("scale", "Card size", "Taille de la carte"),
+                  ("progress", "Progress bar", "Barre de progression"), ("card_lyrics", "Lyrics on the card", "Paroles sur la carte"),
+                  ("world_lyrics", "3D lyrics", "Paroles en 3D"), ("lyrics_color", "Lyrics colour", "Couleur des paroles"),
+                  ("lyrics_animation", "Lyrics animation", "Animation des paroles"), ("lyrics_font", "Lyrics font", "Police des paroles"),
+                  ("lyrics_scale", "Lyrics size", "Taille des paroles"), ("glow", "Glow", "Lueur"), ("uppercase", "Uppercase", "Majuscules"),
+                  ("follow_player", "Follow the player", "Suivre le joueur")]:
+    setting(f"nocturne.module.spotify_hud.{k}", en, fr)
+module("modular_hud", "Modular HUD", "HUD modulable", "Extra HUD readouts. Open the chat and drag them to move them.", "Informations HUD supplémentaires. Ouvrez le chat et faites-les glisser pour les déplacer.")
+for k, en, fr in [("minimap", "Minimap", "Minicarte"), ("speed", "Speed", "Vitesse"), ("pvpinfo", "PvP info", "Infos PvP"),
+                  ("cooldowns", "Cooldowns", "Recharges"), ("itemtracker", "Item pickups", "Objets ramassés"), ("biome", "Biome", "Biome"),
+                  ("playtime", "Playtime", "Temps de jeu"), ("server", "Server address", "Adresse du serveur"), ("memory", "Memory", "Mémoire"),
+                  ("perf", "Performance", "Performances"), ("packs", "Resource packs", "Packs de ressources"), ("togglestatus", "Sneak / sprint state", "État accroupi / sprint"),
+                  ("bossbar", "Boss bar", "Barre de boss")]:
+    setting(f"nocturne.module.modular_hud.{k}", en, fr)
+module("discord_presence", "Discord Presence", "Statut Discord", "Shows that you play Nocturne on your Discord profile.", "Affiche que vous jouez à Nocturne sur votre profil Discord.")
+setting("nocturne.module.discord_presence.show_status", "Show server / status", "Afficher le serveur / statut")
+setting("nocturne.module.discord_presence.show_elapsed", "Show elapsed time", "Afficher le temps écoulé")
+setting("nocturne.module.block_outline.effect", "Animated effect", "Effet animé")
+setting("nocturne.module.block_outline.effect_style", "Effect", "Effet")
+setting("nocturne.module.block_outline.effect_color", "Effect colour", "Couleur de l'effet")
+setting("nocturne.module.block_outline.effect_glow", "Glow", "Lueur")
+setting("nocturne.module.crosshair.icon", "Icon crosshair", "Viseur icône")
+setting("nocturne.module.crosshair.icon_style", "Icon", "Icône")
+setting("nocturne.module.crosshair.icon_color", "Icon colour", "Couleur de l'icône")
+setting("nocturne.module.crosshair.icon_scale", "Icon size", "Taille de l'icône")
+enum('deathanimationtype', {'classic': ('Classic', 'Classique'), 'gunshot': ('Gunshot Death', 'Mort par balle'), 'crucifixion': ('Crucifixion', 'Crucifixion'), 'collapse': ('Collapse', 'Effondrement'), 'netherite_sword': ('Netherite Sword', 'Épée en netherite'), 'ruby_tree': ('Ruby Tree', 'Arbre de rubis'), 'black_hole': ('Black Hole', 'Trou noir'), 'thunderstorm': ('Thunderstorm', 'Orage'), 'reaper': ('Grim Reaper', 'Faucheuse'), 'evoker': ('Evoker Spell', "Sort d'évocateur"), 'last_cigar': ('The Last Cigar', 'Le dernier cigare'), 'noir_execution': ('Noir Execution', 'Exécution noire'), 'graveyard': ('The Graveyard', 'Le cimetière')})
+enum('emotetype', {'none': ('None', 'Aucun'), 'motorcycle': ('80s Chopper Bike', 'Chopper des années 80'), 'wheelchair': ('Wheelchair', 'Fauteuil roulant'), 'electric_scooter': ('Electric Scooter', 'Trottinette électrique'), 'cash_throne': ('The Cash Throne', 'Le trône de billets'), 'russian_roulette': ('Russian Roulette', 'Roulette russe')})
+enum('aurastyle', {'glowing_orbs': ('Glowing Orbs', 'Orbes lumineux'), 'galaxy_vortex': ('Galaxy Vortex', 'Vortex galactique'), 'holo_wings': ('Holographic Wings', 'Ailes holographiques'), 'luminous_halo': ('Luminous Halo', 'Halo lumineux'), 'celestial_ribbon': ('Celestial Ribbon', 'Ruban céleste'), 'sakura_slash': ('Sakura & Slash', 'Sakura et lame')})
+enum('auracolor', {'crimson': ('Crimson', 'Cramoisi'), 'neon_cyan': ('Neon Cyan', 'Cyan néon'), 'amethyst': ('Amethyst', 'Améthyste'), 'emerald': ('Emerald', 'Émeraude'), 'noir_gold': ('Noir Gold', 'Or noir'), 'rose_pink': ('Rose Pink', 'Rose'), 'ice_blue': ('Ice Blue', 'Bleu glacier'), 'pure_white': ('Pure White', 'Blanc pur'), 'rainbow': ('Rainbow (Chroma)', 'Arc-en-ciel (chroma)'), 'custom': ('Custom (RGB)', 'Personnalisé (RVB)')})
+enum('auratargetmode', {'self': ('Self Only', 'Moi uniquement'), 'others': ('Other Players', 'Autres joueurs'), 'all': ('Self & Others', 'Moi et les autres')})
+enum('customglintstyle', {'none': ('None', 'Aucun'), 'nocturne_crimson': ('Crimson', 'Cramoisi'), 'cosmic_violet': ('Cosmic Violet', 'Violet cosmique'), 'noir_gold': ('Noir Gold', 'Or noir'), 'crimson_grid': ('Crimson Grid', 'Grille cramoisie'), 'scarlet_blades': ('Scarlet Blades', 'Lames écarlates'), 'molten_flux': ('Molten Flux', 'Flux en fusion'), 'arcane_wisps': ('Arcane Wisps', 'Feux arcaniques'), 'cyber_matrix': ('Cyber Matrix', 'Matrice cyber'), 'azure_surge': ('Azure Surge', 'Vague azur'), 'glitch_core': ('Glitch Core', 'Glitch'), 'seigaiha_wave': ('Seigaiha Wave', 'Vague seigaiha'), 'crimson_haze': ('Crimson Haze', 'Brume cramoisie'), 'prism_spectrum': ('Prism Spectrum', 'Spectre prismatique'), 'disco_pulse': ('Disco Pulse', 'Pulsation disco'), 'heartbreak': ('Heartbreak', 'Cœur brisé'), 'static_signal': ('Static Signal', 'Signal statique'), 'pastel_blossom': ('Pastel Blossom', 'Fleur pastel'), 'violet_dust': ('Violet Dust', 'Poussière violette'), 'frost_weave': ('Frost Weave', 'Trame de givre')})
+enum('customglintcolor', {'crimson': ('Crimson', 'Cramoisi'), 'ruby': ('Blood Ruby', 'Rubis sanglant'), 'violet': ('Amethyst', 'Améthyste'), 'cyan': ('Neon Cyan', 'Cyan néon'), 'emerald': ('Emerald', 'Émeraude'), 'gold': ('Noir Gold', 'Or noir'), 'rose': ('Rose Pink', 'Rose'), 'white': ('Pure White', 'Blanc pur')})
+enum('glinttargetmode', {'both': ('Items & Armor', 'Objets et armure'), 'items': ('Items Only', 'Objets uniquement'), 'armor': ('Armor Only', 'Armure uniquement')})
+enum('lyricscolorpreset', {'pure_white': ('Pure White', 'Blanc pur'), 'nocturne_crimson': ('Crimson', 'Cramoisi'), 'neon_cyan': ('Neon Cyan', 'Cyan néon'), 'spotify_green': ('Spotify Green', 'Vert Spotify'), 'amethyst': ('Amethyst', 'Améthyste'), 'solar_gold': ('Solar Gold', 'Or solaire'), 'rose_pink': ('Rose Pink', 'Rose'), 'rainbow_wave': ('Rainbow Wave (Anim)', 'Vague arc-en-ciel (anim)'), 'crimson_pulse': ('Crimson Pulse (Anim)', 'Pulsation cramoisie (anim)'), 'cyber_neon': ('Cyber Neon (Anim)', 'Néon cyber (anim)'), 'sunset_flow': ('Sunset Flow (Anim)', 'Coucher de soleil (anim)'), 'aurora_glow': ('Aurora Glow (Anim)', "Lueur d'aurore (anim)")})
+enum('lyricsanimationstyle', {'slide_up': ('Slide Up', 'Glissement'), 'bounce_pop': ('Bounce Pop', 'Rebond'), 'wave_drift': ('Wave Drift', 'Dérive en vague'), 'zoom_glow': ('Zoom Glow', 'Zoom lumineux'), 'typewriter': ('Typewriter', 'Machine à écrire'), 'impact': ('Impact', 'Impact'), 'rainbow': ('Rainbow', 'Arc-en-ciel'), 'distortion': ('Jelly Bubble', 'Bulle de gelée'), 'word_per_word': ('Word per Word', 'Mot par mot'), 'wavy': ('Wavy', 'Ondulé'), 'word_scatter': ('Word Scatter', 'Mots éparpillés'), 'wave_cascade': ('Wave Cascade', 'Cascade'), 'sway_float': ('Sway & Float', 'Balancement'), 'pulse_beat': ('Pulse Beat', 'Battement')})
+enum('lyricsfontstyle', {'montserrat': ('Montserrat', 'Montserrat'), 'exo2': ('Exo 2', 'Exo 2'), 'aquire': ('Aquire', 'Aquire'), 'minecraft': ('Minecraft', 'Minecraft'), 'uniform': ('Uniform', 'Uniform')})
+enum('spotifyhudposition', {'top_left': ('Top Left', 'En haut à gauche'), 'top_right': ('Top Right', 'En haut à droite'), 'bottom_left': ('Bottom Left', 'En bas à gauche'), 'bottom_right': ('Bottom Right', 'En bas à droite')})
+enum('blockoutlinestyle', {'corners_particles': ('Corners', 'Coins'), 'luminous_spark': ('Luminous Spark', 'Étincelle lumineuse'), 'full': ('Full', 'Plein'), 'corner_glow': ('Corner Glow', 'Coins lumineux'), 'void': ('Void', 'Néant'), 'lock_on': ('Lock On', 'Verrouillage'), 'saturn': ('Saturn', 'Saturne'), 'holographic_scan': ('Holographic Scan', 'Scan holographique'), 'echo': ('Echo', 'Écho'), 'bloodline': ('Bloodline', 'Lignée de sang'), 'constellation': ('Constellation', 'Constellation'), 'black_hole': ('Black Hole', 'Trou noir'), 'runic': ('Runic', 'Runique'), 'inferno': ('Inferno', 'Enfer'), 'sakura': ('Sakura', 'Sakura'), 'heartbeat': ('Heartbeat', 'Battement de cœur'), 'divine': ('Divine', 'Divin')})
+enum('blockoutlinecolor', {'nocturne_crimson': ('Crimson', 'Cramoisi'), 'pure_white': ('Pure White', 'Blanc pur'), 'neon_cyan': ('Neon Cyan', 'Cyan néon'), 'amethyst': ('Amethyst', 'Améthyste'), 'solar_gold': ('Solar Gold', 'Or solaire'), 'emerald': ('Emerald', 'Émeraude'), 'rose_pink': ('Rose Pink', 'Rose'), 'rainbow': ('RGB Rainbow (Anim)', 'Arc-en-ciel RGB (anim)')})
+enum('crosshairstyle', {'nocturne': ('Nocturne Logo', 'Logo Nocturne'), 'crown': ('Crown', 'Couronne'), 'sword': ('Sword', 'Épée'), 'pistol': ('Pistol', 'Pistolet'), 'dollar': ('Dollar ($)', 'Dollar ($)'), 'euro': ('Euro (€)', 'Euro (€)'), 'dot_brackets': ('Dot & Cross', 'Point et croix')})
+enum('crosshaircolor', {'pure_white': ('Pure White', 'Blanc pur'), 'nocturne_crimson': ('Crimson', 'Cramoisi'), 'neon_cyan': ('Neon Cyan', 'Cyan néon'), 'emerald_green': ('Emerald Green', 'Vert émeraude'), 'solar_gold': ('Solar Gold', 'Or solaire'), 'amethyst': ('Amethyst', 'Améthyste'), 'rose_pink': ('Rose Pink', 'Rose'), 'rainbow': ('Rainbow (Anim)', 'Arc-en-ciel (anim)')})
+enum('knifetype', {'nocturne_crimson_fang': ('Crimson Fang', 'Croc cramoisi'), 'nocturne_noir_stiletto': ('Noir Stiletto', 'Stylet noir'), 'nocturne_void_balisong': ('Void Balisong', 'Balisong du néant'), 'karambit_emerald': ('Karambit Emerald', 'Karambit Émeraude'), 'karambit_ruby': ('Karambit Ruby', 'Karambit Rubis'), 'karambit_sapphire': ('Karambit Sapphire', 'Karambit Saphir'), 'butterfly_emerald': ('Butterfly Emerald', 'Butterfly Émeraude'), 'butterfly_ruby': ('Butterfly Ruby', 'Butterfly Rubis'), 'butterfly_sapphire': ('Butterfly Sapphire', 'Butterfly Saphir'), 'butterfly_marble_fade': ('Butterfly Marble Fade', 'Butterfly Marble Fade'), 'm9_emerald': ('M9 Emerald', 'M9 Émeraude'), 'm9_ruby': ('M9 Ruby', 'M9 Rubis'), 'm9_sapphire': ('M9 Sapphire', 'M9 Saphir'), 'bayonet': ('Bayonet', 'Baïonnette'), 'talon': ('Talon Knife', 'Couteau Talon'), 'skeleton': ('Skeleton Knife', 'Couteau squelette'), 'stiletto': ('Stiletto Knife', 'Stylet'), 'falchion': ('Falchion Knife', 'Couteau Falchion'), 'bowie': ('Bowie Knife', 'Couteau Bowie'), 'classic': ('Classic Knife', 'Couteau classique'), 'ursus': ('Ursus Knife', 'Couteau Ursus'), 'gut': ('Gut Knife', 'Couteau Gut'), 'survival': ('Survival Knife', 'Couteau de survie'), 'paracord': ('Paracord Knife', 'Couteau Paracord'), 'nomad': ('Nomad Knife', 'Couteau Nomad'), 'navaja': ('Navaja Knife', 'Navaja'), 'default_ct': ('CT Knife', 'Couteau CT'), 'default_t': ('T Knife', 'Couteau T')})
+
+
+# --------------------------------------------------------------------------- combat additions (1.0.2)
+module("target_hud", "Target HUD", "Cible", "The player you are fighting: face, health, distance and armour.", "Le joueur que vous combattez : visage, vie, distance et armure.")
+setting("nocturne.module.target_hud.duration", "Shown for", "Affiché pendant")
+setting("nocturne.module.target_hud.show_distance", "Distance", "Distance")
+setting("nocturne.module.target_hud.show_armor", "Armour", "Armure")
+setting("nocturne.module.target_hud.compare", "Colour by who is winning", "Couleur selon qui gagne", "Green when the target has less health than you, red when it has more.", "Vert quand la cible a moins de vie que vous, rouge quand elle en a plus.")
+module("reach_display", "Reach Display", "Affichage de portée", "Distance of your last hit that landed.", "Distance de votre dernier coup porté.")
+setting("nocturne.module.reach_display.decimals", "Decimals", "Décimales")
+setting("nocturne.module.reach_display.timeout", "Hide after", "Masquer après")
+add("nocturne.hud.label.reach_display", "Reach", "Portée")
+module("totem_pops", "Totem Pop Counter", "Compteur de totems", "Counts the totems each player pops, and shows your target's count.", "Compte les totems utilisés par chaque joueur et affiche ceux de votre cible.")
+setting("nocturne.module.totem_pops.notify", "Notify every pop", "Notifier chaque totem")
+setting("nocturne.module.totem_pops.notify_self", "Include your own", "Inclure les vôtres")
+add("nocturne.hud.label.totem_pops", "Pops", "Totems")
+add("nocturne.totem_pops.popped", "%s popped totem #%s", "%s a utilisé son totem n°%s")
+module("hit_sounds", "Hit Sounds", "Sons de coup", "A sound only you hear when your hit lands, and one when your target dies.", "Un son que vous seul entendez quand votre coup touche, et un autre quand la cible meurt.")
+setting("nocturne.module.hit_sounds.sound", "Sound", "Son")
+setting("nocturne.module.hit_sounds.volume", "Volume", "Volume")
+setting("nocturne.module.hit_sounds.pitch", "Pitch", "Hauteur")
+setting("nocturne.module.hit_sounds.kill_sound", "Kill sound", "Son de kill")
+enum("sound", {"ping": ("Ping", "Ping"), "bell": ("Bell", "Cloche"), "hat": ("Click", "Clic"), "chime": ("Chime", "Carillon"), "orb": ("XP orb", "Orbe d'XP"), "crit": ("Critical", "Critique")})
+module("hitboxes", "Hitboxes", "Hitboxes", "Shows entity hitboxes, like F3 + B.", "Affiche les hitboxes des entités, comme F3 + B.")
+module("low_health", "Low Health Warning", "Alerte vie basse", "A pulsing red edge and a heartbeat when your health is low.", "Un contour rouge pulsé et un battement de cœur quand votre vie est basse.")
+setting("nocturne.module.low_health.threshold", "Below", "En dessous de")
+setting("nocturne.module.low_health.intensity", "Intensity", "Intensité")
+setting("nocturne.module.low_health.color", "Colour", "Couleur")
+setting("nocturne.module.low_health.heartbeat", "Heartbeat", "Battement de cœur")
+module("armor_warning", "Armour Warning", "Alerte armure", "Warns you when a piece of armour is about to break.", "Vous prévient quand une pièce d'armure va casser.")
+setting("nocturne.module.armor_warning.threshold", "Below", "En dessous de")
+setting("nocturne.module.armor_warning.held_item", "Held item too", "Objet en main aussi")
+setting("nocturne.module.armor_warning.sound", "Sound", "Son")
+add("nocturne.armor_warning.low", "%s: %s%% durability left", "%s : plus que %s%% de durabilité")
+module("combat_timer", "Combat Timer", "Timer de combat", "Counts down from your last hit dealt or taken.", "Décompte depuis votre dernier coup donné ou reçu.")
+setting("nocturne.module.combat_timer.duration", "Duration", "Durée")
+add("nocturne.hud.label.combat_timer", "Combat", "Combat")
+
+
+# --------------------------------------------------------------------------- custom skies (ported from Nocturne 1.1)
+module("custom_sky", "Custom Sky", "Ciels personnalisés", "Animated 360° skies, sky effects and your own weather. Only you see them.", "Ciels animés à 360°, effets célestes et votre propre météo. Vous seul les voyez.")
+setting("nocturne.module.custom_sky.theme", "Sky", "Ciel")
+setting("nocturne.module.custom_sky.effects", "Sky effects", "Effets célestes")
+setting("nocturne.module.custom_sky.fluid", "Fluid atmosphere", "Atmosphère fluide")
+setting("nocturne.module.custom_sky.speed", "Animation speed", "Vitesse d'animation")
+setting("nocturne.module.custom_sky.weather", "Weather", "Météo", "Server: the sky's own weather, or the server's.", "Serveur : la météo du ciel choisi, ou celle du serveur.")
+enum("customskytheme", {'galaxy': ('Astral Veil', 'Voile astral'), 'crimson': ('Scarlet Horizon', 'Horizon écarlate'), 'paradise': ('Azure Lagoon', 'Lagon azur'), 'desert': ('Sahara Dusk', 'Crépuscule du Sahara'), 'aurora': ('Northern Lights', 'Aurores boréales'), 'sakura_dusk': ('Blossom Twilight', 'Crépuscule fleuri'), 'void_eclipse': ('Obsidian Eclipse', "Éclipse d'obsidienne"), 'noir_storm': ('Shadow Tempest', "Tempête d'ombre"), 'astrum_day': ('Clear Zenith', 'Zénith dégagé'), 'lf_synthwave': ('Retro Outrun', 'Rétro Outrun'), 'lf_black_hole': ('Event Horizon', 'Horizon des événements'), 'lf_neon_city': ('Midnight Rain', 'Pluie de minuit'), 'lf_golden_hour': ('Amber Sunset', 'Coucher ambré'), 'lf_cotton_candy': ('Pastel Dream', 'Rêve pastel'), 'lf_frost': ('Winter Frost', "Givre d'hiver"), 'lf_ice': ('Glacier Mist', 'Brume glaciaire'), 'lf_storm': ('Dark Squall', 'Bourrasque sombre'), 'lf_blizzard': ('Arctic Gale', 'Tempête arctique'), 'lf_deep_sea': ('Abyssal Tide', 'Marée abyssale'), 'lf_inferno': ('Ember Forge', 'Forge de braises'), 'lf_matrix': ('Digital Pulse', 'Pulsation numérique'), 'lf_supernova': ('Starburst Nova', 'Nova étincelante'), 'lf_polar': ('Boreal Glow', 'Lueur boréale'), 'lf_cherry': ('Kyoto Petals', 'Pétales de Kyoto'), 'lf_ocean': ('Pacific Breeze', 'Brise du Pacifique'), 'lf_thunder': ('Lightning Veil', "Voile d'éclairs"), 'lf_rift': ('Aether Rift', 'Faille éthérée'), 'vf_blood_eclipse': ('Crimson Moon', 'Lune cramoisie'), 'vf_cyber_tokyo': ('Neon Shibuya', 'Shibuya néon'), 'vf_emerald_nebula': ('Jade Cosmos', 'Cosmos de jade'), 'vf_solar_mirage': ('Radiant Dunes', 'Dunes radieuses'), 'vf_vortex': ('Quantum Spiral', 'Spirale quantique'), 'vf_nocturne': ('Nocturne Vortex', 'Vortex Nocturne')})
+enum("skyeffectmode", {"none": ("None", "Aucun"), "shooting_stars": ("Shooting stars", "Étoiles filantes"), "twinkling_stars": ("Twinkling stars", "Étoiles scintillantes"), "aurora_ribbons": ("Aurora ribbons", "Rubans d'aurore"), "all": ("All effects", "Tous les effets")})
+enum("customweathermode", {"server": ("Server", "Serveur"), "clear": ("Clear", "Dégagé"), "rain": ("Rain", "Pluie"), "thunder": ("Thunderstorm", "Orage"), "snow": ("Snow", "Neige"), "blizzard": ("Blizzard", "Blizzard"), "embers": ("Embers", "Braises"), "petals": ("Cherry petals", "Pétales de cerisier"), "fireflies": ("Fireflies", "Lucioles")})
+
+
+def main():
+    root = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..")
+    out = os.path.join(root, "src", "main", "resources", "assets", "nocturne", "lang")
+    os.makedirs(out, exist_ok=True)
+    for index, code in enumerate(("en_us", "fr_fr")):
+        data = {k: v[index] for k, v in sorted(T.items())}
+        with open(os.path.join(out, code + ".json"), "w", encoding="utf-8", newline="\n") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+    print(len(T), "keys written")
+
+
+if __name__ == "__main__":
+    main()

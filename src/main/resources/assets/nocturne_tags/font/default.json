@@ -1,0 +1,52 @@
+{
+  "providers": [
+    {
+      "type": "reference",
+      "id": "minecraft:include/space"
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:include/default",
+      "filter": {
+        "uniform": false
+      }
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:include/unifont"
+    },
+    {
+      "type": "space",
+      "advances": {
+        "\u202F": 2
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "nocturne_tags:font/icon_camera.png",
+      "ascent": 7,
+      "height": 7,
+      "chars": [
+        "\uE001"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "nocturne_tags:font/icon_moon.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": [
+        "\uE002"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "nocturne_tags:font/icon_cross.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": [
+        "\uE003"
+      ]
+    }
+  ]
+}

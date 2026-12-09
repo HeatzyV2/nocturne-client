@@ -1,0 +1,33 @@
+package dev.nocturne.client.ui.navigation;
+
+import dev.nocturne.client.ui.Icons;
+
+import java.util.Locale;
+
+/** ClickGUI destinations, in sidebar order. Items after {@link #RESOURCE_PACKS} form the secondary group. */
+public enum Nav {
+	OVERVIEW(Icons.HOUSE),
+	COMBAT(Icons.SWORDS),
+	VISUAL(Icons.EYE),
+	UTILITY(Icons.LAYERS),
+	HUD(Icons.MONITOR),
+	RESOURCE_PACKS(Icons.IMAGE),
+	APPEARANCE(Icons.PALETTE),
+	KEYBINDS(Icons.KEYBOARD),
+	PROFILES(Icons.FOLDER),
+	SETTINGS(Icons.SETTINGS);
+
+	public final char icon;
+
+	Nav(char icon) {
+		this.icon = icon;
+	}
+
+	public String translationKey() {
+		return "nocturne.nav." + name().toLowerCase(Locale.ROOT);
+	}
+
+	public boolean secondaryGroup() {
+		return ordinal() > RESOURCE_PACKS.ordinal();
+	}
+}

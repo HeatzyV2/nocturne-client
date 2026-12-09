@@ -1,0 +1,88 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Nocturne Client",
+  "version": "1.0.0",
+  "identifier": "com.nocturneclient.launcher",
+  "build": {
+    "frontendDist": "../.output/public",
+    "devUrl": "http://127.0.0.1:3000",
+    "beforeDevCommand": "pnpm run bundle-mod && pnpm run dev",
+    "beforeBuildCommand": "pnpm run bundle-mod && pnpm run generate"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Nocturne Client",
+        "width": 1470,
+        "height": 860,
+        "resizable": true,
+        "fullscreen": false,
+        "minWidth": 1100,
+        "minHeight": 640,
+        "decorations": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: asset: http://asset.localhost; media-src 'self' data: blob: asset: http://asset.localhost; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost asset: http://asset.localhost https:; object-src 'none'; frame-src 'none'; worker-src 'self' blob:; base-uri 'self'; form-action 'none'",
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "$DATA/NocturneClient/**"
+        ]
+      },
+      "devCsp": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: asset: http://asset.localhost; media-src 'self' data: blob: asset: http://asset.localhost; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost ws://127.0.0.1:3000 http://127.0.0.1:3000 ws://localhost:3000 http://localhost:3000 asset: http://asset.localhost https:; object-src 'none'; frame-src 'none'; worker-src 'self' blob:; base-uri 'self'; form-action 'none'"
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": [
+          "nocturne"
+        ]
+      }
+    },
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDk4MkU3MkUxQUY3M0QyQjMKUldTejBuT3Y0WEl1bURMNTVTSVpqcGhtVWRUTDNIYWFITVJlRlNsZDRCRkFwU2tiVzlaVi8rZm8K",
+      "endpoints": [
+        "https://github.com/HeatzyV2/nocturne-launcher/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "category": "Game",
+    "publisher": "Nocturne Client",
+    "shortDescription": "Nocturne Client — Minecraft launcher",
+    "copyright": "Copyright (c) 2026 Nocturne Client. All rights reserved.",
+    "createUpdaterArtifacts": true,
+    "resources": ["resources/nocturne-client.jar"],
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "linux": {
+      "deb": {
+        "depends": [
+          "gstreamer1.0-plugins-base",
+          "gstreamer1.0-plugins-good"
+        ]
+      },
+      "rpm": {
+        "depends": [
+          "gstreamer1-plugins-base",
+          "gstreamer1-plugins-good"
+        ]
+      },
+      "appimage": {
+        "bundleMediaFramework": true
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+package dev.nocturne.client.hud.elements;
+
+import dev.nocturne.client.hud.Canvas;
+import dev.nocturne.client.hud.HudData;
+import dev.nocturne.client.hud.OverlayElement;
+
+public final class PingElement extends OverlayElement {
+   public PingElement() {
+      super("ping", "Ping");
+   }
+
+   @Override
+   public String icon() {
+      return "signal";
+   }
+
+   private String text(HudData d) {
+      int p = d.ping();
+      String v = p < 0 ? "--" : String.valueOf(p);
+      return this.opt("label", true) ? v + " ms" : v;
+   }
+
+   static int color(int ping) {
+      if (ping < 0) {
+         return -6644317;
+      } else {
+         return ping < 80 ? -9707413 : (ping < 160 ? -865972 : -38037);
+      }
+   }
+
+   @Override
+   public int width(Canvas c, HudData d) {
+      return d.ping() >= 0 || this.opt("singleplayer", false) ? chipW(c, this.text(d)) : 0;
+   }
+
+   @Override
+   public int height(Canvas c) {
+      return chipH(c, 1);
+   }
+
+   @Override
+   public void draw(Canvas c, HudData d, int x, int y) {
+      if (this.width(c, d) > 0) {
+         String t = this.text(d);
+         plate(c, x, y, chipW(c, t), chipH(c, 1));
+         c.text(t, x + 9, y + 4, this.opt("colored", true) ? color(d.ping()) : -1, true);
+      }
+   }
+
+   @Override
+   public String[] previewLines() {
+      return new String[]{"42 ms"};
+   }
+}

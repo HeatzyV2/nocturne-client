@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.nocturne.deathfx.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "LivingEntityMixin",
+    "PlayerEntityRendererMixin",
+    "WorldRendererMixin",
+    "EnvironmentAttributeInterpolatorMixin",
+    "LightmapTextureManagerMixin",
+    "PlayerSkinGuiElementRendererMixin",
+    "SpecialGuiElementCaptureMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,27 @@
+package dev.nocturne.client.module;
+
+import dev.nocturne.client.module.combat.HitColorModule;
+import dev.nocturne.client.module.visual.FullbrightModule;
+import dev.nocturne.client.module.visual.NametagsModule;
+import dev.nocturne.client.module.visual.ParticlesModule;
+import dev.nocturne.client.module.visual.ZoomModule;
+
+/**
+ * Direct references used by mixins on hot paths (per frame / per entity), set once at registration so mixins
+ * never search the module registry. Each hook method returns the vanilla value when its module is disabled.
+ */
+public final class Hooks {
+	public static ZoomModule zoom;
+	public static FullbrightModule fullbright;
+	public static HitColorModule hitColor;
+	public static NametagsModule nametags;
+	public static ParticlesModule particles;
+	public static dev.nocturne.client.module.visual.BlockOutlineModule blockOutline;
+	public static dev.nocturne.client.module.visual.LowFireModule lowFire;
+	public static dev.nocturne.client.module.visual.knife.CsKnivesModule knives;
+	public static dev.nocturne.client.module.visual.ReflectionsModule reflections;
+	public static dev.nocturne.client.module.utility.OnlineModule online;
+
+	private Hooks() {
+	}
+}

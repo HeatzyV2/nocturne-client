@@ -1,0 +1,31 @@
+package dev.nocturne.client.mixin;
+
+import dev.nocturne.client.core.Nocturne;
+import dev.nocturne.client.ui.screen.MainMenuScreen;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+
+/**
+ * Shows Nocturne's main menu wherever Minecraft would show its title screen (startup, disconnect, quitting a
+ * world). Only the exact vanilla class is replaced, never a subclass from another mod, and any failure keeps the
+ * vanilla screen so the game always starts.
+ */
+@Mixin(Minecraft.class)
+public abstract class MinecraftScreenMixin {
+	@ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
+	private Screen nocturne$mainMenu(Screen screen) {
+		if (screen == null || screen.getClass() != TitleScreen.class) return screen;
+		try {
+			Nocturne nocturne = Nocturne.get();
+			if (nocturne == null || !nocturne.preferences().customMainMenu.value()) return screen;
+			return new MainMenuScreen();
+		} catch (RuntimeException | LinkageError e) {
+			Nocturne.LOG.error("Nocturne main menu failed; showing the vanilla title screen", e);
+			return screen;
+		}
+	}
+}

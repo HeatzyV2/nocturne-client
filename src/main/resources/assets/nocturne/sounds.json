@@ -1,0 +1,634 @@
+{
+  "emote.chopper_start": {
+    "sounds": [
+      {
+        "name": "nocturne:emote/chopper_start",
+        "stream": false
+      }
+    ]
+  },
+  "emote.chopper_rumble": {
+    "sounds": [
+      {
+        "name": "nocturne:emote/chopper_rumble",
+        "stream": false
+      }
+    ]
+  },
+  "emote.wheelchair_open": {
+    "sounds": [
+      {
+        "name": "nocturne:emote/wheelchair_open",
+        "stream": false
+      }
+    ]
+  },
+  "emote.wheelchair_roll": {
+    "sounds": [
+      {
+        "name": "nocturne:emote/wheelchair_roll",
+        "stream": false
+      }
+    ]
+  },
+  "emote.scooter_on": {
+    "sounds": [
+      {
+        "name": "nocturne:emote/scooter_on",
+        "stream": false
+      }
+    ]
+  },
+  "emote.scooter_hum": {
+    "sounds": [
+      {
+        "name": "nocturne:emote/scooter_hum",
+        "stream": false
+      }
+    ]
+  },
+  "emote.cash_stack": {
+    "sounds": [
+      {
+        "name": "nocturne:emote/cash_stack",
+        "stream": false
+      }
+    ]
+  },
+  "emote.revolver_load": {
+    "sounds": [
+      {
+        "name": "nocturne:emote/revolver_load",
+        "stream": false
+      }
+    ]
+  },
+  "emote.revolver_spin": {
+    "sounds": [
+      {
+        "name": "nocturne:emote/revolver_spin",
+        "stream": false
+      }
+    ]
+  },
+  "emote.revolver_click": {
+    "sounds": [
+      {
+        "name": "nocturne:emote/revolver_click",
+        "stream": false
+      }
+    ]
+  },
+  "emote.revolver_bang": {
+    "sounds": [
+      {
+        "name": "nocturne:emote/revolver_bang",
+        "stream": false
+      }
+    ]
+  },
+  "knife.deploy": {
+    "sounds": [
+      {
+        "name": "nocturne:knife_deploy",
+        "stream": false
+      }
+    ]
+  },
+  "knife.slash": {
+    "sounds": [
+      {
+        "name": "nocturne:knife_slash",
+        "stream": false
+      }
+    ]
+  },
+  "knife.inspect": {
+    "sounds": [
+      {
+        "name": "nocturne:knife_inspect",
+        "stream": false
+      }
+    ]
+  },
+  "knife.flip": {
+    "sounds": [
+      {
+        "name": "nocturne:knife_flip",
+        "stream": false
+      }
+    ]
+  },
+  "cs.bknife_backstab01": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/bknife_backstab01",
+        "stream": false
+      }
+    ]
+  },
+  "cs.bknife_backstab02": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/bknife_backstab02",
+        "stream": false
+      }
+    ]
+  },
+  "cs.bknife_draw01": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/bknife_draw01",
+        "stream": false
+      }
+    ]
+  },
+  "cs.bknife_draw02": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/bknife_draw02",
+        "stream": false
+      }
+    ]
+  },
+  "cs.bknife_look01_a": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/bknife_look01_a",
+        "stream": false
+      }
+    ]
+  },
+  "cs.bknife_look01_b": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/bknife_look01_b",
+        "stream": false
+      }
+    ]
+  },
+  "cs.bknife_look02_a": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/bknife_look02_a",
+        "stream": false
+      }
+    ]
+  },
+  "cs.bknife_look02_b": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/bknife_look02_b",
+        "stream": false
+      }
+    ]
+  },
+  "cs.bknife_look03_a": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/bknife_look03_a",
+        "stream": false
+      }
+    ]
+  },
+  "cs.bknife_look03_b": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/bknife_look03_b",
+        "stream": false
+      }
+    ]
+  },
+  "cs.gypsy_draw_01": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/gypsy_draw_01",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_bowie_draw": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_bowie_draw",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_bowie_inspect_end": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_bowie_inspect_end",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_bowie_inspect_start": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_bowie_inspect_start",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_deploy": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_deploy",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_deploy1": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_deploy1",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_falchion_catch": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_falchion_catch",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_falchion_draw": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_falchion_draw",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_falchion_idle": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_falchion_idle",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_falchion_inspect": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_falchion_inspect",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_hit1": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_hit1",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_hit2": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_hit2",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_hit3": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_hit3",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_hit4": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_hit4",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_hit_01": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_hit_01",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_hit_02": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_hit_02",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_hit_03": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_hit_03",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_hit_04": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_hit_04",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_hit_05": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_hit_05",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_hitwall1": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_hitwall1",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_hitwall2": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_hitwall2",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_hitwall3": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_hitwall3",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_hitwall4": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_hitwall4",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_push_attack1_heavy_01": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_push_attack1_heavy_01",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_push_attack1_heavy_02": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_push_attack1_heavy_02",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_push_attack1_heavy_03": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_push_attack1_heavy_03",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_push_attack1_heavy_04": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_push_attack1_heavy_04",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_push_draw": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_push_draw",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_push_lookat_end": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_push_lookat_end",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_push_lookat_start": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_push_lookat_start",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_slash1": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_slash1",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_slash2": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_slash2",
+        "stream": false
+      }
+    ]
+  },
+  "cs.knife_stab": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/knife_stab",
+        "stream": false
+      }
+    ]
+  },
+  "cs.stilletto_draw_01": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/stilletto_draw_01",
+        "stream": false
+      }
+    ]
+  },
+  "cs.stilletto_flip_01": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/stilletto_flip_01",
+        "stream": false
+      }
+    ]
+  },
+  "cs.stilletto_flip_02": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/stilletto_flip_02",
+        "stream": false
+      }
+    ]
+  },
+  "cs.stilletto_flip_03": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/stilletto_flip_03",
+        "stream": false
+      }
+    ]
+  },
+  "cs.stilletto_flip_04": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/stilletto_flip_04",
+        "stream": false
+      }
+    ]
+  },
+  "cs.ui_draw": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/ui_draw",
+        "stream": false
+      }
+    ]
+  },
+  "cs.ui_flip": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/ui_flip",
+        "stream": false
+      }
+    ]
+  },
+  "cs.ui_swing": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/ui_swing",
+        "stream": false
+      }
+    ]
+  },
+  "cs.ursus_catch_01": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/ursus_catch_01",
+        "stream": false
+      }
+    ]
+  },
+  "cs.ursus_flip_01": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/ursus_flip_01",
+        "stream": false
+      }
+    ]
+  },
+  "cs.ursus_flip_02": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/ursus_flip_02",
+        "stream": false
+      }
+    ]
+  },
+  "cs.ursus_flip_03": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/ursus_flip_03",
+        "stream": false
+      }
+    ]
+  },
+  "cs.ursus_flip_04": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/ursus_flip_04",
+        "stream": false
+      }
+    ]
+  },
+  "cs.ursus_flip_05": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/ursus_flip_05",
+        "stream": false
+      }
+    ]
+  },
+  "cs.widow_deploy_01": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/widow_deploy_01",
+        "stream": false
+      }
+    ]
+  },
+  "cs.widow_lookat2_end": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/widow_lookat2_end",
+        "stream": false
+      }
+    ]
+  },
+  "cs.widow_lookat2_loop_02": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/widow_lookat2_loop_02",
+        "stream": false
+      }
+    ]
+  },
+  "cs.widow_lookat2_loop_03": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/widow_lookat2_loop_03",
+        "stream": false
+      }
+    ]
+  },
+  "cs.widow_lookat2_loop_04": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/widow_lookat2_loop_04",
+        "stream": false
+      }
+    ]
+  },
+  "cs.widow_lookat2_loop_05": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/widow_lookat2_loop_05",
+        "stream": false
+      }
+    ]
+  },
+  "cs.widow_lookat2_start": {
+    "sounds": [
+      {
+        "name": "nocturne:cs/widow_lookat2_start",
+        "stream": false
+      }
+    ]
+  }
+}

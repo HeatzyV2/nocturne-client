@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#161830"/><stop offset="1" stop-color="#07080f"/></linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#65c8f8"/><stop offset="0.55" stop-color="#8587ff"/><stop offset="1" stop-color="#a99aff"/></linearGradient>
+    <linearGradient id="moon" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#8587ff"/></linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5"><stop offset="0.62" stop-color="#8587ff" stop-opacity="0"/><stop offset="0.8" stop-color="#8587ff" stop-opacity="0.45"/><stop offset="1" stop-color="#8587ff" stop-opacity="0"/></radialGradient>
+    <mask id="cut"><rect width="64" height="64" fill="#fff"/><circle cx="35.6" cy="27.4" r="11.2" fill="#000"/></mask>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <rect x="0.5" y="0.5" width="63" height="63" rx="13.5" fill="none" stroke="#292b40"/>
+  <circle cx="32" cy="32" r="27" fill="url(#halo)"/>
+  <circle cx="32" cy="32" r="20.5" fill="#05060c"/>
+  <circle cx="32" cy="32" r="20.5" fill="none" stroke="url(#ring)" stroke-width="1.8"/>
+  <circle cx="28.6" cy="33" r="13.2" fill="url(#moon)" mask="url(#cut)"/>
+  <path d="M41 20.1Q41 23.5 44.4 23.5Q41 23.5 41 26.9Q41 23.5 37.6 23.5Q41 23.5 41 20.1ZM44.5 30.4Q44.5 32.5 46.6 32.5Q44.5 32.5 44.5 34.6Q44.5 32.5 42.4 32.5Q44.5 32.5 44.5 30.4ZM37.5 38.0Q37.5 39.5 39.0 39.5Q37.5 39.5 37.5 41.0Q37.5 39.5 36.0 39.5Q37.5 39.5 37.5 38.0Z" fill="#ffffff"/>
+</svg>
