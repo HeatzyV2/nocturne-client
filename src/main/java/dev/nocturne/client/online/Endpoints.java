@@ -3,11 +3,13 @@ package dev.nocturne.client.online;
 import dev.nocturne.client.core.Nocturne;
 
 /**
- * Where the Nocturne online service lives. The Nocturne launcher passes it to the game with
- * {@code -Dnocturne.api=<url>}; a developer can also set the {@code NOCTURNE_API} environment variable.
- * Without either (or with {@code off}) everything online is switched off and the mod works fully offline.
+ * Where the Nocturne online service lives: {@link #DEFAULT_API} unless {@code -Dnocturne.api=<url>} (set by the
+ * Nocturne launcher) or the {@code NOCTURNE_API} environment variable says otherwise. {@code off} switches
+ * everything online off and the mod works fully offline; so does turning off the Nocturne Online module.
  */
 public final class Endpoints {
+	public static final String DEFAULT_API = "https://api.nocturneclient.fr";
+
 	private static volatile String api = resolve();
 
 	private Endpoints() {
@@ -30,8 +32,9 @@ public final class Endpoints {
 	private static String resolve() {
 		String v = System.getProperty("nocturne.api");
 		if (v == null || v.isBlank()) v = System.getenv("NOCTURNE_API");
-		if (v == null || v.isBlank() || "off".equalsIgnoreCase(v.trim())) {
-			Nocturne.LOG.info("Nocturne online service off (no -Dnocturne.api)");
+		if (v == null || v.isBlank()) v = DEFAULT_API;
+		if ("off".equalsIgnoreCase(v.trim())) {
+			Nocturne.LOG.info("Nocturne online service off (nocturne.api=off)");
 			return null;
 		}
 		v = v.trim();

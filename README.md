@@ -10,7 +10,7 @@ vanilla does not already know. Every module changes only what you see and how yo
 
 1. Install [Fabric Loader](https://fabricmc.net/use/installer/) **0.20.1 or newer** for Minecraft **1.21.11**.
 2. Download [Fabric API](https://modrinth.com/mod/fabric-api) for 1.21.11.
-3. Put `nocturne-client-1.1.0.jar` and the Fabric API jar into `.minecraft/mods/`.
+3. Put `nocturne-client-1.1.1.jar` and the Fabric API jar into `.minecraft/mods/`.
 4. Start the game with the Fabric profile, then press **Right Shift** (in game or on the title screen) to open
    Nocturne.
 
@@ -126,7 +126,7 @@ change.
 
 ### Nocturne Online
 
-With the Nocturne launcher, the game connects to the Nocturne online service (the launcher passes its address
+The game connects to the Nocturne online service at `https://api.nocturneclient.fr` (another address can be set
 with `-Dnocturne.api=<url>`). The **Nocturne Online** module (Utility) then turns on:
 
 - **Presence:** a heartbeat every 30 s while you are in a world.
@@ -135,8 +135,8 @@ with `-Dnocturne.api=<url>`). The **Nocturne Online** module (Utility) then turn
 - **Emote sync:** your emotes are shown to the Nocturne players on the same server, signed by your account.
 
 Signing in never sends your Minecraft token to Nocturne: the game proves its session to Mojang, and the
-backend asks Mojang to confirm it. Without `-Dnocturne.api` nothing is sent and emotes fall back to the
-public MQTT / ntfy relays.
+backend asks Mojang to confirm it. Turning the module off, or starting the game with `-Dnocturne.api=off`, sends
+nothing; emotes then fall back to the public MQTT / ntfy relays. Offline (cracked) accounts never sign in.
 
 ### Languages
 
