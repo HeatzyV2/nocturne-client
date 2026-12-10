@@ -7,13 +7,15 @@ import dev.nocturne.client.online.NocturneOnline;
 import dev.nocturne.client.ui.Icons;
 
 /**
- * Nocturne Online: presence, capes, the Nocturne badge and emote sync through the Nocturne online service.
- * Only active when the launcher gave the game a backend address (-Dnocturne.api); nothing is sent otherwise.
+ * Nocturne Online: chat, presence, capes, the Nocturne badge and emote sync through the Nocturne online service
+ * (https://api.nocturneclient.fr unless -Dnocturne.api says otherwise; "off" sends nothing).
  */
 public final class OnlineModule extends Module {
 	private final BoolSetting capes = settings.bool("capes", true);
 	private final BoolSetting badges = settings.bool("badges", true);
 	private final BoolSetting emoteSync = settings.bool("emote_sync", true);
+	private final BoolSetting chat = settings.bool("chat", true);
+	private final BoolSetting chatPopups = settings.bool("chat_popups", true);
 
 	public OnlineModule() {
 		super("online", ModuleCategory.UTILITY, Icons.WIFI, true);
@@ -39,5 +41,18 @@ public final class OnlineModule extends Module {
 
 	public boolean emoteSync() {
 		return isEnabled() && emoteSync.value();
+	}
+
+	public boolean chat() {
+		return isEnabled() && chat.value();
+	}
+
+	public boolean chatPopups() {
+		return chat() && chatPopups.value();
+	}
+
+	/** Turns the Chat setting on (from the chat page). */
+	public void enableChat() {
+		chat.set(true);
 	}
 }

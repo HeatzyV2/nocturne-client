@@ -68,4 +68,12 @@ public final class Icons {
 
 	private Icons() {
 	}
+	public static final char MESSAGE_CIRCLE = '\ue116';
+	public static final char MESSAGES = '\ue40d';
+	public static final char SEND = '\ue152';
+	public static final char USER_PLUS = '\ue1a2';
+	public static final char USER_MINUS = '\ue1a1';
+	public static final char USERS = '\ue1a4';
+	public static final char CHECK_CHECK = '\ue38e';
+	public static final char BELL = '\ue059';
 }

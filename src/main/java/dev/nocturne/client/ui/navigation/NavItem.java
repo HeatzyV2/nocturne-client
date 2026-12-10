@@ -23,6 +23,7 @@ public final class NavItem extends Widget {
 	private final Consumer<Nav> select;
 	private final Anim activeAnim = new Anim(0, 16);
 	private String badge;
+	private int badgeColor = Theme.WARNING;
 
 	public NavItem(Nav nav, BooleanSupplier active, Consumer<Nav> select) {
 		this.nav = nav;
@@ -31,7 +32,12 @@ public final class NavItem extends Widget {
 	}
 
 	public void setBadge(String badge) {
+		setBadge(badge, Theme.WARNING);
+	}
+
+	public void setBadge(String badge, int color) {
 		this.badge = badge;
+		this.badgeColor = color;
 	}
 
 	@Override
@@ -60,8 +66,8 @@ public final class NavItem extends Widget {
 		Text.drawMiddle(g, Lang.t(nav.translationKey()), FontRole.MEDIUM, x + 30, y, h, textColor);
 		if (badge != null) {
 			float bw = Text.width(badge, FontRole.SMALL) + 8;
-			Render2D.roundRect(g, x + w - bw - 8, y + (h - 11) / 2f, bw, 11, 5.5f, Colors.withAlpha(Theme.WARNING, 0.16f));
-			Text.drawMiddle(g, badge, FontRole.SMALL, x + w - bw - 4, y + (h - 11) / 2f, 11, Theme.WARNING);
+			Render2D.roundRect(g, x + w - bw - 8, y + (h - 11) / 2f, bw, 11, 5.5f, Colors.withAlpha(badgeColor, 0.16f));
+			Text.drawMiddle(g, badge, FontRole.SMALL, x + w - bw - 4, y + (h - 11) / 2f, 11, badgeColor);
 		}
 		if (focused) Render2D.focusRing(g, x, y, w, h, 6, Theme.accent());
 	}

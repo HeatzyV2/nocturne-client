@@ -109,6 +109,7 @@ public final class ClickGuiScreen extends NocturneScreen {
 			case PROFILES -> new ProfilesPage(this);
 			case SETTINGS -> new SettingsPage(this);
 			case RESOURCE_PACKS -> new dev.nocturne.client.ui.screen.page.ResourcePacksPage(this);
+			case CHAT -> new dev.nocturne.client.ui.screen.page.ChatPage(this);
 		};
 	}
 
@@ -135,6 +136,11 @@ public final class ClickGuiScreen extends NocturneScreen {
 		String text = result.argument() == null ? Lang.t(result.messageKey()) : Lang.t(result.messageKey(), result.argument());
 		nocturne.notifications().push(Lang.t(result.success() ? "nocturne.profile.title" : "nocturne.profile.error.title"), text,
 				result.success() ? Icons.CHECK : Icons.ALERT, result.success() ? Theme.SUCCESS : Theme.DANGER);
+	}
+
+	/** The page on screen (self-test). */
+	public Page currentPage() {
+		return activePage();
 	}
 
 	public Nocturne nocturne() {
@@ -210,6 +216,8 @@ public final class ClickGuiScreen extends NocturneScreen {
 		}
 		int conflicts = nocturne.keybinds().registry().conflictCount();
 		navItems.get(Nav.KEYBINDS).setBadge(conflicts > 0 ? Integer.toString(conflicts) : null);
+		int unread = dev.nocturne.client.online.ChatService.get().totalUnread();
+		navItems.get(Nav.CHAT).setBadge(unread > 0 ? (unread > 99 ? "99+" : Integer.toString(unread)) : null, Theme.accent());
 		for (Nav n : Nav.values()) {
 			if (n == Nav.APPEARANCE) {
 				y += 8;
@@ -304,6 +312,7 @@ public final class ClickGuiScreen extends NocturneScreen {
 
 	@Override
 	protected boolean onChar(CharacterEvent event) {
+		if (focused() == null && !searching() && page.typed(event)) return true;
 		// Typing anywhere starts a search.
 		if (focused() == null && Character.isLetterOrDigit(event.codepoint())) {
 			focus(search);

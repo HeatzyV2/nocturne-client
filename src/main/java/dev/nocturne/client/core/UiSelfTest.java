@@ -99,6 +99,24 @@ final class UiSelfTest {
 			steps.add(() -> gui.navigate(nav));
 			steps.add(() -> shot(String.format("%02d-%s", nav.ordinal() + 1, nav.name().toLowerCase())));
 		}
+		// Chat with sample data: the test account is offline, so the real chat only shows its sign-in notice.
+		steps.add(() -> {
+			ChatDemo.install();
+			gui.navigate(Nav.CHAT);
+		});
+		steps.add(() -> {
+			if (gui.currentPage() instanceof dev.nocturne.client.ui.screen.page.ChatPage chat) chat.showConversationWith("f-luna");
+		});
+		steps.add(() -> {});
+		steps.add(() -> {});
+		steps.add(() -> shot("07-chat-conversation"));
+		steps.add(() -> {
+			if (gui.currentPage() instanceof dev.nocturne.client.ui.screen.page.ChatPage chat) chat.showConversationWith("f-kai");
+			ChatDemo.popup();
+		});
+		steps.add(() -> {});
+		steps.add(() -> {});
+		steps.add(() -> shot("07-chat-other"));
 		steps.add(() -> {
 			Module crosshair = nocturne.modules().get("crosshair");
 			gui.openModule(crosshair);

@@ -130,6 +130,7 @@ public abstract class NocturneScreen extends Screen implements UiHost {
 		// Toasts sit above every Nocturne screen (the HUD layer skips them while one is open).
 		g.nextStratum();
 		Nocturne.get().notifications().render(g);
+		dev.nocturne.client.ui.ChatToasts.render(g, unit);
 
 		lastWidgets = new ArrayList<>(frameWidgets);
 		lastClips = new ArrayList<>(frameClips);

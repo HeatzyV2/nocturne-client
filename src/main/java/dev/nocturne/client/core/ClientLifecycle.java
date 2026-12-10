@@ -77,7 +77,11 @@ final class ClientLifecycle {
 
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(Nocturne.MOD_ID, "notifications"),
 				(graphics, delta) -> {
-					if (!(Minecraft.getInstance().screen instanceof dev.nocturne.client.ui.screen.NocturneScreen)) nocturne.notifications().render(graphics);
+					if (!(Minecraft.getInstance().screen instanceof dev.nocturne.client.ui.screen.NocturneScreen)) {
+						nocturne.notifications().render(graphics);
+						dev.nocturne.client.ui.ChatToasts.render(graphics);
+					}
 				});
+		dev.nocturne.client.online.ChatService.get().onIncoming(dev.nocturne.client.ui.ChatToasts::push);
 	}
 }

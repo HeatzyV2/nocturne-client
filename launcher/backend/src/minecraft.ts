@@ -97,10 +97,39 @@ export function absorbShadowAccounts(userId: string, uuid: string) {
       shadow.equipped_pet ?? null, shadow.mojang_cape_url ?? null, userId)
     db.prepare('UPDATE friends SET user_id = ? WHERE user_id = ? AND (peer_id IS NULL OR peer_id <> ?)').run(userId, shadow.id, userId)
     db.prepare('UPDATE friends SET peer_id = ? WHERE peer_id = ? AND user_id <> ?').run(userId, shadow.id, userId)
+    mergeConversations(userId, shadow.id)
+    db.prepare('UPDATE media SET owner_id = ? WHERE owner_id = ?').run(userId, shadow.id)
     db.prepare('DELETE FROM users WHERE id = ?').run(shadow.id)
   })
   for (const s of shadows) merge(s)
   return shadows.length
+}
+
+/**
+ * Moves a shadow account's chats to the account absorbing it (deleting the shadow would cascade to them).
+ * When both already talk to the same person, the messages join the existing conversation.
+ */
+function mergeConversations(userId: string, shadowId: string) {
+  type Conv = { id: string, user_a: string, user_b: string, updated_at: string }
+  db.prepare('UPDATE messages SET from_user = ? WHERE from_user = ?').run(userId, shadowId)
+  const convs = db.prepare('SELECT * FROM conversations WHERE user_a = ? OR user_b = ?').all(shadowId, shadowId) as Conv[]
+  for (const conv of convs) {
+    const peer = conv.user_a === shadowId ? conv.user_b : conv.user_a
+    if (peer === userId) {
+      // A chat between the two accounts of the same player: nothing worth keeping.
+      db.prepare('DELETE FROM conversations WHERE id = ?').run(conv.id)
+      continue
+    }
+    const [a, b] = userId < peer ? [userId, peer] : [peer, userId]
+    const existing = db.prepare('SELECT * FROM conversations WHERE user_a = ? AND user_b = ?').get(a, b) as Conv | undefined
+    if (existing) {
+      db.prepare('UPDATE messages SET conversation_id = ? WHERE conversation_id = ?').run(existing.id, conv.id)
+      db.prepare('UPDATE conversations SET updated_at = max(updated_at, ?) WHERE id = ?').run(conv.updated_at, existing.id)
+      db.prepare('DELETE FROM conversations WHERE id = ?').run(conv.id)
+    } else {
+      db.prepare('UPDATE conversations SET user_a = ?, user_b = ? WHERE id = ?').run(a, b, conv.id)
+    }
+  }
 }
 
 /**

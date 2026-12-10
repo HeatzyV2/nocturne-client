@@ -57,6 +57,7 @@ public final class NocturneOnline {
 
 	private static void loop() {
 		try {
+			ChatService.get().tick();
 			if (!active()) return;
 			Minecraft mc = Minecraft.getInstance();
 			long now = System.currentTimeMillis();
@@ -104,6 +105,7 @@ public final class NocturneOnline {
 
 	/** Forgets everything (module switched off, account changed). */
 	public static void reset() {
+		ChatService.get().reset();
 		CAPES.clear();
 		ONLINE.clear();
 		lastHeartbeat = 0;

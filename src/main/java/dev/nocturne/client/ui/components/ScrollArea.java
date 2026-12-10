@@ -52,6 +52,22 @@ public final class ScrollArea {
 		offset.snap(0);
 	}
 
+	/** Whether the view is (about) at the bottom of the content. */
+	public boolean atEnd() {
+		return target >= Math.max(0, contentHeight - h) - 6;
+	}
+
+	/** Jumps to the bottom without animation (a chat opening on its latest messages). */
+	public void snapToEnd() {
+		target = Math.max(0, contentHeight - h);
+		offset.snap(target);
+	}
+
+	/** Scrolls smoothly to the bottom. */
+	public void revealEnd() {
+		target = Math.max(0, contentHeight - h);
+	}
+
 	/** Makes [top, bottom] (content coordinates) visible. */
 	public void reveal(float top, float bottom) {
 		if (top < target) target = clamp(top - 6);

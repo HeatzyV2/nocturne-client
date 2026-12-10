@@ -4,7 +4,7 @@ import dev.nocturne.client.ui.Icons;
 
 import java.util.Locale;
 
-/** ClickGUI destinations, in sidebar order. Items after {@link #RESOURCE_PACKS} form the secondary group. */
+/** ClickGUI destinations, in sidebar order. Items after {@link #CHAT} form the secondary group. */
 public enum Nav {
 	OVERVIEW(Icons.HOUSE),
 	COMBAT(Icons.SWORDS),
@@ -12,6 +12,7 @@ public enum Nav {
 	UTILITY(Icons.LAYERS),
 	HUD(Icons.MONITOR),
 	RESOURCE_PACKS(Icons.IMAGE),
+	CHAT(Icons.MESSAGE_CIRCLE),
 	APPEARANCE(Icons.PALETTE),
 	KEYBINDS(Icons.KEYBOARD),
 	PROFILES(Icons.FOLDER),
@@ -28,6 +29,6 @@ public enum Nav {
 	}
 
 	public boolean secondaryGroup() {
-		return ordinal() > RESOURCE_PACKS.ordinal();
+		return ordinal() > CHAT.ordinal();
 	}
 }

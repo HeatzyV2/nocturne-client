@@ -685,6 +685,67 @@ enum("skyeffectmode", {"none": ("None", "Aucun"), "shooting_stars": ("Shooting s
 enum("customweathermode", {"server": ("Server", "Serveur"), "clear": ("Clear", "Dégagé"), "rain": ("Rain", "Pluie"), "thunder": ("Thunderstorm", "Orage"), "snow": ("Snow", "Neige"), "blizzard": ("Blizzard", "Blizzard"), "embers": ("Embers", "Braises"), "petals": ("Cherry petals", "Pétales de cerisier"), "fireflies": ("Fireflies", "Lucioles")})
 
 
+# --------------------------------------------------------------------------- Nocturne Online & chat
+module("online", "Nocturne Online", "Nocturne en ligne",
+       "Chat with your friends, capes, the Nocturne badge and emote sync with other Nocturne players. Needs a Microsoft account.",
+       "Discute avec tes amis, capes, badge Nocturne et emotes partagées avec les autres joueurs Nocturne. Nécessite un compte Microsoft.")
+setting("nocturne.module.online.capes", "Capes", "Capes")
+setting("nocturne.module.online.badges", "Nocturne badge", "Badge Nocturne")
+setting("nocturne.module.online.emote_sync", "Emote sync", "Synchro des emotes")
+setting("nocturne.module.online.chat", "Chat", "Messages", "Private messages with your friends, shared with the Nocturne launcher.", "Messages privés avec tes amis, partagés avec le launcher Nocturne.")
+setting("nocturne.module.online.chat_popups", "Message pop-ups", "Pop-ups de messages", "Shows new messages in game with a soft chime.", "Affiche les nouveaux messages en jeu avec un petit son.")
+add("nocturne.nav.chat", "Messages", "Messages")
+add("nocturne.page.chat.eyebrow", "Nocturne Online", "Nocturne en ligne")
+for k, en, fr in [
+    ("add_placeholder", "Add a friend…", "Ajouter un ami…"),
+    ("added", "%s added to your friends", "%s ajouté à tes amis"),
+    ("error.already", "Already in your friends", "Déjà dans tes amis"),
+    ("error.self", "That's you!", "C'est toi !"),
+    ("error.name", "Enter a Minecraft name", "Entre un pseudo Minecraft"),
+    ("error.unreachable", "Nocturne didn't answer, try again", "Nocturne n'a pas répondu, réessaie"),
+    ("section.conversations", "Conversations", "Conversations"),
+    ("section.friends", "Friends", "Amis"),
+    ("no_friends", "Add a friend by their Minecraft name to start chatting.", "Ajoute un ami avec son pseudo Minecraft pour commencer à discuter."),
+    ("online", "Online", "En ligne"),
+    ("offline", "Offline", "Hors ligne"),
+    ("playing", "Playing on %s", "Joue sur %s"),
+    ("you", "You: ", "Toi : "),
+    ("image", "Image", "Image"),
+    ("open_image", "Open the image", "Ouvrir l'image"),
+    ("today", "Today", "Aujourd'hui"),
+    ("yesterday", "Yesterday", "Hier"),
+    ("compose", "Message %s…", "Écrire à %s…"),
+    ("failed", "Not sent, click to retry", "Non envoyé, clique pour réessayer"),
+    ("remove", "Remove from friends", "Retirer des amis"),
+    ("remove_confirm", "Click again to remove", "Clique encore pour retirer"),
+    ("empty.title", "Say hi to %s", "Dis bonjour à %s"),
+    ("empty.body", "Your messages are in the Nocturne launcher too.", "Vos messages sont aussi dans le launcher Nocturne."),
+    ("welcome.title", "Your Nocturne messages", "Tes messages Nocturne"),
+    ("welcome.body", "Pick a friend on the left. Your chats from the launcher are here too, and new messages pop up in game.",
+     "Choisis un ami à gauche. Tes conversations du launcher sont aussi ici, et les nouveaux messages s'affichent en jeu."),
+    ("not_member.title", "%s isn't on Nocturne yet", "%s n'est pas encore sur Nocturne"),
+    ("not_member.body", "As soon as they play with Nocturne or open the launcher, you can chat here.",
+     "Dès qu'il joue avec Nocturne ou ouvre le launcher, vous pourrez discuter ici."),
+    ("not_member.short", "Not on Nocturne yet", "Pas encore sur Nocturne"),
+    ("status.live", "Live", "En direct"),
+    ("status.connecting", "Connecting…", "Connexion…"),
+    ("status.reconnecting", "Reconnecting…", "Reconnexion…"),
+    ("state.enable", "Turn on", "Activer"),
+    ("state.off.title", "Nocturne Online is off", "Nocturne en ligne est désactivé"),
+    ("state.off.body", "Turn on the Nocturne Online module to chat with your friends.", "Active le module Nocturne en ligne pour discuter avec tes amis."),
+    ("state.chat_off.title", "Messages are off", "Les messages sont désactivés"),
+    ("state.chat_off.body", "Messages are switched off in the Nocturne Online module.", "Les messages sont coupés dans le module Nocturne en ligne."),
+    ("state.no_account.title", "Microsoft account needed", "Compte Microsoft requis"),
+    ("state.no_account.body", "Messages need a Minecraft account signed in with Microsoft: offline accounts can't prove who they are.",
+     "Les messages demandent un compte Minecraft connecté avec Microsoft : un compte hors ligne ne peut pas prouver son identité."),
+    ("state.connecting.title", "Connecting to Nocturne", "Connexion à Nocturne"),
+    ("state.connecting.body", "Signing you in with your Minecraft account…", "Connexion avec ton compte Minecraft…"),
+    ("state.unreachable.title", "Nocturne is unreachable", "Nocturne est injoignable"),
+    ("state.unreachable.body", "Check your connection. Nocturne keeps retrying on its own.", "Vérifie ta connexion. Nocturne réessaie tout seul."),
+]:
+    add(f"nocturne.chat.{k}", en, fr)
+
+
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..")
     out = os.path.join(root, "src", "main", "resources", "assets", "nocturne", "lang")

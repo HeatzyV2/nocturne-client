@@ -3,6 +3,7 @@ import { pipeline } from 'node:stream/promises'
 import { Readable } from 'node:stream'
 import { resolve } from 'node:path'
 import { Hono } from 'hono'
+import { streamSSE } from 'hono/streaming'
 import { customAlphabet, nanoid } from 'nanoid'
 import { requireAuth, findUserByUsername, findUserById, type AuthVariables } from '../auth.js'
 import { db } from '../db.js'
@@ -58,6 +59,8 @@ function friendDto(row: FriendRow) {
     kind: row.kind === 'offline' ? 'offline' : 'microsoft',
     uuid: row.uuid,
     status: row.status,
+    /** Has a Nocturne account: chat needs one on both sides. */
+    member: !!row.peer_id,
     online,
     server,
     created_at: row.created_at,
@@ -70,6 +73,51 @@ function otherUser(conv: ConvRow, me: string): string {
 
 function orderedPair(a: string, b: string): [string, string] {
   return a < b ? [a, b] : [b, a]
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Live events (launcher and game): a user's open streams get their new messages and friend changes,
+// so chats update without polling. Memory only; a missed event is caught up by the next list fetch.
+
+export type SocialEvent =
+  | { type: 'message', conversation_id: string, message: ReturnType<typeof messageDto> }
+  | { type: 'friends' }
+type SocialListener = (event: SocialEvent) => void
+
+const KEEPALIVE_MS = 20_000
+const MAX_STREAMS_PER_USER = 8
+const MAX_USERS_STREAMING = 20_000
+/** Longest chat message, in characters. */
+export const MAX_MESSAGE_LENGTH = 2000
+/** One message per user at most this often. */
+const MIN_MESSAGE_INTERVAL_MS = 250
+
+const listeners = new Map<string, Set<SocialListener>>()
+const lastMessage = new Map<string, number>()
+
+function subscribeUser(userId: string, listener: SocialListener): (() => void) | null {
+  let set = listeners.get(userId)
+  if (!set) {
+    if (listeners.size >= MAX_USERS_STREAMING) return null
+    set = new Set()
+    listeners.set(userId, set)
+  }
+  if (set.size >= MAX_STREAMS_PER_USER) return null
+  set.add(listener)
+  return () => {
+    set!.delete(listener)
+    if (set!.size === 0) listeners.delete(userId)
+  }
+}
+
+/** Sends an event to every open stream of a user. Returns how many got it (tests). */
+export function publishSocial(userId: string, event: SocialEvent): number {
+  const set = listeners.get(userId)
+  if (!set) return 0
+  for (const l of set) {
+    try { l(event) } catch { /* a dead stream is cleaned up by its own abort handler */ }
+  }
+  return set.size
 }
 
 export const socialRoutes = new Hono<{ Variables: AuthVariables }>()
@@ -124,6 +172,41 @@ socialRoutes.put('/media/upload/:token', async (c) => {
 })
 
 socialRoutes.use('*', requireAuth)
+
+socialRoutes.get('/stream', (c) => {
+  const user = c.get('user')
+  return streamSSE(c, async (stream) => {
+    const queue: SocialEvent[] = []
+    let wake: (() => void) | null = null
+    const unsubscribe = subscribeUser(user.id, (event) => {
+      queue.push(event)
+      wake?.()
+    })
+    if (!unsubscribe) {
+      await stream.writeSSE({ event: 'error', data: 'too many streams' })
+      return
+    }
+    let open = true
+    stream.onAbort(() => {
+      open = false
+      wake?.()
+    })
+    try {
+      await stream.writeSSE({ event: 'ready', data: user.id })
+      while (open) {
+        while (queue.length > 0) await stream.writeSSE({ data: JSON.stringify(queue.shift()) })
+        await new Promise<void>((resolve) => {
+          const timer = setTimeout(resolve, KEEPALIVE_MS)
+          wake = () => { clearTimeout(timer); resolve() }
+        })
+        wake = null
+        if (open && queue.length === 0) await stream.write(': keepalive\n\n')
+      }
+    } finally {
+      unsubscribe()
+    }
+  })
+})
 
 socialRoutes.get('/friends', (c) => {
   const user = c.get('user')
@@ -192,6 +275,7 @@ socialRoutes.post('/friends/request', async (c) => {
       `).run(nanoid(16), peer.id, user.id, me?.mc_username || me?.username || user.username, me?.mc_uuid ?? null, created_at)
     }
     ensureConversation(user.id, peer.id)
+    publishSocial(peer.id, { type: 'friends' })
   }
 
   const row = db.prepare('SELECT * FROM friends WHERE id = ?').get(id) as FriendRow
@@ -206,6 +290,7 @@ socialRoutes.post('/friends/:id/remove', (c) => {
   db.prepare('DELETE FROM friends WHERE id = ?').run(id)
   if (row.peer_id) {
     db.prepare('DELETE FROM friends WHERE user_id = ? AND peer_id = ?').run(row.peer_id, user.id)
+    publishSocial(row.peer_id, { type: 'friends' })
   }
   return c.json({ ok: true })
 })
@@ -364,6 +449,11 @@ socialRoutes.post('/conversations/:id/messages', async (c) => {
   const text = body?.text?.trim() || null
   const media_id = body?.media_id?.trim() || null
   if (!text && !media_id) return c.json({ message: 'message is empty' }, 400)
+  if (text && text.length > MAX_MESSAGE_LENGTH) return c.json({ message: `message longer than ${MAX_MESSAGE_LENGTH} characters` }, 400)
+  const now = Date.now()
+  if (now - (lastMessage.get(user.id) ?? 0) < MIN_MESSAGE_INTERVAL_MS) return c.json({ message: 'too fast' }, 429)
+  lastMessage.set(user.id, now)
+  if (lastMessage.size > 50_000) lastMessage.clear()
 
   const conv = db.prepare('SELECT * FROM conversations WHERE id = ?').get(id) as ConvRow | undefined
   if (!conv || (conv.user_a !== user.id && conv.user_b !== user.id)) {
@@ -392,6 +482,10 @@ socialRoutes.post('/conversations/:id/messages', async (c) => {
     media_id: string | null
     created_at: string
   }
+  const peerId = otherUser(conv, user.id)
+  publishSocial(peerId, { type: 'message', conversation_id: id, message: messageDto(row, peerId) })
+  // The sender's other apps (launcher + game) see their own message too.
+  publishSocial(user.id, { type: 'message', conversation_id: id, message: messageDto(row, user.id) })
   return c.json(messageDto(row, user.id))
 })
 

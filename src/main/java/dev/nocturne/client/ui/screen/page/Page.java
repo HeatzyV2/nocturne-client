@@ -2,6 +2,7 @@ package dev.nocturne.client.ui.screen.page;
 
 import dev.nocturne.client.ui.screen.ClickGuiScreen;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 
 /** One section of the ClickGUI. Draws into the content area given by the screen. */
@@ -42,6 +43,11 @@ public abstract class Page {
 	}
 
 	public boolean key(KeyEvent event) {
+		return false;
+	}
+
+	/** Typing with nothing focused: a page can take the keys (chat), otherwise they start a search. */
+	public boolean typed(CharacterEvent event) {
 		return false;
 	}
 }
