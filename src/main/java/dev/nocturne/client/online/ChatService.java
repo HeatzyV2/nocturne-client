@@ -80,7 +80,8 @@ public final class ChatService {
 	private final Map<String, List<Message>> messages = new ConcurrentHashMap<>();
 	private final Map<String, Boolean> loading = new ConcurrentHashMap<>();
 	private final Map<String, Integer> unread = new ConcurrentHashMap<>();
-	private volatile State state = State.OFF;
+	/** Connection progress only (CONNECTING, READY, UNREACHABLE): whether chat is wanted at all comes from {@link #blocked()}. */
+	private volatile State state = State.CONNECTING;
 	private volatile boolean listsLoaded;
 	private volatile String reading;
 	private volatile Thread streamThread;
@@ -123,6 +124,11 @@ public final class ChatService {
 	}
 
 	/** Current state for the interface (cheap, no network). */
+	/** Chat is switched off or cannot sign in: nothing should connect. */
+	private static boolean blocked() {
+		return !Backend.enabled() || !chatOn() || offlineAccount();
+	}
+
 	public State state() {
 		if (demo) return State.READY;
 		if (!Backend.enabled() || !moduleOn()) return State.OFF;
@@ -139,7 +145,7 @@ public final class ChatService {
 
 	/** Starts the live connection if chat is on. Safe to call every frame. */
 	public void ensureRunning() {
-		if (demo || streamThread != null || state() == State.OFF || state() == State.CHAT_OFF || state() == State.NO_ACCOUNT) return;
+		if (demo || streamThread != null || blocked()) return;
 		synchronized (this) {
 			if (streamThread != null) return;
 			state = State.CONNECTING;
@@ -163,7 +169,7 @@ public final class ChatService {
 		unread.clear();
 		listsLoaded = false;
 		reading = null;
-		state = State.OFF;
+		state = State.CONNECTING;
 	}
 
 	public boolean running() {
@@ -181,8 +187,7 @@ public final class ChatService {
 		java.util.UUID now = Minecraft.getInstance().getUser() == null ? null : Minecraft.getInstance().getUser().getProfileId();
 		if (account != null && !account.equals(now)) reset();
 		account = now;
-		State s = state();
-		if (s == State.OFF || s == State.CHAT_OFF || s == State.NO_ACCOUNT) {
+		if (blocked()) {
 			if (running()) reset();
 			return;
 		}
@@ -353,7 +358,7 @@ public final class ChatService {
 		Thread self = Thread.currentThread();
 		while (streamThread == self) {
 			try {
-				if (state() == State.OFF || state() == State.CHAT_OFF || state() == State.NO_ACCOUNT) {
+				if (blocked()) {
 					Thread.sleep(5_000L);
 					continue;
 				}
