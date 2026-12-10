@@ -381,8 +381,18 @@ async fn launch_inner(app: &AppHandle, id: &str, quick_play: Option<QuickPlay>) 
         },
     };
 
-    let memory_mb = (if instance.override_memory { instance.memory_mb } else { None })
-        .unwrap_or(settings.default_memory_mb) as u64;
+    let chosen_mb = (if instance.override_memory { instance.memory_mb } else { None })
+        .unwrap_or(settings.default_memory_mb);
+    let player_chose = (instance.override_memory && instance.memory_mb.is_some())
+        || settings.default_memory_mb != crate::commands::memory_advisor::FACTORY_DEFAULT_MB;
+    let memory_mb = crate::commands::memory_advisor::effective(
+        chosen_mb,
+        player_chose,
+        &crate::commands::memory_advisor::advice_for(id),
+    ) as u64;
+    if memory_mb != chosen_mb as u64 {
+        log::info!("memory: {chosen_mb} MB asked, {memory_mb} MB given (this computer has {} MB)", crate::commands::memory_advisor::system_memory_mb());
+    }
     let mut java_args = if instance.override_java_args {
         instance.java_args.clone()
     } else {

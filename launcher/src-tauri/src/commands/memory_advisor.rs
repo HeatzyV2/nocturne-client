@@ -53,6 +53,26 @@ pub fn recommend(total_mb: u64, mod_count: usize) -> MemoryAdvice {
     }
 }
 
+/// The launcher's factory default for every game (see `models::default_memory`).
+pub const FACTORY_DEFAULT_MB: u32 = 4096;
+
+/// What actually goes to the game. Giving Java more than the machine can spare makes Windows page memory to
+/// disk, which shows up as long freezes on small PCs: an untouched default stays within the share of RAM
+/// [`recommend`] leaves for the game (50% under 6 GB, 60% above), a value the player chose within 75%.
+pub fn effective(chosen_mb: u32, player_chose: bool, advice: &MemoryAdvice) -> u32 {
+    let total = advice.system_mb;
+    if total == 0 {
+        return chosen_mb;
+    }
+    let cap = if player_chose {
+        advice.max_mb as u64
+    } else {
+        let share = if total < 6144 { 0.5 } else { 0.6 };
+        round_down((total as f64 * share) as u64)
+    };
+    (chosen_mb as u64).min(cap).max(1024) as u32
+}
+
 /// A bigger allocation for a game that ran out of memory: half as much again (at least 1 GB more),
 /// never more than the machine can spare. None when there is no room left to grow.
 pub fn raised(current_mb: u32, advice: &MemoryAdvice) -> Option<u32> {
@@ -97,7 +117,28 @@ pub async fn recommend_memory(instance_id: Option<String>) -> AppResult<MemoryAd
 
 #[cfg(test)]
 mod tests {
-    use super::{raised, recommend};
+    use super::{effective, raised, recommend, FACTORY_DEFAULT_MB};
+
+    #[test]
+    fn the_default_never_takes_more_than_a_small_pc_can_spare() {
+        // 4 GB machine: the 4 GB default would push Windows into paging; half the RAM instead.
+        assert_eq!(effective(FACTORY_DEFAULT_MB, false, &recommend(4096, 5)), 2048);
+        // 6 GB machine (reported a little under 6 GB): still half.
+        assert_eq!(effective(FACTORY_DEFAULT_MB, false, &recommend(6000, 5)), 2560);
+        // 8 GB and up: the default is fine as it is.
+        assert_eq!(effective(FACTORY_DEFAULT_MB, false, &recommend(8192, 5)), 4096);
+        assert_eq!(effective(FACTORY_DEFAULT_MB, false, &recommend(32768, 5)), 4096);
+    }
+
+    #[test]
+    fn a_chosen_value_is_kept_unless_it_exceeds_three_quarters_of_the_ram() {
+        assert_eq!(effective(6144, true, &recommend(16384, 5)), 6144);
+        assert_eq!(effective(8192, true, &recommend(8192, 5)), 6144);
+        // Unknown machine size: trust the setting.
+        let mut unknown = recommend(8192, 5);
+        unknown.system_mb = 0;
+        assert_eq!(effective(8192, false, &unknown), 8192);
+    }
 
     #[test]
     fn a_plain_game_on_a_big_machine_gets_a_comfortable_default() {

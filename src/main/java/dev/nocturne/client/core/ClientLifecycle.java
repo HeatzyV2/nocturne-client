@@ -25,9 +25,11 @@ final class ClientLifecycle {
 
 		UiSelfTest selfTest = UiSelfTest.enabled() ? new UiSelfTest(nocturne) : null;
 		WorldSelfTest worldTest = WorldSelfTest.enabled() ? new WorldSelfTest(nocturne) : null;
+		PerfSelfTest perfTest = PerfSelfTest.enabled() ? new PerfSelfTest() : null;
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (selfTest != null) selfTest.tick(client);
 			if (worldTest != null) worldTest.tick(client);
+			if (perfTest != null) perfTest.tick(client);
 			TickEvent.INSTANCE.client = client;
 			nocturne.bus().post(TickEvent.INSTANCE);
 			nocturne.hud().tick(client);
@@ -77,6 +79,7 @@ final class ClientLifecycle {
 
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(Nocturne.MOD_ID, "notifications"),
 				(graphics, delta) -> {
+					if (perfTest != null) perfTest.frame();
 					if (!(Minecraft.getInstance().screen instanceof dev.nocturne.client.ui.screen.NocturneScreen)) {
 						nocturne.notifications().render(graphics);
 						dev.nocturne.client.ui.ChatToasts.render(graphics);
