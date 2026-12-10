@@ -29,7 +29,7 @@ public final class CsKnivesModule extends Module {
 	public final EnumSetting<CsKnife> knife = settings.choice("knife", CsKnife.KARAMBIT);
 	public final EnumSetting<KnifeSkin> skin = settings.choice("skin", KnifeSkin.FACTORY);
 	public final KeySetting inspectKey = settings.key("inspect_key", Bind.key(GLFW.GLFW_KEY_G), KeySetting.Mode.HOLD);
-	private final NumberSetting size = settings.number("size", 1.0, 0.85, 1.15, 0.01);
+	private final NumberSetting size = settings.number("size", 1.0, 0.6, 1.5, 0.01);
 	private final NumberSetting speed = settings.number("speed", 1.0, 0.5, 1.5, 0.05);
 	private final BoolSetting sounds = settings.bool("sounds", true);
 	private final NumberSetting volume = settings.number("volume", 0.7, 0.0, 1.0, 0.05);

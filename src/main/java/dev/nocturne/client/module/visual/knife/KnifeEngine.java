@@ -156,10 +156,15 @@ final class KnifeEngine {
 
 	private Matrix4f base() {
 		float side = Minecraft.getInstance().player.getMainArm() == HumanoidArm.LEFT ? -1 : 1;
-		float scale = module.size();
 		float y = loaded == CsKnife.BOWIE ? -.055f : -.045f;
 		float z = loaded == CsKnife.BOWIE ? -.16f : loaded == CsKnife.KARAMBIT ? -.10f : -.13f;
-		return new Matrix4f().translation(.015f * side, y, z).scale(side * scale, scale, scale);
+		Matrix4f base = new Matrix4f().translation(.015f * side, y, z).scale(side, 1, 1);
+		float scale = module.size();
+		if (Math.abs(scale - 1) < 1e-3f) return base;
+		// Grow around the hand, not around the camera: scaled around a point next to the eye the knife would get
+		// bigger and farther away by the same amount and look exactly the same on screen.
+		Vector3f hand = new Matrix4f(base).mul(arm).getTranslation(new Vector3f());
+		return new Matrix4f().translation(hand).scale(scale).translate(-hand.x, -hand.y, -hand.z).mul(base);
 	}
 
 	private static Matrix4f blend(Matrix4f a, Matrix4f b, float p) {

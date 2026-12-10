@@ -51,6 +51,10 @@ final class WorldSelfTest {
 			steps.add(() -> shot("knife-" + type.toLowerCase()));
 		}
 		with("cs_knives", m -> set(m, "knife", "KARAMBIT"));
+		for (String size : new String[]{"0.6", "1.5", "1.0"}) {
+			with("cs_knives", m -> set(m, "size", size));
+			steps.add(() -> shot("knife-size-" + size));
+		}
 		for (String finish : new String[]{"AMETHYST_MARBLE", "BLACKOUT", "SOLAR_FADE", "DAMASCUS", "CRIMSON_WEB", "AURORA", "OBSIDIAN_GOLD", "EMBER"}) {
 			with("cs_knives", m -> set(m, "skin", finish));
 			steps.add(() -> shot("finish-" + finish.toLowerCase()));
@@ -186,6 +190,8 @@ final class WorldSelfTest {
 		var s = module.settings().get(setting);
 		if (s instanceof dev.nocturne.client.module.setting.EnumSetting e) {
 			e.set(Enum.valueOf(e.value().getDeclaringClass(), value));
+		} else if (s instanceof dev.nocturne.client.module.setting.NumberSetting n) {
+			n.set(Double.parseDouble(value));
 		}
 	}
 
