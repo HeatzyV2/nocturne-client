@@ -745,6 +745,16 @@ for k, en, fr in [
 ]:
     add(f"nocturne.chat.{k}", en, fr)
 
+module("food_info", "Food Info", "Infos nourriture", "Hunger and saturation in tooltips, a saturation glow on the hunger bar, and a preview of what held food restores.", "Faim et saturation dans les infobulles, saturation visible sur la barre de faim, et aperçu de ce que rend la nourriture en main.")
+setting("nocturne.module.food_info.tooltip", "Tooltip values", "Valeurs dans l'infobulle")
+setting("nocturne.module.food_info.saturation", "Show saturation", "Afficher la saturation")
+setting("nocturne.module.food_info.hunger_preview", "Hunger preview", "Aperçu de la faim")
+setting("nocturne.module.food_info.health_preview", "Health preview", "Aperçu de la vie")
+module("block_info", "Block Info", "Infos du bloc", "The block you look at: its name, its mod, and whether your tool can harvest it.", "Le bloc visé : son nom, son mod, et si ton outil peut le récolter.")
+setting("nocturne.module.block_info.show_mod", "Mod name", "Nom du mod")
+setting("nocturne.module.block_info.show_tool", "Required tool", "Outil requis")
+add("nocturne.food_info.tooltip", "%s hunger · %s saturation", "%s faim · %s saturation")
+
 
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..")

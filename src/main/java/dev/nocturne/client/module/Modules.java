@@ -55,6 +55,7 @@ public final class Modules {
 		Hooks.zoom = manager.register(new ZoomModule());
 		Hooks.nametags = manager.register(new NametagsModule());
 		manager.register(new PotionHudModule());
+		manager.register(new dev.nocturne.client.module.visual.BlockInfoModule());
 		manager.register(new DirectionHudModule());
 		manager.register(new ScoreboardModule());
 		Hooks.particles = manager.register(new ParticlesModule());
@@ -65,6 +66,7 @@ public final class Modules {
 		manager.register(new dev.nocturne.client.module.visual.FirefliesModule());
 		manager.register(new dev.nocturne.client.module.visual.CosmeticsModule());
 		manager.register(new dev.nocturne.client.module.visual.AuroraModule());
+		Hooks.food = manager.register(new dev.nocturne.client.module.visual.FoodInfoModule());
 		Hooks.reflections = manager.register(new dev.nocturne.client.module.visual.ReflectionsModule());
 		Hooks.knives = manager.register(new dev.nocturne.client.module.visual.knife.CsKnivesModule());
 		// Utility

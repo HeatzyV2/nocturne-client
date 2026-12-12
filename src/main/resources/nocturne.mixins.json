@@ -37,6 +37,7 @@
 		"EmotePlayerModelMixin",
 		"ZoomMouseMixin",
 		"CrosshairHudMixin",
+		"GuiFoodMixin",
 		"BossHealthOverlayAccessor",
 		"ClientBrandRetrieverMixin",
 		"ClientPacketListenerMixin",

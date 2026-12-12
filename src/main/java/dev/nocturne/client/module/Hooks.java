@@ -18,6 +18,7 @@ public final class Hooks {
 	public static ParticlesModule particles;
 	public static dev.nocturne.client.module.visual.BlockOutlineModule blockOutline;
 	public static dev.nocturne.client.module.visual.LowFireModule lowFire;
+	public static dev.nocturne.client.module.visual.FoodInfoModule food;
 	public static dev.nocturne.client.module.visual.knife.CsKnivesModule knives;
 	public static dev.nocturne.client.module.visual.ReflectionsModule reflections;
 	public static dev.nocturne.client.module.utility.OnlineModule online;
