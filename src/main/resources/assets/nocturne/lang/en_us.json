@@ -850,6 +850,8 @@
   "nocturne.module.scoreboard.title_background": "Title background",
   "nocturne.module.screenshots": "Screenshot Manager",
   "nocturne.module.screenshots.desc": "Browse and open your screenshots without leaving the game.",
+  "nocturne.module.shulker_preview": "Shulker Preview",
+  "nocturne.module.shulker_preview.desc": "Shows the contents of shulker boxes as a grid in their tooltip.",
   "nocturne.module.spotify_hud": "Spotify HUD",
   "nocturne.module.spotify_hud.card": "Show the card",
   "nocturne.module.spotify_hud.card_lyrics": "Lyrics on the card",

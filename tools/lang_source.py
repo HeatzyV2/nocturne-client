@@ -753,6 +753,7 @@ setting("nocturne.module.food_info.health_preview", "Health preview", "Aperçu d
 module("block_info", "Block Info", "Infos du bloc", "The block you look at: its name, its mod, and whether your tool can harvest it.", "Le bloc visé : son nom, son mod, et si ton outil peut le récolter.")
 setting("nocturne.module.block_info.show_mod", "Mod name", "Nom du mod")
 setting("nocturne.module.block_info.show_tool", "Required tool", "Outil requis")
+module("shulker_preview", "Shulker Preview", "Aperçu des shulkers", "Shows the contents of shulker boxes as a grid in their tooltip.", "Affiche le contenu des shulkers sous forme de grille dans leur infobulle.")
 add("nocturne.food_info.tooltip", "%s hunger · %s saturation", "%s faim · %s saturation")
 
 

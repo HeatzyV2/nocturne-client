@@ -850,6 +850,8 @@
   "nocturne.module.scoreboard.title_background": "Fond du titre",
   "nocturne.module.screenshots": "Captures d'écran",
   "nocturne.module.screenshots.desc": "Parcourez et ouvrez vos captures sans quitter le jeu.",
+  "nocturne.module.shulker_preview": "Aperçu des shulkers",
+  "nocturne.module.shulker_preview.desc": "Affiche le contenu des shulkers sous forme de grille dans leur infobulle.",
   "nocturne.module.spotify_hud": "Spotify HUD",
   "nocturne.module.spotify_hud.card": "Afficher la carte",
   "nocturne.module.spotify_hud.card_lyrics": "Paroles sur la carte",

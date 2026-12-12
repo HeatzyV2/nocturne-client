@@ -38,6 +38,7 @@
 		"ZoomMouseMixin",
 		"CrosshairHudMixin",
 		"GuiFoodMixin",
+		"ItemTooltipImageMixin",
 		"BossHealthOverlayAccessor",
 		"ClientBrandRetrieverMixin",
 		"ClientPacketListenerMixin",
