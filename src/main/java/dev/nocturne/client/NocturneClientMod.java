@@ -56,6 +56,7 @@ public final class NocturneClientMod implements ClientModInitializer {
          }
       });
       ChatHudEditor.init();
+      dev.nocturne.client.online.ServerAttest.register();
       dev.nocturne.client.hud.NocturneHud.init();
       WalksyLibEvents.RENDER_HUD.register((graphics, deltaTracker) -> {
          boolean chat = ChatHudEditor.isEditing();

@@ -41,6 +41,16 @@ public final class WorldFx {
 	/** Untextured additive light (rings), depth-tested, never writing depth. */
 	public static final RenderType LIGHT = RenderType.create("nocturne_world_light", RenderSetup.builder(LIGHT_PIPELINE).createRenderSetup());
 
+	private static final RenderPipeline SOLID_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+			.withLocation(Identifier.fromNamespaceAndPath("nocturne", "pipeline/cosmetic_mesh"))
+			.withVertexShader(Identifier.withDefaultNamespace("core/position_color"))
+			.withFragmentShader(Identifier.withDefaultNamespace("core/position_color"))
+			.withDepthWrite(true)
+			.withCull(false)
+			.withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
+			.build();
+	static final RenderType COSMETIC_MESH = RenderType.create("nocturne_cosmetic_mesh", RenderSetup.builder(SOLID_PIPELINE).createRenderSetup());
+
 	/** A soft horizontal ring: transparent at both borders, brightest at {@code peak} (0..1 across its width). */
 	public static void ring(VertexConsumer c, Matrix4f m, float x, float y, float z, float radius, float width, int segments,
 			int colorA, int colorB) {

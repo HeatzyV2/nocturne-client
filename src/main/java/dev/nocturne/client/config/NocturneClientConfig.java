@@ -87,6 +87,7 @@ public final class NocturneClientConfig {
    private float viewmodelRoll = 0.0F;
    private boolean viewmodelAffectOffhand = false;
    private boolean customFovEnabled = false;
+   private transient int customHandFov;
    private float customFovValue = 115.0F;
    private boolean customFovDisableDynamic = false;
    private boolean saturationEnabled = false;
@@ -1025,6 +1026,14 @@ public final class NocturneClientConfig {
          this.viewmodelAffectOffhand = affectOffhand;
          this.save();
       }
+   }
+
+   public int getCustomHandFov() {
+      return this.customHandFov;
+   }
+
+   public void setCustomHandFov(int fov) {
+      this.customHandFov = fov;
    }
 
    public boolean isCustomFovEnabled() {

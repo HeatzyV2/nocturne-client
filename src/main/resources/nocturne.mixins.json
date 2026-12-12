@@ -38,6 +38,7 @@
 		"ZoomMouseMixin",
 		"CrosshairHudMixin",
 		"BossHealthOverlayAccessor",
+		"ClientBrandRetrieverMixin",
 		"ClientPacketListenerMixin",
 		"SkyRenderingMixin",
 		"WorldWeatherMixin",

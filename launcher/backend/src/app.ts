@@ -6,6 +6,7 @@ import './db.js'
 import { findUserById, publicUser, requireAuth, type AuthVariables } from './auth.js'
 import { authRoutes, linkMinecraftHandler } from './routes/auth.js'
 import { gameRoutes } from './routes/game.js'
+import { attestRoutes } from './routes/attest.js'
 import { emoteRoutes } from './routes/emotes.js'
 import { curseforgeRoutes } from './routes/curseforge.js'
 import { shareRoutes } from './routes/share.js'
@@ -68,6 +69,7 @@ export function createApp() {
   app.route('/api/social', socialRoutes)
   app.route('/api/news', contentRoutes)
   app.route('/api/emotes', emoteRoutes)
+  app.route('/api/attest', attestRoutes)
   app.route('/api', gameRoutes)
 
   app.notFound((c) => {

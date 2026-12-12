@@ -63,6 +63,8 @@ public final class Modules {
 		manager.register(new TimeDisplayModule());
 		manager.register(new dev.nocturne.client.module.visual.JumpCirclesModule());
 		manager.register(new dev.nocturne.client.module.visual.FirefliesModule());
+		manager.register(new dev.nocturne.client.module.visual.CosmeticsModule());
+		manager.register(new dev.nocturne.client.module.visual.AuroraModule());
 		Hooks.reflections = manager.register(new dev.nocturne.client.module.visual.ReflectionsModule());
 		Hooks.knives = manager.register(new dev.nocturne.client.module.visual.knife.CsKnivesModule());
 		// Utility

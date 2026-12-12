@@ -15,25 +15,31 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class CustomFovGameRendererMixin {
    @Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
    private void nocturne$overrideCustomFov(Camera camera, float tickProgress, boolean changingFov, CallbackInfoReturnable<Float> cir) {
-      if (changingFov) {
-         NocturneClientConfig cfg = NocturneClientConfig.getInstance();
-         float fov = (Float)cir.getReturnValue();
-         if (cfg.isCustomFovEnabled()) {
-            float customFov = cfg.getCustomFovValue();
-            if (cfg.isCustomFovDisableDynamic()) {
-               fov = Mth.clamp(customFov, 15.0F, 175.0F);
-            } else {
-               Minecraft mc = Minecraft.getInstance();
-               float vanillaBase = mc != null && mc.options != null ? Math.max(30.0F, mc.options.fov().get().floatValue()) : 70.0F;
-               float dynamicRatio = fov / vanillaBase;
-               fov = Mth.clamp(customFov * dynamicRatio, 15.0F, 175.0F);
-            }
+      NocturneClientConfig cfg = NocturneClientConfig.getInstance();
+      float original = cir.getReturnValueF();
+      if (!changingFov) {
+         int handFov = cfg.getCustomHandFov();
+         if (handFov > 0) {
+            // Vanilla starts the separate hand projection at 70 degrees.
+            cir.setReturnValue(Mth.clamp(original * handFov / 70.0F, 15.0F, 175.0F));
          }
+         return;
+      }
 
-         float zoomed = ZoomController.getInstance().applyFov(fov);
-         if (Math.abs(zoomed - (Float)cir.getReturnValue()) > 0.001F) {
-            cir.setReturnValue(zoomed);
+      float fov = original;
+      if (cfg.isCustomFovEnabled()) {
+         float customFov = cfg.getCustomFovValue();
+         if (cfg.isCustomFovDisableDynamic()) {
+            fov = customFov;
+         } else {
+            float vanillaBase = Math.max(30.0F, Minecraft.getInstance().options.fov().get().floatValue());
+            fov = Mth.clamp(customFov * original / vanillaBase, 15.0F, 175.0F);
          }
+      }
+
+      float zoomed = ZoomController.getInstance().applyFov(fov);
+      if (Math.abs(zoomed - original) > 0.001F) {
+         cir.setReturnValue(zoomed);
       }
    }
 }

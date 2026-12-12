@@ -38,7 +38,7 @@ class LangTest {
 
 	private static boolean isGroupPrefix(String key) {
 		// SettingGroup translation prefixes such as "nocturne.hud", the self-test system properties and the online service address.
-		return Set.of("nocturne.hud", "nocturne.appearance", "nocturne.preferences", "nocturne.uitest", "nocturne.worldtest", "nocturne.api").contains(key);
+		return Set.of("nocturne.hud", "nocturne.appearance", "nocturne.preferences", "nocturne.uitest", "nocturne.worldtest", "nocturne.perftest", "nocturne.api").contains(key);
 	}
 
 	@Test

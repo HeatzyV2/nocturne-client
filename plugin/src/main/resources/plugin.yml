@@ -1,0 +1,18 @@
+name: NocturneVerify
+version: '${version}'
+main: fr.nocturneclient.verify.NocturneVerify
+api-version: '1.21'
+description: Recognises players on the real Nocturne Client (signed proof, not just the brand).
+commands:
+  nocturne:
+    description: Shows whether a player is on a verified Nocturne Client.
+    usage: /nocturne [player]
+    permission: nocturne.check
+permissions:
+  nocturne.check:
+    default: true
+  nocturne.check.others:
+    default: op
+  nocturne.verified:
+    description: Given automatically while the player is connected with a verified Nocturne Client.
+    default: false

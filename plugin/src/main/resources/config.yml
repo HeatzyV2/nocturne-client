@@ -1,0 +1,16 @@
+# Clé publique du backend Nocturne (base64). Laisse vide : elle est téléchargée depuis api-url au premier
+# démarrage puis enregistrée ici. Pour plus de sûreté, colle-la toi-même depuis <api-url>/api/attest/key.
+public-key: ""
+api-url: "https://api.nocturneclient.fr"
+
+# Le joueur vérifié reçoit la permission nocturne.verified tant qu'il est connecté.
+# Commandes console lancées à la vérification et à la déconnexion ({player} = pseudo).
+# Exemple LuckPerms : "lp user {player} parent add nocturne" / "lp user {player} parent remove nocturne"
+verified-commands: []
+quit-commands: []
+
+messages:
+  verified: "&5✦ &dNocturne Client vérifié. Merci de l'utiliser !"
+  unverified: "&5✦ &7Nocturne détecté, mais non vérifié. Connecte-toi avec un compte Microsoft et active Nocturne Online."
+  # Vide = pas d'annonce
+  broadcast: "&5✦ &d{player} &7a rejoint avec &dNocturne Client"
