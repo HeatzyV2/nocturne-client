@@ -28,6 +28,7 @@ public final class EmotesModule extends Module {
 
 	public EmotesModule() {
 		super("emotes", ModuleCategory.VISUAL, Icons.ACTIVITY, true);
+		dev.nocturne.client.emote.dance.Dances.register();
 		PortedSync.bind(this, () -> {
 			NocturneClientConfig c = NocturneClientConfig.getInstance();
 			c.setEmoteSneakToStop(sneakToStop.value());

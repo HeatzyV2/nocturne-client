@@ -1,6 +1,7 @@
 package dev.nocturne.client.emote;
 
 import dev.nocturne.client.config.NocturneClientConfig;
+import dev.nocturne.client.emote.dance.Dances;
 import java.security.SecureRandom;
 import java.util.Collection;
 import java.util.Locale;
@@ -49,6 +50,7 @@ public final class EmoteManager {
       this.throneAnchor = null;
       boolean outcome = safe == EmoteType.RUSSIAN_ROULETTE && this.secureRng.nextInt(6) == 0;
       this.localOutcomeFlag = outcome;
+      Dances.onLocalEmote(safe);
       Minecraft mc = Minecraft.getInstance();
       if (mc != null && mc.player != null) {
          UUID selfId = mc.player.getUUID();
@@ -81,6 +83,7 @@ public final class EmoteManager {
    }
 
    public void onWorldJoin(Minecraft mc) {
+      Dances.onLocalEmote(EmoteType.NONE);
       this.statesByUuid.clear();
       this.statesByName.clear();
       this.statesByEntityId.clear();
@@ -105,6 +108,7 @@ public final class EmoteManager {
       }
 
       this.syncClient.disconnect();
+      Dances.onLocalEmote(EmoteType.NONE);
       this.statesByUuid.clear();
       this.statesByName.clear();
       this.statesByEntityId.clear();
@@ -142,6 +146,7 @@ public final class EmoteManager {
    public void tick(Minecraft mc) {
       if (mc != null && mc.level != null && mc.player != null) {
          long now = System.currentTimeMillis();
+         Dances.tick(mc, this);
          if (this.localEmote != EmoteType.NONE && NocturneClientConfig.getInstance().isEmoteSneakToStop() && mc.player.isShiftKeyDown()) {
             this.setLocalEmote(EmoteType.NONE);
          }
@@ -167,11 +172,11 @@ public final class EmoteManager {
 
          this.statesByUuid.entrySet().removeIf(e -> {
             EmoteManager.PlayerEmoteState stx = e.getValue();
-            return stx.type == EmoteType.RUSSIAN_ROULETTE && now - stx.startedAtMs >= 6400L ? true : !stx.isLocal && now - stx.lastUpdateMs > 60000L;
+            return stx.type == EmoteType.RUSSIAN_ROULETTE && now - stx.startedAtMs >= 6400L ? true : Dances.finished(stx, now) || !stx.isLocal && now - stx.lastUpdateMs > 60000L;
          });
          this.statesByName.entrySet().removeIf(e -> {
             EmoteManager.PlayerEmoteState stx = e.getValue();
-            return stx.type == EmoteType.RUSSIAN_ROULETTE && now - stx.startedAtMs >= 6400L ? true : !stx.isLocal && now - stx.lastUpdateMs > 60000L;
+            return stx.type == EmoteType.RUSSIAN_ROULETTE && now - stx.startedAtMs >= 6400L ? true : Dances.finished(stx, now) || !stx.isLocal && now - stx.lastUpdateMs > 60000L;
          });
          this.statesByEntityId.clear();
 

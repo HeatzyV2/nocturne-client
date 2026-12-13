@@ -630,5 +630,37 @@
         "stream": false
       }
     ]
+  },
+  "emote.sidewave": {
+    "sounds": [
+      {
+        "name": "nocturne:emote/sidewave",
+        "stream": true
+      }
+    ]
+  },
+  "emote.pulse_pop": {
+    "sounds": [
+      {
+        "name": "nocturne:emote/pulse_pop",
+        "stream": true
+      }
+    ]
+  },
+  "emote.neon_shuffle": {
+    "sounds": [
+      {
+        "name": "nocturne:emote/neon_shuffle",
+        "stream": true
+      }
+    ]
+  },
+  "emote.confetti_buildup": {
+    "sounds": [
+      {
+        "name": "nocturne:emote/confetti_buildup",
+        "stream": true
+      }
+    ]
   }
 }

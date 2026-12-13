@@ -26,15 +26,20 @@ import java.util.function.Consumer;
  * wheel was opened in click mode). The centre stops the emote that is playing. Previews are the Nocturne 1.1 ones.
  */
 public final class EmoteWheelScreen extends Screen {
-	private static final EmoteType[] EMOTES = {
-			EmoteType.MOTORCYCLE, EmoteType.ELECTRIC_SCOOTER, EmoteType.WHEELCHAIR, EmoteType.CASH_THRONE, EmoteType.RUSSIAN_ROULETTE};
+	/** Pages of five, switched with the mouse wheel: vehicles and props, then the dances. */
+	private static final EmoteType[][] PAGES = {
+			{EmoteType.MOTORCYCLE, EmoteType.ELECTRIC_SCOOTER, EmoteType.WHEELCHAIR, EmoteType.CASH_THRONE, EmoteType.RUSSIAN_ROULETTE},
+			{EmoteType.TAKE_THE_L, EmoteType.ORANGE_JUSTICE, EmoteType.TWERKING, EmoteType.LUSH_LIFE, EmoteType.PASSINHO_DO_JAMAL},
+			{EmoteType.WIZOX_BAN, EmoteType.FAREX_PULL_MY_PEARL, EmoteType.HOPPIN_DIH, EmoteType.WHOLESOME_SHUFFLE, EmoteType.JERKING_OFF}};
+	private static int page;
+	private EmoteType[] emotes = PAGES[page];
 	private static final int CENTER = -2;
 	private static final int NONE = -1;
 
 	private final Consumer<EmoteType> play;
 	private final Bind holdKey;
 	private final long openedAt = System.currentTimeMillis();
-	private final float[] hoverAnim = new float[EMOTES.length];
+	private final float[] hoverAnim = new float[5];
 	private float centerAnim;
 	private int hovered = NONE;
 	private boolean done;
@@ -79,8 +84,8 @@ public final class EmoteWheelScreen extends Screen {
 		}
 		// Angle measured clockwise from the top, where the first emote sits.
 		double angle = Math.toDegrees(Math.atan2(dy, dx)) + 90;
-		double step = 360.0 / EMOTES.length;
-		hovered = Math.floorMod((int) Math.round(angle / step), EMOTES.length);
+		double step = 360.0 / emotes.length;
+		hovered = Math.floorMod((int) Math.round(angle / step), emotes.length);
 	}
 
 	@Override
@@ -114,9 +119,9 @@ public final class EmoteWheelScreen extends Screen {
 		Render2D.ring(g, cx, cy, r, 1.5f, Colors.withAlpha(Theme.BORDER, 0.9f));
 		Render2D.ring(g, cx, cy, r * 0.3f + 4, 1f, Colors.withAlpha(Theme.BORDER, 0.7f));
 
-		double step = Math.PI * 2 / EMOTES.length;
+		double step = Math.PI * 2 / emotes.length;
 		// Dividers between slices: dotted spokes.
-		for (int i = 0; i < EMOTES.length; i++) {
+		for (int i = 0; i < emotes.length; i++) {
 			double a = -Math.PI / 2 + step * (i + 0.5);
 			for (float d = r * 0.36f; d < r * 0.96f; d += 5) {
 				Render2D.circle(g, cx + (float) Math.cos(a) * d, cy + (float) Math.sin(a) * d, 0.8f, Colors.withAlpha(Theme.BORDER, 0.8f));
@@ -130,7 +135,7 @@ public final class EmoteWheelScreen extends Screen {
 			Render2D.circle(g, cx + (float) Math.cos(a) * r, cy + (float) Math.sin(a) * r, 3.5f, accent);
 		}
 
-		for (int i = 0; i < EMOTES.length; i++) {
+		for (int i = 0; i < emotes.length; i++) {
 			hoverAnim[i] += ((hovered == i ? 1f : 0f) - hoverAnim[i]) * 0.3f;
 			double a = -Math.PI / 2 + step * i;
 			float px = cx + (float) Math.cos(a) * r * 0.64f;
@@ -140,14 +145,18 @@ public final class EmoteWheelScreen extends Screen {
 			float ch = cw * 9 / 16f;
 			float x = px - cw / 2;
 			float y = py - ch / 2;
-			boolean isPlaying = playing == EMOTES[i];
+			boolean isPlaying = playing == emotes[i];
 			int border = hoverAnim[i] > 0.05f ? Colors.mix(Theme.BORDER, accent, hoverAnim[i]) : isPlaying ? Colors.withAlpha(accent, 0.6f) : Theme.BORDER;
 			if (hoverAnim[i] > 0.05f) Render2D.glow(g, px, py, cw * 0.9f, ch * 1.2f, Colors.withAlpha(accent, 0.35f * hoverAnim[i]));
 			Render2D.roundRectBordered(g, x - 2, y - 2, cw + 4, ch + 4, 7, Theme.SURFACE, border, 1f);
-			Identifier image = preview(EMOTES[i]);
+			Identifier image = preview(emotes[i]);
 			if (image != null) {
 				int tint = Colors.mix(0xFFB8B8C8, 0xFFFFFFFF, Math.max(hoverAnim[i], isPlaying ? 1 : 0));
 				Render2D.image(g, image, x, y, cw, ch, tint);
+			} else {
+				String name = Text.ellipsize(Lang.t(EnumSetting.labelKey(emotes[i])), FontRole.SMALL, cw - 6);
+				int color = Colors.mix(Theme.TEXT_SECONDARY, Theme.TEXT_PRIMARY, Math.max(hoverAnim[i], isPlaying ? 1 : 0));
+				Text.drawCentered(g, name, FontRole.SMALL, px, py - Text.capHeight(FontRole.SMALL) / 2, color);
 			}
 			if (isPlaying) Render2D.circle(g, x + cw - 6, y + 6, 3, Theme.SUCCESS);
 		}
@@ -159,8 +168,8 @@ public final class EmoteWheelScreen extends Screen {
 		String title;
 		String sub;
 		if (hovered >= 0) {
-			title = Lang.t(EnumSetting.labelKey(EMOTES[hovered]));
-			sub = playing == EMOTES[hovered] ? Lang.t("nocturne.emote_wheel.playing") : "";
+			title = Lang.t(EnumSetting.labelKey(emotes[hovered]));
+			sub = playing == emotes[hovered] ? Lang.t("nocturne.emote_wheel.playing") : "";
 		} else if (hovered == CENTER) {
 			title = Lang.t("nocturne.emote_wheel.stop");
 			sub = Lang.t(EnumSetting.labelKey(playing));
@@ -176,6 +185,18 @@ public final class EmoteWheelScreen extends Screen {
 
 		String hint = Lang.t(holdKey.isBound() ? "nocturne.emote_wheel.hint_hold" : "nocturne.emote_wheel.hint_click");
 		Text.drawCentered(g, hint, FontRole.SMALL, cx, cy + r + 12, Theme.TEXT_SECONDARY);
+		Text.drawCentered(g, Lang.t("nocturne.emote_wheel.page", page + 1, PAGES.length), FontRole.SMALL, cx, cy + r + 24, Theme.TEXT_SECONDARY);
+		for (int p = 0; p < PAGES.length; p++) {
+			Render2D.circle(g, cx + (p - (PAGES.length - 1) / 2f) * 10, cy + r + 40, 2.5f, p == page ? accent : Colors.withAlpha(Theme.BORDER, 0.9f));
+		}
+	}
+
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+		if (vertical == 0) return false;
+		page = Math.floorMod(page + (vertical < 0 ? 1 : -1), PAGES.length);
+		emotes = PAGES[page];
+		return true;
 	}
 
 	@Override
@@ -211,7 +232,7 @@ public final class EmoteWheelScreen extends Screen {
 	private void confirm() {
 		if (done) return;
 		done = true;
-		if (hovered >= 0) play.accept(EMOTES[hovered]);
+		if (hovered >= 0) play.accept(emotes[hovered]);
 		else if (hovered == CENTER) play.accept(EmoteType.NONE);
 		onClose();
 	}
