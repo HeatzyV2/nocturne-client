@@ -39,6 +39,8 @@
 		"CrosshairHudMixin",
 		"GuiFoodMixin",
 		"CrystalExplosionMixin",
+		"ChatComponentMixin",
+		"ServerTimeMixin",
 		"HandAnimationsMixin",
 		"SwingAnimationLivingEntityMixin",
 		"EmoteModelPartAccessor",

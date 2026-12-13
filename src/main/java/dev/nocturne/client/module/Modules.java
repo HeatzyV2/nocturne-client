@@ -70,6 +70,7 @@ public final class Modules {
 		manager.register(new dev.nocturne.client.module.visual.HitParticlesModule());
 		Hooks.crystalPulse = manager.register(new dev.nocturne.client.module.visual.CrystalPulseModule());
 		Hooks.animations = manager.register(new dev.nocturne.client.module.visual.AnimationsModule());
+		Hooks.mapPreview = manager.register(new dev.nocturne.client.module.visual.MapPreviewModule());
 		Hooks.shulker = manager.register(new dev.nocturne.client.module.visual.ShulkerPreviewModule());
 		Hooks.reflections = manager.register(new dev.nocturne.client.module.visual.ReflectionsModule());
 		Hooks.knives = manager.register(new dev.nocturne.client.module.visual.knife.CsKnivesModule());
@@ -77,8 +78,12 @@ public final class Modules {
 		manager.register(new CoordinatesModule());
 		manager.register(new FpsModule());
 		manager.register(new PingModule());
+		Hooks.tps = manager.register(new dev.nocturne.client.module.utility.TpsModule());
+		manager.register(new dev.nocturne.client.module.utility.DurabilityModule());
 		manager.register(new ClockModule());
 		Hooks.online = manager.register(new dev.nocturne.client.module.utility.OnlineModule());
+		manager.register(new dev.nocturne.client.module.utility.WaypointsModule());
+		Hooks.betterChat = manager.register(new dev.nocturne.client.module.utility.BetterChatModule());
 		// Spotify: the Spotify HUD ported from Nocturne 1.1 (with 3D lyrics) replaces the Now Playing module.
 		manager.register(new ScreenshotsModule());
 		// Features ported from Nocturne Client 1.1, configured here like every other module.
