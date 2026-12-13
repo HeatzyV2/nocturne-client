@@ -56,6 +56,7 @@ public final class EmoteSyncClient {
    private Thread backendThread;
    private volatile boolean backendMode;
    private volatile boolean backendConnected;
+   private volatile boolean warnedSignedOut;
 
    public void connectForServer(String serverKey, EmoteSyncClient.RemoteEmoteListener listener) {
       this.disconnect();
@@ -113,7 +114,12 @@ public final class EmoteSyncClient {
             body.addProperty("room", room);
             body.addProperty("emote", emote.getId());
             body.addProperty("flag", outcomeFlag);
-            this.sendPool.execute(() -> Backend.post("/api/emotes/play", body, true));
+            this.sendPool.execute(() -> {
+               Backend.Response r = Backend.post("/api/emotes/play", body, true);
+               if (r.status() / 100 != 2 && r.status() != 429) {
+                  NocturneClientMod.LOGGER.warn("[Nocturne Emotes] Emote not shared (HTTP {}): {}", r.status(), r.body());
+               }
+            });
             return;
          }
          this.sendPool.execute(() -> {
@@ -137,6 +143,10 @@ public final class EmoteSyncClient {
          try {
             HttpRequest.Builder b = Backend.authorized("/api/emotes/stream?room=" + room);
             if (b == null) {
+               if (!warnedSignedOut) {
+                  warnedSignedOut = true;
+                  NocturneClientMod.LOGGER.warn("[Nocturne Emotes] Not signed in to the Nocturne online service (offline account?): emotes are not shared");
+               }
                this.backendConnected = false;
                Thread.sleep(15000L);
                continue;
@@ -150,7 +160,7 @@ public final class EmoteSyncClient {
             } else {
                this.backendConnected = true;
                backoff = 3000L;
-               NocturneClientMod.LOGGER.info("[Nocturne Emotes] Synced through the Nocturne online service");
+               NocturneClientMod.LOGGER.info("[Nocturne Emotes] Synced through the Nocturne online service (room {})", room);
                String line;
                try (BufferedReader reader = new BufferedReader(new InputStreamReader(resp.body(), StandardCharsets.UTF_8))) {
                   while (this.running && topic.equals(this.activeTopic) && (line = reader.readLine()) != null) {

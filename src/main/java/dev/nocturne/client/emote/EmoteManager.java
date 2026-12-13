@@ -94,11 +94,23 @@ public final class EmoteManager {
       if (mc != null) {
          ServerData entry = mc.getCurrentServer();
          if (entry != null && entry.ip != null && !entry.ip.isBlank()) {
-            serverKey = entry.ip;
+            serverKey = roomKey(entry.ip);
          }
       }
 
       this.syncClient.connectForServer(serverKey, this::onRemoteEmoteReceived);
+   }
+
+   /**
+    * The same server typed differently ("Play.Example.com.", "play.example.com:25565") must give the same room,
+    * or players on it never see each other's emotes.
+    */
+   static String roomKey(String address) {
+      net.minecraft.client.multiplayer.resolver.ServerAddress parsed = net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(address.trim());
+      String host = parsed.getHost().toLowerCase(Locale.ROOT);
+      while (host.endsWith(".")) host = host.substring(0, host.length() - 1);
+      if (host.isEmpty()) return address.trim().toLowerCase(Locale.ROOT);
+      return parsed.getPort() == 25565 ? host : host + ":" + parsed.getPort();
    }
 
    public void onWorldDisconnect() {
