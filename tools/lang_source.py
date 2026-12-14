@@ -510,6 +510,8 @@ setting("nocturne.module.block_outline.face_marker", 'Face marker', 'Marqueur de
 setting("nocturne.module.block_outline.orbit_rings", 'Orbit rings', 'Anneaux orbitaux')
 setting("nocturne.module.block_outline.sparkles", 'Sparkles', 'Étincelles')
 setting("nocturne.module.block_outline.thickness", "Thickness", "Épaisseur")
+module("auto_update", "Auto Update", "Mise à jour auto", "Downloads new Nocturne versions from GitHub and installs them when you close the game. Not used with the Nocturne launcher, which updates the mod itself.", "Télécharge les nouvelles versions de Nocturne depuis GitHub et les installe quand tu fermes le jeu. Inutile avec le launcher Nocturne, qui met déjà le mod à jour.")
+setting("nocturne.auto_update.ready", "Version %s downloaded. Restart the game to install it.", "Version %s téléchargée. Relance le jeu pour l'installer.")
 module('map_preview', 'Map Preview', 'Aperçu des cartes', 'Filled maps show their picture in the tooltip.', "Les cartes remplies affichent leur image dans l'infobulle.")
 setting("nocturne.module.map_preview.size", 'Size', 'Taille')
 module('durability', 'Durability', 'Durabilité', 'Durability as numbers in tooltips and a warning when the item in hand is about to break.', "Durabilité en chiffres dans les infobulles et alerte quand l'objet en main va casser.")
