@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nocturne Client — le client PvP de Minecraft 1.21.11</title>
-  <meta name="description" content="Nocturne Client : 52 modules PvP et confort, une interface soignée, des capes et des emotes partagées. Mod Fabric gratuit pour Minecraft 1.21.11.">
+  <meta name="description" content="Nocturne Client : 88 modules PvP et confort, Crystal et Anchor PvP, une interface soignée, des capes, des emotes et des danses partagées. Mod Fabric gratuit pour Minecraft 1.21.11.">
   <meta name="theme-color" content="#07080f">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/logo-512.png">
@@ -41,7 +41,7 @@
       <div class="hero-copy">
         <p class="eyebrow"><span class="dot"></span> Minecraft 1.21.11 · Fabric</p>
         <h1>La nuit<br><em>t'appartient.</em></h1>
-        <p class="lead">Nocturne Client, c'est 52 modules PvP et confort dans une interface pensée au pixel près. Ajoute des capes, un badge et des emotes partagées avec les autres joueurs Nocturne.</p>
+        <p class="lead">Nocturne Client, c'est 88 modules PvP et confort dans une interface pensée au pixel près, du Crystal PvP aux waypoints. Ajoute des capes, un badge, des emotes et des danses partagées avec les autres joueurs Nocturne.</p>
         <div class="cta">
           <a class="btn btn-primary btn-lg" href="#telecharger" data-latest-link>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
@@ -67,17 +67,17 @@
     </section>
 
     <section class="stats" aria-label="En chiffres">
-      <div><b data-count="52">52</b><span>modules</span></div>
+      <div><b data-count="88">88</b><span>modules</span></div>
       <div><b data-count="14">14</b><span>palettes</span></div>
       <div><b data-count="22">22</b><span>couteaux</span></div>
-      <div><b>0</b><span>paquet en plus</span></div>
+      <div><b>5</b><span>catégories</span></div>
     </section>
 
     <section id="mod" class="section">
       <div class="head reveal">
         <p class="kicker">Le mod</p>
         <h2>Tout ce qu'il faut.<br>Rien de trop.</h2>
-        <p>Combat, visuel, utilitaires : chaque module s'active en un clic et se règle en direct, avec un aperçu sous les yeux.</p>
+        <p>Combat, Crystal PvP, Anchor PvP, visuel, utilitaires : chaque module s'active en un clic et se règle en direct, avec un aperçu sous les yeux.</p>
       </div>
       <figure class="frame wide reveal">
         <img src="assets/img/modules.jpg" width="1600" height="900" loading="lazy" alt="La page Combat de l'interface Nocturne avec les réglages du réticule">
@@ -91,12 +91,27 @@
         <article class="card reveal">
           <div class="ico"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></div>
           <h3>Visuel</h3>
-          <p>Fullbright, zoom fluide, nametags, particules filtrées, contour de bloc, reflets, lucioles, ciel personnalisé, motion blur…</p>
+          <p>Contour de bloc 3D animé, particules de coup, animations de la main, No Fog, eau claire, heure et météo perso, inventaire sombre, zoom fluide, motion blur…</p>
         </article>
         <article class="card reveal">
           <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
           <h3>Utilitaires</h3>
-          <p>Coordonnées avec biome et conversion Nether, FPS, ping, horloge, galerie de captures d'écran intégrée.</p>
+          <p>Waypoints avec point de mort, chat amélioré (heure, messages regroupés), TPS du serveur, coordonnées et conversion Nether, FPS, ping, captures d'écran.</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 2 4 8l8 14 8-14-8-6Z"/><path d="M4 8h16M12 2v20"/></svg></div>
+          <h3>Crystal PvP</h3>
+          <p>Crystal Optimizer (désactivé par défaut), Crystal HUD, compteur, distance au-dessus des cristaux, halos et ondes d'impact.</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 12H3a9 9 0 0 0 18 0h-2"/></svg></div>
+          <h3>Anchor PvP</h3>
+          <p>Retour immédiat à la charge, Anchor HUD, compteur, alerte de glowstone et cadres sur les ancres visibles.</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></svg></div>
+          <h3>Infobulles enrichies</h3>
+          <p>Contenu des shulkers et des cartes, nourriture et saturation, durabilité en chiffres avec alerte avant la casse.</p>
         </article>
         <article class="card reveal">
           <div class="ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
@@ -135,9 +150,9 @@
         <div class="split-copy">
           <p class="kicker">En jeu</p>
           <h2>Le style,<br>jusque dans la main.</h2>
-          <p>22 modèles de couteaux en 3D avec leurs finitions et animations d'inspection. Ajoute des emotes, des animations de mort, un HUD Spotify avec paroles synchronisées et une vue libre.</p>
+          <p>22 modèles de couteaux en 3D avec leurs finitions et animations d'inspection. Ajoute des emotes et des danses, des animations de mort, un HUD Spotify avec paroles synchronisées et une vue libre.</p>
           <div class="chips">
-            <span>Couteaux 3D</span><span>Emotes</span><span>Animations de mort</span><span>Spotify + paroles</span><span>Freelook</span><span>Aura</span><span>Glint perso</span>
+            <span>Couteaux 3D</span><span>Emotes</span><span>Danses</span><span>Contour 3D animé</span><span>Particules de coup</span><span>Animations de mort</span><span>Spotify + paroles</span><span>Freelook</span><span>Aura</span><span>Glint perso</span>
           </div>
         </div>
         <figure class="frame"><img src="assets/img/spotify.jpg" width="854" height="480" loading="lazy" alt="Le HUD Spotify en jeu avec la pochette et les paroles"></figure>
@@ -148,7 +163,7 @@
       <div class="head reveal">
         <p class="kicker">Nocturne Online</p>
         <h2>Joue avec<br>les autres noctambules.</h2>
-        <p>Ton jeu se connecte tout seul au service Nocturne, avec ou sans le launcher, dès que tu joues avec un compte Microsoft. Tu peux tout couper en un clic.</p>
+        <p>Ton jeu se connecte tout seul au service Nocturne, avec ou sans le launcher, dès que tu joues avec un compte Microsoft. Discute avec tes amis en jeu, montre ton badge et tes capes. Tu peux tout couper en un clic.</p>
       </div>
       <div class="online reveal">
         <article>
@@ -163,8 +178,8 @@
         </article>
         <article>
           <div class="emote-demo" aria-hidden="true"><span>👋</span></div>
-          <h3>Emotes partagées</h3>
-          <p>Tes emotes s'affichent chez les joueurs Nocturne du même serveur, signées par ton compte.</p>
+          <h3>Emotes et danses</h3>
+          <p>Tes emotes et tes danses s'affichent chez les joueurs Nocturne du même serveur, signées par ton compte.</p>
         </article>
         <article>
           <div class="lock-demo" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
@@ -233,7 +248,7 @@
       </div>
       <div class="qa">
         <details class="reveal"><summary>Est-ce que je risque un ban ?</summary>
-          <p>Nocturne tourne entièrement côté client. Il n'envoie aucun paquet en plus, n'automatise aucun combat et n'affiche rien que le jeu vanilla ne sache déjà. Chaque serveur a ses propres règles : vérifie-les avant de jouer.</p></details>
+          <p>Nocturne tourne entièrement côté client. Il n'automatise aucun combat et n'affiche rien que le jeu vanilla ne sache déjà. Il n'envoie rien de plus au serveur, sauf si celui-ci demande à reconnaître les joueurs Nocturne. Le Crystal Optimizer est désactivé par défaut : certains serveurs l'interdisent, et ils peuvent le couper eux-mêmes. Chaque serveur a ses propres règles : vérifie-les avant de jouer.</p></details>
         <details class="reveal"><summary>C'est gratuit ?</summary>
           <p>Oui, le mod est gratuit.</p></details>
         <details class="reveal"><summary>Quelle version de Minecraft ?</summary>
