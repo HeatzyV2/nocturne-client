@@ -92,6 +92,8 @@ public final class ClickGuiScreen extends NocturneScreen {
 			case COMBAT -> Nav.COMBAT;
 			case VISUAL -> Nav.VISUAL;
 			case UTILITY -> Nav.UTILITY;
+			case CRYSTAL_PVP -> Nav.CRYSTAL_PVP;
+			case ANCHOR_PVP -> Nav.ANCHOR_PVP;
 		};
 		navigate(target);
 		if (page instanceof ModulesPage modulesPage) modulesPage.select(module);
@@ -103,6 +105,8 @@ public final class ClickGuiScreen extends NocturneScreen {
 			case COMBAT -> new ModulesPage(this, ModulesPage.Mode.CATEGORY, ModuleCategory.COMBAT);
 			case VISUAL -> new ModulesPage(this, ModulesPage.Mode.CATEGORY, ModuleCategory.VISUAL);
 			case UTILITY -> new ModulesPage(this, ModulesPage.Mode.CATEGORY, ModuleCategory.UTILITY);
+			case CRYSTAL_PVP -> new ModulesPage(this, ModulesPage.Mode.CATEGORY, ModuleCategory.CRYSTAL_PVP);
+			case ANCHOR_PVP -> new ModulesPage(this, ModulesPage.Mode.CATEGORY, ModuleCategory.ANCHOR_PVP);
 			case HUD -> new ModulesPage(this, ModulesPage.Mode.HUD, null);
 			case APPEARANCE -> new AppearancePage(this);
 			case KEYBINDS -> new KeybindsPage(this);

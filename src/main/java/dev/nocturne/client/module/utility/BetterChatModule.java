@@ -23,9 +23,15 @@ public final class BetterChatModule extends Module {
 	private final BoolSetting timestamps = settings.bool("timestamps", true);
 	private final BoolSetting stack = settings.bool("stack", true);
 	private final NumberSetting history = settings.number("history", 1000, 100, 5000, 100);
+	private final NumberSetting background = settings.number("background", 1.0, 0.0, 1.0, 0.1);
 
 	public BetterChatModule() {
 		super("better_chat", ModuleCategory.UTILITY, Icons.LAYOUT_GRID, false);
+	}
+
+	/** Scales vanilla's text background opacity. */
+	public double background(double vanilla) {
+		return isEnabled() ? vanilla * background.value() : vanilla;
 	}
 
 	public boolean stacks() {

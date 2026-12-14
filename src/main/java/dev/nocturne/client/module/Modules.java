@@ -74,6 +74,30 @@ public final class Modules {
 		Hooks.shulker = manager.register(new dev.nocturne.client.module.visual.ShulkerPreviewModule());
 		Hooks.reflections = manager.register(new dev.nocturne.client.module.visual.ReflectionsModule());
 		Hooks.knives = manager.register(new dev.nocturne.client.module.visual.knife.CsKnivesModule());
+		Hooks.noPumpkin = manager.register(new dev.nocturne.client.module.visual.NoPumpkinModule());
+		Hooks.lowShield = manager.register(new dev.nocturne.client.module.visual.LowShieldModule());
+		Hooks.shortSwords = manager.register(new dev.nocturne.client.module.visual.ShortSwordsModule());
+		Hooks.noFog = manager.register(new dev.nocturne.client.module.visual.NoFogModule());
+		Hooks.clearWater = manager.register(new dev.nocturne.client.module.visual.ClearWaterModule());
+		Hooks.customTime = manager.register(new dev.nocturne.client.module.visual.CustomTimeModule());
+		Hooks.transparentGui = manager.register(new dev.nocturne.client.module.visual.TransparentGuiModule());
+		Hooks.darkInventory = manager.register(new dev.nocturne.client.module.visual.DarkInventoryModule());
+		Hooks.cleanContainers = manager.register(new dev.nocturne.client.module.visual.CleanContainersModule());
+		Hooks.armorBar = manager.register(new dev.nocturne.client.module.visual.ArmorBarModule());
+		manager.register(new dev.nocturne.client.module.visual.ClearGlassModule());
+		manager.register(new dev.nocturne.client.module.visual.TotemStyleModule());
+		// Crystal PvP and Anchor PvP: no action is ever performed for you.
+		Hooks.crystalOptimizer = manager.register(new dev.nocturne.client.module.pvp.CrystalOptimizerModule());
+		dev.nocturne.client.module.pvp.CrystalOptOut.register();
+		manager.register(new dev.nocturne.client.module.pvp.CrystalHudModule());
+		manager.register(new dev.nocturne.client.module.pvp.CrystalCounterModule());
+		manager.register(new dev.nocturne.client.module.pvp.CrystalRangeModule());
+		manager.register(new dev.nocturne.client.module.pvp.ObsidianFinderModule());
+		Hooks.anchorOptimizer = manager.register(new dev.nocturne.client.module.pvp.AnchorOptimizerModule());
+		manager.register(new dev.nocturne.client.module.pvp.AnchorHudModule());
+		manager.register(new dev.nocturne.client.module.pvp.AnchorCounterModule());
+		manager.register(new dev.nocturne.client.module.pvp.GlowstoneWarningModule());
+		manager.register(new dev.nocturne.client.module.pvp.AnchorVisualsModule());
 		// Utility
 		manager.register(new CoordinatesModule());
 		manager.register(new FpsModule());
@@ -91,6 +115,7 @@ public final class Modules {
 		manager.register(new dev.nocturne.client.module.ported.AuraModule());
 		manager.register(new dev.nocturne.client.module.ported.EmotesModule());
 		manager.register(new dev.nocturne.client.module.ported.CustomSkyModule());
+		manager.register(new dev.nocturne.client.module.ported.CustomWeatherModule());
 		manager.register(new dev.nocturne.client.module.ported.EnchantGlintModule());
 		manager.register(new dev.nocturne.client.module.ported.FreelookModule());
 		manager.register(new dev.nocturne.client.module.ported.MotionBlurModule());

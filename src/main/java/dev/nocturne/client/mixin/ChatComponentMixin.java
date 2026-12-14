@@ -53,4 +53,10 @@ public abstract class ChatComponentMixin {
 	private int nocturne$history(int vanilla) {
 		return Hooks.betterChat == null ? vanilla : Hooks.betterChat.historyLimit(vanilla);
 	}
+
+	@com.llamalad7.mixinextras.injector.ModifyExpressionValue(method = "render(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IIZ)V",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;", ordinal = 1))
+	private Object nocturne$chatBackground(Object opacity) {
+		return Hooks.betterChat == null ? opacity : (Object) Hooks.betterChat.background((Double) opacity);
+	}
 }

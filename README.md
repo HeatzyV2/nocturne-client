@@ -3,8 +3,9 @@
 A client-side Fabric mod for **Minecraft Java Edition 1.21.11** (Java 21) with a custom interface, configurable
 PvP and quality-of-life modules, a live HUD editor and a profile system.
 
-Nocturne runs entirely on the client. It sends no extra packets, automates no combat and shows nothing that
-vanilla does not already know. Every module changes only what you see and how you use your own game.
+Nocturne runs entirely on the client. It automates no action and shows nothing that vanilla does not already know.
+One optional module, Crystal Optimizer (off by default), goes beyond display: your next click can pass through a
+crystal you just broke, before the server confirms it. Servers can switch it off, and some may not allow it.
 
 ## Installation
 

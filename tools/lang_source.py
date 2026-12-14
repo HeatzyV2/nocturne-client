@@ -537,6 +537,37 @@ setting('nocturne.waypoints.none', 'No waypoints here.', 'Aucun point ici.')
 setting('nocturne.waypoints.list', '%s waypoint(s):', '%s point(s) :')
 setting('nocturne.waypoints.cleared', 'Waypoints cleared.', 'Points supprimés.')
 setting('nocturne.waypoints.disabled', 'Turn on the Waypoints module first.', "Active d'abord le module Points de passage.")
+module('no_pumpkin', 'No Pumpkin Overlay', 'Sans voile de citrouille', 'Hides the view mask of a worn carved pumpkin.', 'Masque le voile de la citrouille sculptée portée.')
+module('low_shield', 'Low Shield', 'Bouclier bas', 'Draws your shield lower so it covers less of the screen.', "Affiche le bouclier plus bas pour dégager l'écran.")
+setting('nocturne.module.low_shield.lower', 'Lower by', 'Abaissement')
+module('short_swords', 'Short Swords', 'Épées courtes', 'Shorter swords in your hand. Reach stays the same.', 'Épées plus courtes en main. La portée ne change pas.')
+setting('nocturne.module.short_swords.length', 'Length', 'Longueur')
+module('no_fog', 'No Fog', 'Sans brouillard', 'Removes or thins the air fog. Lava, powder snow and blindness are unchanged.', "Retire ou réduit le brouillard de l'air. Lave, neige poudreuse et cécité inchangées.")
+setting('nocturne.module.no_fog.amount', 'Fog left', 'Brouillard restant')
+module('clear_water', 'Clear Water', 'Eau claire', 'See farther under water.', "Voir plus loin sous l'eau.")
+setting('nocturne.module.clear_water.visibility', 'Visibility', 'Visibilité')
+setting('nocturne.module.clear_water.hide_overlay', 'Hide water overlay', "Masquer le voile d'eau")
+module('custom_time', 'Custom Time', 'Heure personnalisée', 'Shows the sky at a chosen hour. Only you see it.', "Affiche le ciel à l'heure choisie. Vous seul le voyez.")
+setting('nocturne.module.custom_time.hour', 'Hour', 'Heure')
+module('custom_weather', 'Custom Weather', 'Météo personnalisée', "Your own weather. The server's weather is untouched.", 'Votre propre météo. Celle du serveur ne change pas.')
+setting('nocturne.module.custom_weather.weather', 'Weather', 'Météo')
+module('transparent_gui', 'Transparent GUI', 'Interface transparente', 'See through inventories and containers.', 'Voir à travers les inventaires et les coffres.')
+setting('nocturne.module.transparent_gui.opacity', 'Opacity', 'Opacité')
+module('dark_inventory', 'Dark Inventory', 'Inventaire sombre', 'Dark inventories and containers.', 'Inventaires et coffres sombres.')
+setting('nocturne.module.dark_inventory.brightness', 'Brightness', 'Luminosité')
+module('clean_containers', 'Clean Containers', 'Coffres épurés', 'Removes titles and the dimmed backdrop from containers.', 'Retire les titres et le fond assombri des coffres.')
+setting('nocturne.module.clean_containers.hide_titles', 'Hide titles', 'Masquer les titres')
+setting('nocturne.module.clean_containers.hide_dim', 'No dimmed backdrop', 'Sans fond assombri')
+module('armor_bar', 'Armor Bar', "Barre d'armure", 'Recolours or hides the armour bar above your hearts.', "Recolore ou masque la barre d'armure au-dessus des cœurs.")
+setting('nocturne.module.armor_bar.color', 'Colour', 'Couleur')
+setting('nocturne.module.armor_bar.opacity', 'Opacity', 'Opacité')
+setting('nocturne.module.armor_bar.hide', 'Hide the bar', 'Masquer la barre')
+module('clear_glass', 'Clear Glass', 'Vitres claires', 'Glass with a thin frame and a faint tint. Reloads resources when switched.', 'Verre à cadre fin et teinte légère. Recharge les ressources au changement.')
+module('totem_style', 'Totem Texture', 'Texture du totem', 'Gives the Totem of Undying a Nocturne look. Reloads resources when switched.', "Donne au totem d'immortalité un style Nocturne. Recharge les ressources au changement.")
+setting('nocturne.module.totem_style.style', 'Style', 'Style')
+enum("style", {"moon": ("Moon", "Lune"), "gem": ("Gem", "Gemme")})
+setting('nocturne.module.low_fire.hide_fire', 'Hide fire completely', 'Masquer entièrement le feu')
+setting('nocturne.module.better_chat.background', 'Background opacity', 'Opacité du fond')
 setting('nocturne.better_chat.copy', 'Click to copy', 'Clic pour copier')
 module('hit_particles', 'Hit Particles', 'Particules de coup', 'Themed particle bursts and a shockwave when you hit an entity.', 'Gerbes de particules à thème et onde de choc quand tu frappes une entité.')
 setting("nocturne.module.hit_particles.style", 'Style', 'Style')
@@ -747,12 +778,11 @@ add("nocturne.hud.label.combat_timer", "Combat", "Combat")
 
 
 # --------------------------------------------------------------------------- custom skies (ported from Nocturne 1.1)
-module("custom_sky", "Custom Sky", "Ciels personnalisés", "Animated 360° skies, sky effects and your own weather. Only you see them.", "Ciels animés à 360°, effets célestes et votre propre météo. Vous seul les voyez.")
+module("custom_sky", "Custom Sky", "Ciels personnalisés", "Animated 360° skies and sky effects. Only you see them.", "Ciels animés à 360° et effets célestes. Vous seul les voyez.")
 setting("nocturne.module.custom_sky.theme", "Sky", "Ciel")
 setting("nocturne.module.custom_sky.effects", "Sky effects", "Effets célestes")
 setting("nocturne.module.custom_sky.fluid", "Fluid atmosphere", "Atmosphère fluide")
 setting("nocturne.module.custom_sky.speed", "Animation speed", "Vitesse d'animation")
-setting("nocturne.module.custom_sky.weather", "Weather", "Météo", "Server: the sky's own weather, or the server's.", "Serveur : la météo du ciel choisi, ou celle du serveur.")
 enum("customskytheme", {'galaxy': ('Astral Veil', 'Voile astral'), 'crimson': ('Scarlet Horizon', 'Horizon écarlate'), 'paradise': ('Azure Lagoon', 'Lagon azur'), 'desert': ('Sahara Dusk', 'Crépuscule du Sahara'), 'aurora': ('Northern Lights', 'Aurores boréales'), 'sakura_dusk': ('Blossom Twilight', 'Crépuscule fleuri'), 'void_eclipse': ('Obsidian Eclipse', "Éclipse d'obsidienne"), 'noir_storm': ('Shadow Tempest', "Tempête d'ombre"), 'astrum_day': ('Clear Zenith', 'Zénith dégagé'), 'lf_synthwave': ('Retro Outrun', 'Rétro Outrun'), 'lf_black_hole': ('Event Horizon', 'Horizon des événements'), 'lf_neon_city': ('Midnight Rain', 'Pluie de minuit'), 'lf_golden_hour': ('Amber Sunset', 'Coucher ambré'), 'lf_cotton_candy': ('Pastel Dream', 'Rêve pastel'), 'lf_frost': ('Winter Frost', "Givre d'hiver"), 'lf_ice': ('Glacier Mist', 'Brume glaciaire'), 'lf_storm': ('Dark Squall', 'Bourrasque sombre'), 'lf_blizzard': ('Arctic Gale', 'Tempête arctique'), 'lf_deep_sea': ('Abyssal Tide', 'Marée abyssale'), 'lf_inferno': ('Ember Forge', 'Forge de braises'), 'lf_matrix': ('Digital Pulse', 'Pulsation numérique'), 'lf_supernova': ('Starburst Nova', 'Nova étincelante'), 'lf_polar': ('Boreal Glow', 'Lueur boréale'), 'lf_cherry': ('Kyoto Petals', 'Pétales de Kyoto'), 'lf_ocean': ('Pacific Breeze', 'Brise du Pacifique'), 'lf_thunder': ('Lightning Veil', "Voile d'éclairs"), 'lf_rift': ('Aether Rift', 'Faille éthérée'), 'vf_blood_eclipse': ('Crimson Moon', 'Lune cramoisie'), 'vf_cyber_tokyo': ('Neon Shibuya', 'Shibuya néon'), 'vf_emerald_nebula': ('Jade Cosmos', 'Cosmos de jade'), 'vf_solar_mirage': ('Radiant Dunes', 'Dunes radieuses'), 'vf_vortex': ('Quantum Spiral', 'Spirale quantique'), 'vf_nocturne': ('Nocturne Vortex', 'Vortex Nocturne')})
 enum("skyeffectmode", {"none": ("None", "Aucun"), "shooting_stars": ("Shooting stars", "Étoiles filantes"), "twinkling_stars": ("Twinkling stars", "Étoiles scintillantes"), "aurora_ribbons": ("Aurora ribbons", "Rubans d'aurore"), "all": ("All effects", "Tous les effets")})
 enum("customweathermode", {"server": ("Server", "Serveur"), "clear": ("Clear", "Dégagé"), "rain": ("Rain", "Pluie"), "thunder": ("Thunderstorm", "Orage"), "snow": ("Snow", "Neige"), "blizzard": ("Blizzard", "Blizzard"), "embers": ("Embers", "Braises"), "petals": ("Cherry petals", "Pétales de cerisier"), "fireflies": ("Fireflies", "Lucioles")})
@@ -830,12 +860,90 @@ module("shulker_preview", "Shulker Preview", "Aperçu des shulkers", "Shows the 
 add("nocturne.food_info.tooltip", "%s hunger · %s saturation", "%s faim · %s saturation")
 
 
+# Keys that had been added to the JSON files by hand.
+for _k, _en, _fr in [
+    ('nocturne.module.aurora', 'Aurora', 'Aurora'),
+    ('nocturne.module.aurora.accent', 'Accent colour', 'Couleur secondaire'),
+    ('nocturne.module.aurora.color', 'Ribbon colour', 'Couleur des rubans'),
+    ('nocturne.module.aurora.desc', 'Animated ribbons of light, stardust and a burst of light on jumps.', 'Rubans lumineux animés, poussière d’étoiles et éclat à chaque saut.'),
+    ('nocturne.module.aurora.first_person', 'Visible in first person', 'Visible à la première personne'),
+    ('nocturne.module.aurora.intensity', 'Brightness', 'Luminosité'),
+    ('nocturne.module.aurora.jump_bloom', 'Jump bloom', 'Éclat au saut'),
+    ('nocturne.module.aurora.radius', 'Orbit radius', 'Rayon des rubans'),
+    ('nocturne.module.aurora.stardust', 'Stardust', 'Poussière d’étoiles'),
+    ('nocturne.module.cosmetics', 'Cosmetics', 'Cosmétiques'),
+    ('nocturne.module.cosmetics.companion', 'Mini companion', 'Mini-compagnon'),
+    ('nocturne.module.cosmetics.companion_scale', 'Companion size', 'Taille du compagnon'),
+    ('nocturne.module.cosmetics.crown', 'Crown', 'Couronne'),
+    ('nocturne.module.cosmetics.desc', 'Animated feather wings, a gemstone crown and a flying miniature of your skin.', 'Ailes à plumes animées, couronne sertie et miniature volante de ton skin.'),
+    ('nocturne.module.cosmetics.feather_color', 'Feather colour', 'Couleur des plumes'),
+    ('nocturne.module.cosmetics.gem', 'Gem colour', 'Couleur des gemmes'),
+    ('nocturne.module.cosmetics.wing_scale', 'Wing size', 'Taille des ailes'),
+    ('nocturne.module.cosmetics.wings', 'Wings', 'Ailes'),
+    ('nocturne.module.custom_fov.desc', 'Adjust the first-person hand and world field of view independently.', 'Règle séparément le champ de vision du monde et celui de la main.'),
+    ('nocturne.module.custom_fov.fov', 'World FOV', 'FOV du monde'),
+    ('nocturne.module.custom_fov.hand_fov', 'Hand FOV', 'FOV de la main'),
+    ('nocturne.module.custom_fov.hand_fov.desc', 'Higher values show more of your hand and held item. 70° is the vanilla value.', 'Augmente la valeur pour voir davantage la main et l’objet tenu. Minecraft utilise 70° par défaut.'),
+    ('nocturne.module.custom_fov.world', 'Override world FOV', 'Personnaliser le FOV du monde'),
+]:
+    T[_k] = (_en, _fr)
+# --------------------------------------------------------------------------- Crystal PvP and Anchor PvP
+add('nocturne.category.crystal_pvp', 'Crystal PvP', 'Crystal PvP')
+add('nocturne.nav.crystal_pvp', 'Crystal PvP', 'Crystal PvP')
+add('nocturne.category.anchor_pvp', 'Anchor PvP', 'Anchor PvP')
+add('nocturne.nav.anchor_pvp', 'Anchor PvP', 'Anchor PvP')
+module('crystal_optimizer', 'Crystal Optimizer', 'Optimiseur de cristaux', 'Hides a crystal as soon as you hit it and lets your next click go through. Saves about one ping.', "Masque un cristal dès que vous le frappez et laisse le clic suivant le traverser. Gagne environ un ping.")
+setting('nocturne.module.crystal_optimizer.click_through', 'Click through broken crystals', 'Cliquer à travers le cristal cassé')
+add('nocturne.crystal_optimizer.opted_out', 'Disabled by this server', 'Désactivé par ce serveur')
+setting('nocturne.module.crystal_optimizer.restore_after', 'Show again after', 'Réafficher après')
+module('crystal_hud', 'Crystal HUD', 'HUD cristaux', 'Crystals you can see nearby and the closest distance.', 'Cristaux visibles à proximité et distance du plus proche.')
+setting('nocturne.module.crystal_hud.range', 'Range', 'Portée')
+module('crystal_counter', 'Crystal Counter', 'Compteur de cristaux', 'End Crystals you carry.', "Cristaux de l'End dans l'inventaire.")
+module('crystal_range', 'Crystal Range Display', 'Distance des cristaux', 'Distance above each crystal you can see. Never through walls.', 'Distance au-dessus de chaque cristal visible. Jamais à travers les murs.')
+setting('nocturne.module.crystal_range.range', 'Range', 'Portée')
+setting('nocturne.module.crystal_range.label_scale', 'Label size', 'Taille du texte')
+setting('nocturne.module.crystal_range.color', 'Colour', 'Couleur')
+module('obsidian_finder', 'Obsidian Finder', "Repérage d'obsidienne", 'Frames the obsidian you can see around you. Never through walls.', "Encadre l'obsidienne visible autour de vous. Jamais à travers les murs.")
+setting('nocturne.module.obsidian_finder.radius', 'Radius', 'Rayon')
+setting('nocturne.module.obsidian_finder.color', 'Colour', 'Couleur')
+setting('nocturne.module.obsidian_finder.opacity', 'Opacity', 'Opacité')
+setting('nocturne.module.obsidian_finder.width', 'Line width', 'Épaisseur')
+module('anchor_optimizer', 'Anchor Optimizer', "Optimiseur d'ancres", 'Instant sound and visual feedback on your anchor clicks. The server still decides.', "Son et retour visuel immédiats sur vos clics d'ancre. Le serveur décide toujours.")
+setting('nocturne.module.anchor_optimizer.charge_sound', 'Instant charge sound', 'Son de charge immédiat')
+setting('nocturne.module.anchor_optimizer.hide_on_use', 'Hide when set off', 'Masquer au déclenchement')
+setting('nocturne.module.anchor_optimizer.restore_after', 'Show again after', 'Réafficher après')
+module('anchor_hud', 'Anchor HUD', 'HUD ancres', 'Anchors you can see: count, distance and charges.', 'Ancres visibles : nombre, distance et charges.')
+setting('nocturne.module.anchor_hud.range', 'Range', 'Portée')
+module('anchor_counter', 'Anchor Counter', "Compteur d'ancres", 'Respawn Anchors you carry.', "Ancres de réapparition dans l'inventaire.")
+module('glowstone_warning', 'Glowstone Warning', 'Alerte pierre lumineuse', 'Your glowstone count, with a notice when it runs low.', 'Votre stock de pierre lumineuse, avec un avis quand il baisse.')
+setting('nocturne.module.glowstone_warning.threshold', 'Warn at', 'Alerter à')
+setting('nocturne.module.glowstone_warning.only_when_low', 'Show only when low', 'Afficher seulement si bas')
+add('nocturne.glowstone_warning.low', 'Only %s glowstone left', 'Plus que %s pierres lumineuses')
+module('anchor_visuals', 'Anchor Visuals', "Visuels d'ancres", 'Frames visible anchors by charge. Never through walls.', 'Encadre les ancres visibles selon leur charge. Jamais à travers les murs.')
+setting('nocturne.module.anchor_visuals.charged_color', 'Charged colour', 'Couleur chargée')
+setting('nocturne.module.anchor_visuals.empty_color', 'Empty colour', 'Couleur vide')
+setting('nocturne.module.anchor_visuals.opacity', 'Opacity', 'Opacité')
+setting('nocturne.module.anchor_visuals.width', 'Line width', 'Épaisseur')
+setting('nocturne.module.anchor_visuals.show_charges', 'Show charges', 'Afficher les charges')
+add('nocturne.hud.label.crystal_counter', 'Crystals', 'Cristaux')
+add('nocturne.hud.label.crystal_hud', 'Visible', 'Visibles')
+add('nocturne.hud.label.anchor_counter', 'Anchors', 'Ancres')
+add('nocturne.hud.label.anchor_hud', 'Anchors', 'Ancres')
+add('nocturne.hud.label.glowstone_warning', 'Glowstone', 'Pierre lum.')
+
 def main():
-    root = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..")
+    args = [a for a in sys.argv[1:] if a != "--prune"]
+    root = args[0] if args else os.path.join(os.path.dirname(__file__), "..")
     out = os.path.join(root, "src", "main", "resources", "assets", "nocturne", "lang")
     os.makedirs(out, exist_ok=True)
     for index, code in enumerate(("en_us", "fr_fr")):
         data = {k: v[index] for k, v in sorted(T.items())}
+        path = os.path.join(out, code + ".json")
+        if os.path.exists(path) and "--prune" not in sys.argv:
+            with open(path, encoding="utf-8") as f:
+                lost = sorted(set(json.load(f)) - set(data))
+            if lost:
+                raise SystemExit(f"{code}.json has keys missing from this file (add them here, or pass --prune): {lost}")
         with open(os.path.join(out, code + ".json"), "w", encoding="utf-8", newline="\n") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
             f.write("\n")

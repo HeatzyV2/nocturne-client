@@ -36,6 +36,17 @@ final class WorldSelfTest {
 
 	/** Steps are added once the world is loaded, so modules are registered and the player exists. */
 	private void plan(Minecraft mc) {
+		if (System.getenv("NOCTURNE_TEST_PVP") != null) {
+			pvp(mc);
+			steps.add(mc::stop);
+			return;
+		}
+		if (System.getenv("NOCTURNE_TEST_VISUALS") != null) {
+			command(mc, "item replace entity @s hotbar.0 with minecraft:diamond_sword");
+			visuals(mc);
+			steps.add(mc::stop);
+			return;
+		}
 		command(mc, "gamemode creative");
 		command(mc, "time set 6000");
 		command(mc, "weather clear");
@@ -132,21 +143,310 @@ final class WorldSelfTest {
 		steps.add(() -> shot("40-combat"));
 		command(mc, "gamemode creative");
 		command(mc, "kill @e[type=minecraft:husk]");
+		visuals(mc);
 		steps.add(() -> {
 			Nocturne.LOG.info("World self-test finished");
 			mc.stop();
 		});
 	}
 
+	/** Crystal PvP and Anchor PvP: what is shown, and that the optimizers only ever change what is shown. */
+	private void pvp(Minecraft mc) {
+		var near = new net.minecraft.core.BlockPos(-1, -60, 3);
+		var far = new net.minecraft.core.BlockPos(4, -60, 11);
+		command(mc, "difficulty peaceful");
+		command(mc, "gamemode creative");
+		command(mc, "tp @s 0.5 -60 -1.5 0 0");
+		command(mc, "kill @e[type=!minecraft:player]");
+		command(mc, "fill -8 -60 -2 8 -55 14 minecraft:air");
+		command(mc, "clear @s");
+		command(mc, "give @s minecraft:end_crystal 40");
+		command(mc, "give @s minecraft:respawn_anchor 16");
+		command(mc, "give @s minecraft:glowstone 4");
+		// One obsidian and crystal in sight, one of each behind a wall: the second must never be reported.
+		command(mc, "setblock 1 -60 4 minecraft:obsidian");
+		command(mc, "summon minecraft:end_crystal 1.5 -59 4.5 {ShowBottom:0b}");
+		command(mc, "fill -6 -60 6 -2 -57 6 minecraft:stone");
+		command(mc, "setblock -4 -60 8 minecraft:obsidian");
+		command(mc, "summon minecraft:end_crystal -3.5 -59 8.5 {ShowBottom:0b}");
+		command(mc, "setblock -1 -60 3 minecraft:respawn_anchor[charges=2]");
+		command(mc, "setblock 4 -60 11 minecraft:respawn_anchor[charges=1]");
+		for (String id : new String[]{"crystal_hud", "crystal_counter", "crystal_range", "obsidian_finder",
+				"anchor_hud", "anchor_counter", "glowstone_warning", "anchor_visuals"}) {
+			with(id, m -> m.setEnabled(true));
+		}
+		steps.add(() -> {
+		});
+		steps.add(() -> shot("70-pvp-hud"));
+		with("crystal_optimizer", m -> m.setEnabled(true));
+		with("anchor_optimizer", m -> m.setEnabled(true));
+		// Out of reach: the server refuses, everything must come back on its own.
+		command(mc, "summon minecraft:end_crystal 0.5 -59 13.5 {ShowBottom:0b,Tags:[\"far\"]}");
+		steps.add(() -> {
+			var crystal = crystalAt(mc, 13.5);
+			mc.gameMode.attack(mc.player, crystal);
+			check("far crystal hidden at once", dev.nocturne.client.module.Hooks.crystalOptimizer.isHidden(crystal));
+		});
+		steps.add(() -> {
+			var crystal = crystalAt(mc, 13.5);
+			check("refused crystal drawn again", crystal != null && !dev.nocturne.client.module.Hooks.crystalOptimizer.isHidden(crystal));
+		});
+		steps.add(() -> {
+			use(mc, far);
+			check("far anchor hidden at once", dev.nocturne.client.module.Hooks.anchorOptimizer.isHidden(far));
+			check("far anchor still in the world", mc.level.getBlockState(far).is(net.minecraft.world.level.block.Blocks.RESPAWN_ANCHOR));
+		});
+		steps.add(() -> {
+			check("refused anchor drawn again", !dev.nocturne.client.module.Hooks.anchorOptimizer.isHidden(far)
+					&& mc.level.getBlockState(far).is(net.minecraft.world.level.block.Blocks.RESPAWN_ANCHOR));
+			var crystal = crystalAt(mc, 4.5);
+			mc.gameMode.attack(mc.player, crystal);
+			check("near crystal hidden at once", dev.nocturne.client.module.Hooks.crystalOptimizer.isHidden(crystal));
+			check("near crystal still an entity until the server answers", !crystal.isRemoved());
+			shot("71-crystal-hit");
+		});
+		steps.add(() -> {
+			check("server removed the crystal", crystalAt(mc, 4.5) == null);
+			mc.player.getInventory().setSelectedSlot(2);
+		});
+		steps.add(() -> {
+			use(mc, near);
+			shot("72-anchor-charged");
+		});
+		steps.add(() -> {
+			check("glowstone charged the anchor", mc.level.getBlockState(near).getOptionalValue(
+					net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE).orElse(0) == 3);
+			mc.player.getInventory().setSelectedSlot(3);
+		});
+		steps.add(() -> {
+			use(mc, near);
+			check("set off anchor hidden at once", dev.nocturne.client.module.Hooks.anchorOptimizer.isHidden(near));
+			check("set off anchor left to the server", mc.level.getBlockState(near).is(net.minecraft.world.level.block.Blocks.RESPAWN_ANCHOR));
+		});
+		steps.add(() -> {
+			check("server exploded the anchor", mc.level.getBlockState(near).isAir());
+			check("nothing left pending", !dev.nocturne.client.module.Hooks.anchorOptimizer.isHidden(near));
+		});
+		for (boolean through : new boolean[]{false, true}) {
+			command(mc, "kill @e[type=minecraft:end_crystal]");
+			command(mc, "fill -4 -63 -2 4 -61 6 minecraft:stone");
+			command(mc, "setblock 0 -60 2 minecraft:obsidian");
+			command(mc, "summon minecraft:end_crystal 0.5 -59 2.5 {ShowBottom:0b}");
+			command(mc, "tp @s 0.5 -60 0.5 0 0");
+			with("crystal_optimizer", m -> set(m, "click_through", Boolean.toString(through)));
+			steps.add(() -> {
+				mc.player.getInventory().setSelectedSlot(0);
+				aim(mc, crystalAt(mc, 2.5));
+				check("crosshair on the crystal", mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult);
+				click(mc, "startAttack");
+				check("crystal hit", dev.nocturne.client.module.Hooks.crystalOptimizer.isHidden(crystalAt(mc, 2.5)));
+				click(mc, "startUseItem");
+			});
+			steps.add(() -> check("click through " + through + ": new crystal " + (through ? "placed" : "not placed"),
+					(crystalAt(mc, 2.5) != null) == through));
+		}
+		steps.add(() -> {
+			dev.nocturne.client.module.Hooks.crystalOptimizer.setOptedOut(true);
+			var crystal = crystalAt(mc, 2.5);
+			aim(mc, crystal);
+			click(mc, "startAttack");
+			check("server opt-out: crystal stays drawn", crystal != null && !dev.nocturne.client.module.Hooks.crystalOptimizer.isHidden(crystal));
+			dev.nocturne.client.module.Hooks.crystalOptimizer.setOptedOut(false);
+		});
+		for (var page : new String[]{"crystal_optimizer", "anchor_optimizer"}) {
+			steps.add(() -> {
+				var gui = new dev.nocturne.client.ui.screen.ClickGuiScreen(null);
+				mc.setScreen(gui);
+				gui.openModule(nocturne.modules().get(page));
+			});
+			steps.add(() -> shot("73-gui-" + page));
+			steps.add(() -> mc.setScreen(null));
+		}
+	}
+
+	private static net.minecraft.world.entity.boss.enderdragon.EndCrystal crystalAt(Minecraft mc, double z) {
+		for (var entity : mc.level.entitiesForRendering()) {
+			if (entity instanceof net.minecraft.world.entity.boss.enderdragon.EndCrystal crystal && Math.abs(crystal.getZ() - z) < 0.1) return crystal;
+		}
+		return null;
+	}
+
+	private static void use(Minecraft mc, net.minecraft.core.BlockPos pos) {
+		mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(
+				net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false));
+	}
+
+	/** Looks from the eyes down onto the near side of a crystal, then picks as a frame would. */
+	private static void aim(Minecraft mc, net.minecraft.world.entity.Entity crystal) {
+		mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, crystal.position().add(0, 0.2, -0.4));
+		mc.gameRenderer.pick(1.0F);
+		Nocturne.LOG.info("PVPAIM eye {} look {} hit {}", mc.player.getEyePosition(), mc.player.getLookAngle(), mc.hitResult.getType());
+	}
+
+	/** The real click handlers, so the mixins on them are exercised. */
+	private static void click(Minecraft mc, String handler) {
+		try {
+			var method = Minecraft.class.getDeclaredMethod(handler);
+			method.setAccessible(true);
+			method.invoke(mc);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	private static void check(String what, boolean ok) {
+		Nocturne.LOG.info("PVPCHECK {} {}", ok ? "PASS" : "FAIL", what);
+	}
+
+	/** A flat creative world with commands, on first run. */
+	private static void createWorld(Minecraft mc) {
+		var settings = new net.minecraft.world.level.LevelSettings(WORLD, net.minecraft.world.level.GameType.CREATIVE, false,
+				net.minecraft.world.Difficulty.NORMAL, true,
+				new net.minecraft.world.level.gamerules.GameRules(net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS),
+				net.minecraft.world.level.WorldDataConfiguration.DEFAULT);
+		mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new net.minecraft.world.level.levelgen.WorldOptions(0L, false, false),
+				registries -> registries.lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET)
+						.getOrThrow(net.minecraft.world.level.levelgen.presets.WorldPresets.FLAT).value().createWorldDimensions(),
+				mc.screen);
+	}
+
+	/** Each visual module, off then on, in a scene that shows its effect. */
+	private void visuals(Minecraft mc) {
+		// Slimes on a flat world push the player out of the scene.
+		command(mc, "difficulty peaceful");
+		command(mc, "tp @s 0.5 -60 0.5 0 0");
+		command(mc, "time set 6000");
+		command(mc, "fill -6 -60 3 6 -56 8 minecraft:air");
+		command(mc, "item replace entity @s weapon.offhand with minecraft:shield");
+		command(mc, "item replace entity @s armor.head with minecraft:carved_pumpkin");
+		command(mc, "item replace entity @s armor.chest with minecraft:diamond_chestplate");
+		command(mc, "gamemode survival");
+		command(mc, "effect give @s minecraft:resistance 600 4 true");
+		command(mc, "effect give @s minecraft:regeneration 600 4 true");
+		steps.add(() -> {
+			mc.player.getInventory().setSelectedSlot(0);
+			mc.player.setXRot(0f);
+		});
+		steps.add(() -> shot("50-pumpkin-vanilla"));
+		toggle("no_pumpkin", "50-pumpkin-hidden");
+		command(mc, "item replace entity @s armor.head with minecraft:diamond_helmet");
+		steps.add(() -> shot("51-hand-vanilla"));
+		toggle("short_swords", "51-short-sword");
+		toggle("low_shield", "51-low-shield");
+		toggle("armor_bar", "52-armor-bar");
+		command(mc, "setblock ~ ~ ~ minecraft:fire");
+		steps.add(() -> {
+		});
+		steps.add(() -> shot("53-fire-vanilla"));
+		with("low_fire", m -> m.setEnabled(true));
+		steps.add(() -> shot("53-fire-low"));
+		with("low_fire", m -> set(m, "hide_fire", "true"));
+		steps.add(() -> shot("53-fire-none"));
+		with("low_fire", m -> m.setEnabled(false));
+		command(mc, "setblock ~ ~ ~ minecraft:air");
+		command(mc, "gamemode creative");
+		command(mc, "tp @s 0.5 -60 0.5 0 0");
+		command(mc, "fill -3 -60 4 -1 -58 4 minecraft:glass");
+		command(mc, "fill 0 -60 4 1 -58 4 minecraft:red_stained_glass");
+		command(mc, "fill 2 -60 4 3 -58 4 minecraft:blue_stained_glass_pane");
+		steps.add(() -> shot("54-glass-vanilla"));
+		with("clear_glass", m -> m.setEnabled(true));
+		steps.add(() -> {
+		});
+		steps.add(() -> {
+		});
+		steps.add(() -> shot("54-glass-clear"));
+		with("clear_glass", m -> m.setEnabled(false));
+		command(mc, "item replace entity @s hotbar.0 with minecraft:totem_of_undying");
+		with("totem_style", m -> m.setEnabled(true));
+		steps.add(() -> {
+		});
+		steps.add(() -> shot("55-totem-moon"));
+		with("totem_style", m -> set(m, "style", "GEM"));
+		steps.add(() -> {
+		});
+		steps.add(() -> shot("55-totem-gem"));
+		with("totem_style", m -> m.setEnabled(false));
+		command(mc, "setblock 0 -60 -4 minecraft:chest");
+		command(mc, "item replace block 0 -60 -4 container.0 with minecraft:golden_apple 8");
+		command(mc, "gamemode survival");
+		for (String id : new String[]{"", "dark_inventory", "transparent_gui", "clean_containers"}) {
+			if (!id.isEmpty()) with(id, m -> m.setEnabled(true));
+			steps.add(() -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+			steps.add(() -> {
+				shot("56-inventory-" + (id.isEmpty() ? "vanilla" : id));
+			});
+			steps.add(() -> mc.setScreen(null));
+			if (!id.isEmpty()) with(id, m -> m.setEnabled(false));
+		}
+		command(mc, "gamemode creative");
+		command(mc, "say chat background");
+		steps.add(() -> shot("56-chat-vanilla"));
+		with("better_chat", m -> {
+			set(m, "background", "0");
+			m.setEnabled(true);
+		});
+		steps.add(() -> shot("56-chat-clear"));
+		with("better_chat", m -> m.setEnabled(false));
+		command(mc, "time set 6000");
+		steps.add(() -> mc.player.setXRot(-20f));
+		with("custom_time", m -> {
+			set(m, "hour", "0");
+			m.setEnabled(true);
+		});
+		steps.add(() -> {
+		});
+		steps.add(() -> shot("57-custom-time-midnight"));
+		with("custom_time", m -> m.setEnabled(false));
+		steps.add(() -> {
+		});
+		steps.add(() -> shot("57-custom-time-off"));
+		with("custom_weather", m -> {
+			set(m, "weather", "RAIN");
+			m.setEnabled(true);
+		});
+		steps.add(() -> shot("58-custom-weather-rain"));
+		with("custom_weather", m -> m.setEnabled(false));
+		steps.add(() -> mc.player.setXRot(0f));
+		command(mc, "tp @s 0.5 -60 0.5 180 0");
+		steps.add(() -> mc.options.renderDistance().set(3));
+		steps.add(() -> {
+		});
+		steps.add(() -> shot("59-fog-vanilla"));
+		toggle("no_fog", "59-fog-off");
+		steps.add(() -> mc.options.renderDistance().set(12));
+		command(mc, "fill -8 -60 -20 8 -54 -2 minecraft:water");
+		command(mc, "tp @s 0.5 -59 -3.5 180 0");
+		steps.add(() -> {
+		});
+		steps.add(() -> shot("60-water-vanilla"));
+		toggle("clear_water", "60-water-clear");
+		command(mc, "fill -8 -60 -20 8 -54 -2 minecraft:air");
+	}
+
+	/** Enables a module, photographs the result and disables it again. */
+	private void toggle(String id, String name) {
+		with(id, m -> m.setEnabled(true));
+		steps.add(() -> shot(name));
+		with(id, m -> m.setEnabled(false));
+	}
+
 	void tick(Minecraft mc) {
 		if (!opened) {
 			if (mc.getOverlay() != null || mc.screen == null || mc.level != null) return;
 			opened = true;
+			// The run takes minutes: clicking another window must not pause it.
+			mc.options.pauseOnLostFocus = false;
 			Nocturne.LOG.info("World self-test: opening {}", WORLD);
-			mc.createWorldOpenFlows().openWorld(WORLD, () -> Nocturne.LOG.error("World self-test: could not open {}", WORLD));
+			if (mc.getLevelSource().levelExists(WORLD)) {
+				mc.createWorldOpenFlows().openWorld(WORLD, () -> Nocturne.LOG.error("World self-test: could not open {}", WORLD));
+			} else {
+				createWorld(mc);
+			}
 			return;
 		}
-		if (mc.player == null || mc.level == null || mc.screen != null) return;
+		if (mc.getOverlay() != null || mc.player == null || mc.level == null || (mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen)
+				&& !(mc.screen instanceof dev.nocturne.client.ui.screen.ClickGuiScreen))) return;
 		if (ready < 0) {
 			ready = 0;
 			return;
@@ -188,7 +488,9 @@ final class WorldSelfTest {
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	private static void set(Module module, String setting, String value) {
 		var s = module.settings().get(setting);
-		if (s instanceof dev.nocturne.client.module.setting.EnumSetting e) {
+		if (s instanceof dev.nocturne.client.module.setting.BoolSetting b) {
+			b.set(Boolean.parseBoolean(value));
+		} else if (s instanceof dev.nocturne.client.module.setting.EnumSetting e) {
 			e.set(Enum.valueOf(e.value().getDeclaringClass(), value));
 		} else if (s instanceof dev.nocturne.client.module.setting.NumberSetting n) {
 			n.set(Double.parseDouble(value));

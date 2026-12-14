@@ -28,6 +28,18 @@ public final class Hooks {
 	public static dev.nocturne.client.module.visual.knife.CsKnivesModule knives;
 	public static dev.nocturne.client.module.visual.ReflectionsModule reflections;
 	public static dev.nocturne.client.module.utility.OnlineModule online;
+	public static dev.nocturne.client.module.visual.NoPumpkinModule noPumpkin;
+	public static dev.nocturne.client.module.visual.LowShieldModule lowShield;
+	public static dev.nocturne.client.module.visual.ShortSwordsModule shortSwords;
+	public static dev.nocturne.client.module.visual.NoFogModule noFog;
+	public static dev.nocturne.client.module.visual.ClearWaterModule clearWater;
+	public static dev.nocturne.client.module.visual.CustomTimeModule customTime;
+	public static dev.nocturne.client.module.visual.TransparentGuiModule transparentGui;
+	public static dev.nocturne.client.module.visual.DarkInventoryModule darkInventory;
+	public static dev.nocturne.client.module.visual.CleanContainersModule cleanContainers;
+	public static dev.nocturne.client.module.visual.ArmorBarModule armorBar;
+	public static dev.nocturne.client.module.pvp.CrystalOptimizerModule crystalOptimizer;
+	public static dev.nocturne.client.module.pvp.AnchorOptimizerModule anchorOptimizer;
 
 	private Hooks() {
 	}
