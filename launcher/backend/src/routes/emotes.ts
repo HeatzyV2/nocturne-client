@@ -82,6 +82,8 @@ emoteRoutes.get('/stream', (c) => {
   const room = (c.req.query('room') ?? '').toLowerCase()
   if (!ROOM_RE.test(room)) return c.json({ message: 'invalid room' }, 400)
 
+  // nginx buffers proxied responses by default: without this, emotes sit in its buffer and never arrive.
+  c.header('X-Accel-Buffering', 'no')
   return streamSSE(c, async (stream) => {
     const queue: EmoteEvent[] = []
     let wake: (() => void) | null = null

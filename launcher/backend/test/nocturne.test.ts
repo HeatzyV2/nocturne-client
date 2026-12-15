@@ -40,6 +40,7 @@ test('emotes: validated, rate limited, delivered to the room with the sender ide
   // Listen on the room, then play.
   const res = await app.request(`/api/emotes/stream?room=${room}`, { headers: { authorization: `Bearer ${token}` } })
   assert.equal(res.status, 200)
+  assert.equal(res.headers.get('x-accel-buffering'), 'no')
   const reader = res.body!.getReader()
   const decoder = new TextDecoder()
   let text = ''

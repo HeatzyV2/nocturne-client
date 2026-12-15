@@ -175,6 +175,7 @@ socialRoutes.use('*', requireAuth)
 
 socialRoutes.get('/stream', (c) => {
   const user = c.get('user')
+  c.header('X-Accel-Buffering', 'no') // nginx would hold the stream in its buffer
   return streamSSE(c, async (stream) => {
     const queue: SocialEvent[] = []
     let wake: (() => void) | null = null
