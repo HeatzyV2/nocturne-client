@@ -104,6 +104,7 @@ public final class Modules {
 		manager.register(new PingModule());
 		Hooks.tps = manager.register(new dev.nocturne.client.module.utility.TpsModule());
 		manager.register(new dev.nocturne.client.module.utility.AutoUpdateModule());
+		manager.register(new dev.nocturne.client.module.utility.EasyVillagerModule());
 		manager.register(new dev.nocturne.client.module.utility.DurabilityModule());
 		manager.register(new ClockModule());
 		Hooks.online = manager.register(new dev.nocturne.client.module.utility.OnlineModule());

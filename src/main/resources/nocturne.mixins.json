@@ -4,6 +4,7 @@
 	"package": "dev.nocturne.client.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"MerchantScreenMixin",
 		"EntityRendererMixin",
 		"GameRendererMixin",
 		"ItemInHandRendererMixin",
