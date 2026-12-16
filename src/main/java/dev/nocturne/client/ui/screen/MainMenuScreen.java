@@ -111,6 +111,8 @@ public final class MainMenuScreen extends NocturneScreen {
 		if (FabricLoader.getInstance().isModLoaded("modmenu")) {
 			items.add(new MenuItem(Group.CLIENT, Icons.LAYERS, "nocturne.menu.mods", "nocturne.menu.mods.desc", this::openModMenu));
 		}
+		items.add(new MenuItem(Group.CLIENT, Icons.USERS, "nocturne.menu.accounts", "nocturne.menu.accounts.desc",
+				() -> minecraft.setScreen(new AccountsScreen(this))));
 		items.add(new MenuItem(Group.CLIENT, Icons.SETTINGS, "nocturne.menu.options", "nocturne.menu.options.desc",
 				() -> minecraft.setScreen(new OptionsScreen(this, minecraft.options))));
 		items.add(new MenuItem(Group.EXIT, Icons.X, "nocturne.menu.quit", "nocturne.menu.quit.desc", () -> minecraft.stop()));
@@ -120,11 +122,13 @@ public final class MainMenuScreen extends NocturneScreen {
 	@Override
 	protected void init() {
 		super.init();
-		if (wideModel != null) return;
 		try {
-			EntityModelSet models = minecraft.getEntityModels();
-			wideModel = new PlayerModel(models.bakeLayer(ModelLayers.PLAYER), false);
-			slimModel = new PlayerModel(models.bakeLayer(ModelLayers.PLAYER_SLIM), true);
+			if (wideModel == null) {
+				EntityModelSet models = minecraft.getEntityModels();
+				wideModel = new PlayerModel(models.bakeLayer(ModelLayers.PLAYER), false);
+				slimModel = new PlayerModel(models.bakeLayer(ModelLayers.PLAYER_SLIM), true);
+			}
+			// Read again on every init: the account switcher may have changed the player.
 			GameProfile profile = minecraft.getGameProfile();
 			playerName = profile.name() == null || profile.name().isEmpty() ? minecraft.getUser().getName() : profile.name();
 			skin = minecraft.getSkinManager().createLookup(profile, false);
