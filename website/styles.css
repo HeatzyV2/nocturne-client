@@ -145,7 +145,6 @@ h3 { font-size: 19px; margin: 0 0 8px; font-weight: 600; letter-spacing: -.01em;
 .ticks li::before { content: ""; position: absolute; left: 0; top: 5px; width: 18px; height: 18px; border-radius: 6px; background: rgba(139,140,255,.18) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b4b5ff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center/12px no-repeat; border: 1px solid var(--line-strong); }
 .chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 26px; }
 .chips span { border: 1px solid var(--line-strong); background: rgba(139,140,255,.08); color: #d6d6ff; border-radius: 99px; padding: 6px 14px; font-size: 14px; }
-.soon { letter-spacing: .08em; font-size: 11px; color: #ffd68a; border: 1px solid rgba(255, 214, 138, .35); background: rgba(255, 214, 138, .08); padding: 2px 9px; border-radius: 99px; }
 
 /* online */
 .online { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
