@@ -335,7 +335,8 @@ public final class BlockSelectorRenderer {
 
       private void arc(Vec3 center, Vec3 u, Vec3 v, double rx, double ry, double width, double depth, double start, double sweep, int color) {
          Vec3 normal = u.cross(v).normalize();
-         int segments = Math.max(3, (int)Math.ceil(Math.abs(sweep) / (Math.PI * 2D) * (double)96.0F));
+         // 40 per turn: the arcs span a few dozen pixels; 96 cost a sixth of the frame for no visible gain.
+         int segments = Math.max(3, (int)Math.ceil(Math.abs(sweep) / (Math.PI * 2D) * (double)40.0F));
 
          for(int i = 0; i < segments; ++i) {
             double a = start + sweep * (double)i / (double)segments;

@@ -4,7 +4,13 @@ import dev.nocturne.client.core.Nocturne;
 import dev.nocturne.client.ui.theme.Appearance;
 import dev.nocturne.client.ui.theme.Colors;
 import dev.nocturne.client.ui.theme.Theme;
+import com.mojang.blaze3d.platform.NativeImage;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.Identifier;
 
 /**
  * Nocturne's procedural night landscape, drawn instead of the vanilla panorama outside a world: sky gradient,
@@ -170,18 +176,54 @@ public final class NightScene {
 		}
 	}
 
-	/** A ridge line from summed sines, filled downwards with thin columns. */
+	/** One baked ridge silhouette: a white alpha mask, tinted when drawn. */
+	private record RidgeMask(Identifier id, float w, float h, float ppu) {
+	}
+
+	private static final Map<Integer, RidgeMask> RIDGES = new HashMap<>();
+
+	/**
+	 * A ridge line from summed sines, filled downwards. The crest is baked once into a mask texture (per size and
+	 * pixel density): drawing it as hundreds of thin columns every frame cost most of the menu's frame time.
+	 */
 	private static void ridge(GuiGraphics g, float w, float h, float shift, float base, float amp, float freq, int seed, int color) {
-		float col = Math.max(1f, w / 320f);
+		float ppu = Render2D.pixelsPerUnit(g);
+		// The largest parallax shift any caller uses (40 * s * 0.5), plus a pixel.
+		float margin = h / 400f * 20f + 1f;
+		shift = Math.max(-margin, Math.min(margin, shift));
+		float top = h * (base - amp) - 1f, bottom = h * (base + amp);
+		RidgeMask mask = RIDGES.get(seed);
+		if (mask == null || mask.w() != w || mask.h() != h || mask.ppu() != ppu) {
+			mask = bakeRidge(w, h, ppu, margin, top, bottom, base, amp, freq, seed);
+			if (mask == null) return;
+			RIDGES.put(seed, mask);
+		}
+		Render2D.image(g, mask.id(), -margin - shift, top, w + 2 * margin, bottom - top, color);
+		Render2D.rect(g, 0, bottom, w, h - bottom + 1, color);
+	}
+
+	private static RidgeMask bakeRidge(float w, float h, float ppu, float margin, float top, float bottom, float base, float amp, float freq, int seed) {
+		if (ppu <= 0 || w <= 0 || h <= 0) return null;
+		int pw = Math.min(8192, (int) Math.ceil((w + 2 * margin) * ppu));
+		int ph = Math.min(4096, (int) Math.ceil((bottom - top) * ppu));
+		if (pw <= 0 || ph <= 0) return null;
 		float p1 = seed * 0.37f, p2 = seed * 1.13f, p3 = seed * 2.71f;
-		for (float x = -col; x < w + col; x += col) {
-			float u = (x + shift) / w;
+		NativeImage image = new NativeImage(pw, ph, true);
+		for (int x = 0; x < pw; x++) {
+			float u = (-margin + (x + 0.5f) * (w + 2 * margin) / pw) / w;
 			double v = Math.sin(u * freq * 3.1 + p1) * 0.55
 					+ Math.sin(u * freq * 7.3 + p2) * 0.28
 					+ Math.abs(Math.sin(u * freq * 15.7 + p3)) * 0.17;
-			float top = h * base - (float) v * h * amp;
-			Render2D.rect(g, x, top, col + 0.5f, h - top + 1, color);
+			float crest = (h * base - (float) v * h * amp - top) * ph / (bottom - top);
+			for (int y = 0; y < ph; y++) {
+				float coverage = Math.max(0f, Math.min(1f, y + 1 - crest)); // one pixel of anti-aliasing on the crest
+				image.setPixel(x, y, Math.round(coverage * 255) << 24 | 0xFFFFFF);
+			}
 		}
+		Identifier id = Identifier.fromNamespaceAndPath("nocturne", "dynamic/ridge_" + seed);
+		// Registering under the same id closes the previous mask.
+		Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, image));
+		return new RidgeMask(id, w, h, ppu);
 	}
 
 	private static void drawFireflies(GuiGraphics g, float w, float h, float px, float s, float t, int tint) {
