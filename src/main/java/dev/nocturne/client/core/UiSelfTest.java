@@ -99,6 +99,11 @@ final class UiSelfTest {
 			steps.add(() -> gui.navigate(nav));
 			steps.add(() -> shot(String.format("%02d-%s", nav.ordinal() + 1, nav.name().toLowerCase())));
 		}
+		steps.add(() -> mc.setScreen(new dev.nocturne.client.ui.screen.SkinEditorScreen(gui,
+				dev.nocturne.client.skin.Skins.defaultSkin(mc.getUser().getProfileId()), "test")));
+		steps.add(() -> {});
+		steps.add(() -> shot("30-skin-editor"));
+		steps.add(() -> mc.setScreen(gui));
 		// Chat with sample data: the test account is offline, so the real chat only shows its sign-in notice.
 		steps.add(() -> {
 			ChatDemo.install();

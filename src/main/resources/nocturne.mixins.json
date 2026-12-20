@@ -5,6 +5,7 @@
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"MinecraftSessionAccessor",
+		"PlayerInfoAccessor",
 		"MerchantScreenMixin",
 		"EntityRendererMixin",
 		"GameRendererMixin",

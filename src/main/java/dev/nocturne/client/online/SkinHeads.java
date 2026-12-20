@@ -75,7 +75,8 @@ public final class SkinHeads {
 		}
 	}
 
-	private static String skinUrl(String key) throws Exception {
+	/** The textures.minecraft.net skin URL of a player (UUID without dashes), or null. */
+	public static String skinUrl(String key) throws Exception {
 		var r = Backend.HTTP.send(HttpRequest.newBuilder(URI.create("https://sessionserver.mojang.com/session/minecraft/profile/" + key))
 				.timeout(Duration.ofSeconds(8)).header("User-Agent", "NocturneClient").GET().build(), BodyHandlers.ofString());
 		if (r.statusCode() != 200) return null;
@@ -94,13 +95,13 @@ public final class SkinHeads {
 		return null;
 	}
 
-	private static byte[] download(String url) throws Exception {
+	public static byte[] download(String url) throws Exception {
 		var r = Backend.HTTP.send(HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10)).GET().build(), BodyHandlers.ofByteArray());
 		return r.statusCode() == 200 && r.body().length < 2_000_000 ? r.body() : null;
 	}
 
 	/** Face (8,8)-(16,16) with the hat layer (40,8) drawn over it. */
-	private static NativeImage face(byte[] png) throws Exception {
+	public static NativeImage face(byte[] png) throws Exception {
 		try (NativeImage skin = NativeImage.read(png)) {
 			if (skin.getWidth() < 64 || skin.getHeight() < 32) return null;
 			int s = skin.getWidth() / 64;

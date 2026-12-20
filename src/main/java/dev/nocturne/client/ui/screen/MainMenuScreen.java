@@ -113,6 +113,8 @@ public final class MainMenuScreen extends NocturneScreen {
 		}
 		items.add(new MenuItem(Group.CLIENT, Icons.USERS, "nocturne.menu.accounts", "nocturne.menu.accounts.desc",
 				() -> minecraft.setScreen(new AccountsScreen(this))));
+		items.add(new MenuItem(Group.CLIENT, Icons.PALETTE, "nocturne.menu.skin_editor", "nocturne.menu.skin_editor.desc",
+				() -> minecraft.setScreen(new SkinEditorScreen(this, dev.nocturne.client.skin.Skins.defaultSkin(minecraft.getUser().getProfileId()), ""))));
 		items.add(new MenuItem(Group.CLIENT, Icons.SETTINGS, "nocturne.menu.options", "nocturne.menu.options.desc",
 				() -> minecraft.setScreen(new OptionsScreen(this, minecraft.options))));
 		items.add(new MenuItem(Group.EXIT, Icons.X, "nocturne.menu.quit", "nocturne.menu.quit.desc", () -> minecraft.stop()));

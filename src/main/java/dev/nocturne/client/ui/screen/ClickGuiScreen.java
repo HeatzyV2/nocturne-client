@@ -113,6 +113,7 @@ public final class ClickGuiScreen extends NocturneScreen {
 			case PROFILES -> new ProfilesPage(this);
 			case SETTINGS -> new SettingsPage(this);
 			case RESOURCE_PACKS -> new dev.nocturne.client.ui.screen.page.ResourcePacksPage(this);
+			case SKINS -> new dev.nocturne.client.ui.screen.page.SkinsPage(this);
 			case CHAT -> new dev.nocturne.client.ui.screen.page.ChatPage(this);
 		};
 	}
