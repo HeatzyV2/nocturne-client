@@ -475,6 +475,11 @@ setting("nocturne.module.jump_circles.color", "Custom colour", "Couleur personna
 setting("nocturne.module.jump_circles.size", "Size", "Taille")
 setting("nocturne.module.jump_circles.duration", "Duration", "Durée")
 setting("nocturne.module.jump_circles.on_landing", "On landing", "À l'atterrissage")
+module("trails", "Trails", "Traînée", "A ribbon of light follows you and fades behind you.", "Un ruban de lumière te suit et s'efface derrière toi.")
+setting("nocturne.module.trails.color_source", "Colour", "Couleur")
+setting("nocturne.module.trails.color", "Custom colour", "Couleur personnalisée")
+setting("nocturne.module.trails.length", "Length (seconds)", "Longueur (secondes)")
+setting("nocturne.module.trails.height", "Height", "Hauteur")
 enum("colorsource", {"theme": ("Theme", "Thème"), "custom": ("Custom", "Personnalisée")})
 
 module("fireflies", "Fireflies", "Lucioles", "Small lights drift around you at night. Pure decoration, only you see them.", "De petites lumières flottent autour de vous la nuit. Pure décoration, vous seul les voyez.")
@@ -937,7 +942,8 @@ for _k, _en, _fr in [
     ('nocturne.module.cosmetics.companion', 'Mini companion', 'Mini-compagnon'),
     ('nocturne.module.cosmetics.companion_scale', 'Companion size', 'Taille du compagnon'),
     ('nocturne.module.cosmetics.crown', 'Crown', 'Couronne'),
-    ('nocturne.module.cosmetics.desc', 'Animated feather wings, a gemstone crown and a flying miniature of your skin.', 'Ailes à plumes animées, couronne sertie et miniature volante de ton skin.'),
+    ('nocturne.module.cosmetics.halo', 'Halo', 'Auréole'),
+    ('nocturne.module.cosmetics.desc', 'Animated feather wings, a gemstone crown, a glowing halo and a flying miniature of your skin.', 'Ailes à plumes animées, couronne sertie, auréole lumineuse et miniature volante de ton skin.'),
     ('nocturne.module.cosmetics.feather_color', 'Feather colour', 'Couleur des plumes'),
     ('nocturne.module.cosmetics.gem', 'Gem colour', 'Couleur des gemmes'),
     ('nocturne.module.cosmetics.wing_scale', 'Wing size', 'Taille des ailes'),

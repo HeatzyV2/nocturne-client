@@ -118,6 +118,28 @@ final class WorldSelfTest {
 		// Combat modules: a real hit on a still mob, in survival with low health.
 		with("spotify_hud", m -> m.setEnabled(false));
 		with("aura", m -> m.setEnabled(false));
+		// Trails and the halo: walk the player sideways a few ticks so the ribbon has length.
+		command(mc, "time set 18000");
+		with("trails", m -> m.setEnabled(true));
+		with("cosmetics", m -> {
+			set(m, "wings", "false");
+			set(m, "halo", "true");
+			m.setEnabled(true);
+		});
+		with("trails", m -> set(m, "length", "3.0"));
+		steps.add(() -> mc.player.setXRot(40f));
+		for (int i = 0; i < 3; i++) steps.add(() -> mc.player.setPos(mc.player.getX() - 1.2, mc.player.getY(), mc.player.getZ() - 1.0));
+		steps.add(() -> shot("21-trails-halo"));
+		command(mc, "time set 6000");
+		with("trails", m -> {
+			set(m, "length", "1.2");
+			m.setEnabled(false);
+		});
+		with("cosmetics", m -> {
+			set(m, "wings", "true");
+			set(m, "halo", "false");
+			m.setEnabled(false);
+		});
 		steps.add(() -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 		for (String id : new String[]{"target_hud", "reach_display", "combat_timer", "hit_sounds", "low_health", "totem_pops"}) {
 			with(id, m -> m.setEnabled(true));

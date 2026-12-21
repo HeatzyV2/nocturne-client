@@ -30,6 +30,7 @@ public final class CosmeticsModule extends Module {
 	private final NumberSetting wingScale = settings.number("wing_scale", 1, 0.65, 1.4, 0.05);
 	private final BoolSetting crown = settings.bool("crown", false);
 	private final ColorSetting gem = settings.color("gem", 0xFFAA75FA, false);
+	private final BoolSetting halo = settings.bool("halo", false);
 	private final BoolSetting companion = settings.bool("companion", false);
 	private final NumberSetting companionScale = settings.number("companion_scale", 0.25, 0.15, 0.4, 0.025);
 
@@ -64,6 +65,7 @@ public final class CosmeticsModule extends Module {
 			if (wings.value()) drawWings(pose, mesh, origin, player, yaw, time);
 			if (crown.value()) drawCrown(pose, mesh, origin, player, partial);
 		}
+		if (!firstPerson && halo.value()) drawHalo(context, origin, player, time);
 		if (companion.value()) drawCompanion(context, mc, player, pose, origin, yaw, time);
 	}
 
@@ -96,6 +98,16 @@ public final class CosmeticsModule extends Module {
 			pose.popPose();
 		}
 		pose.popPose();
+	}
+
+	/** A glowing ring floating above the head, in the theme colours, gently bobbing. */
+	private void drawHalo(WorldRenderContext context, Vec3 origin, LocalPlayer player, float time) {
+		float y = (float) (origin.y + player.getBbHeight() + 0.18 + Math.sin(time * 2.2) * 0.03);
+		float x = (float) origin.x, z = (float) origin.z;
+		Matrix4f m = context.matrices().last().pose();
+		int a = dev.nocturne.client.ui.theme.Theme.accent(), b = dev.nocturne.client.ui.theme.Theme.accent2();
+		WorldFx.ring(context.consumers().getBuffer(WorldFx.LIGHT), m, x, y, z, 0.32f, 0.09f, 40, a, b);
+		WorldFx.flat(context.consumers().getBuffer(WorldFx.GLOW), m, x, y, z, 0.42f, Colors.fade(a, 0.35f));
 	}
 
 	private void drawCrown(PoseStack pose, VertexConsumer mesh, Vec3 origin, LocalPlayer player, float partial) {

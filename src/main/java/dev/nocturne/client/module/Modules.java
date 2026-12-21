@@ -63,6 +63,7 @@ public final class Modules {
 		Hooks.lowFire = manager.register(new dev.nocturne.client.module.visual.LowFireModule());
 		manager.register(new TimeDisplayModule());
 		manager.register(new dev.nocturne.client.module.visual.JumpCirclesModule());
+		manager.register(new dev.nocturne.client.module.visual.TrailsModule());
 		manager.register(new dev.nocturne.client.module.visual.FirefliesModule());
 		manager.register(new dev.nocturne.client.module.visual.CosmeticsModule());
 		manager.register(new dev.nocturne.client.module.visual.AuroraModule());
