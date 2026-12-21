@@ -25,9 +25,9 @@ public final class AnchorVisualsModule extends Module {
 
 	public AnchorVisualsModule() {
 		super("anchor_visuals", ModuleCategory.ANCHOR_PVP, Icons.EYE, false);
-		PvpFx.onWorld((buffers, pose) -> {
+		PvpFx.onWorld(this, (buffers, pose) -> {
 			Minecraft mc = Minecraft.getInstance();
-			if (!isEnabled() || mc.level == null) return;
+			if (mc.level == null) return;
 			for (BlockPos pos : anchors.found()) {
 				var state = mc.level.getBlockState(pos);
 				if (!state.is(Blocks.RESPAWN_ANCHOR)) continue;

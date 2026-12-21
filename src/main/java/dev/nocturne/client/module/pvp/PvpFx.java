@@ -6,6 +6,7 @@ import dev.nocturne.client.module.visual.WorldFx;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.Camera;
+import dev.nocturne.client.module.Module;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -20,9 +21,9 @@ final class PvpFx {
 	private PvpFx() {
 	}
 
-	static void onWorld(BiConsumer<MultiBufferSource.BufferSource, PoseStack> draw) {
+	static void onWorld(Module module, BiConsumer<MultiBufferSource.BufferSource, PoseStack> draw) {
 		WorldRenderEvents.END_MAIN.register(context -> {
-			if (Minecraft.getInstance().options.hideGui || context.matrices() == null
+			if (!module.isEnabled() || Minecraft.getInstance().options.hideGui || context.matrices() == null
 					|| !(context.consumers() instanceof MultiBufferSource.BufferSource buffers)) return;
 			draw.accept(buffers, context.matrices());
 			buffers.endBatch();

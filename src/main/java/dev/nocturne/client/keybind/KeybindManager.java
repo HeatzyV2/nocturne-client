@@ -124,6 +124,19 @@ public final class KeybindManager {
 		return toKey(bind).getDisplayName().getString();
 	}
 
+	/** {@link KeybindRegistry#conflictCount()} for badges drawn every frame: counted at most four times a second. */
+	public int recentConflictCount() {
+		long now = System.nanoTime();
+		if (conflicts < 0 || now - conflictsAt > 250_000_000L) {
+			conflicts = registry.conflictCount();
+			conflictsAt = now;
+		}
+		return conflicts;
+	}
+
+	private int conflicts = -1;
+	private long conflictsAt;
+
 	private List<String> vanillaControlsUsing(Bind bind) {
 		List<String> list = new ArrayList<>();
 		Minecraft mc = Minecraft.getInstance();

@@ -219,7 +219,7 @@ public final class ClickGuiScreen extends NocturneScreen {
 		if (count * (itemH + gap) > room) {
 			itemH = Math.max(17, room / count - gap);
 		}
-		int conflicts = nocturne.keybinds().registry().conflictCount();
+		int conflicts = nocturne.keybinds().recentConflictCount();
 		navItems.get(Nav.KEYBINDS).setBadge(conflicts > 0 ? Integer.toString(conflicts) : null);
 		int unread = dev.nocturne.client.online.ChatService.get().totalUnread();
 		navItems.get(Nav.CHAT).setBadge(unread > 0 ? (unread > 99 ? "99+" : Integer.toString(unread)) : null, Theme.accent());

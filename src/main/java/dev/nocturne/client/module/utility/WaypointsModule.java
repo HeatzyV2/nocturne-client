@@ -155,6 +155,7 @@ public final class WaypointsModule extends Module {
 		String dimension = dimension(mc);
 		Font font = mc.font;
 		double max = maxDistance.value();
+		boolean drawn = false;
 		for (Waypoint w : points()) {
 			if (!w.dimension().equals(dimension)) continue;
 			Vec3 target = new Vec3(w.x() + 0.5, w.y() + 1.5, w.z() + 0.5);
@@ -172,8 +173,9 @@ public final class WaypointsModule extends Module {
 			font.drawInBatch(label, -font.width(label) / 2.0F, 0, color, false, pose.last().pose(), buffers,
 					Font.DisplayMode.SEE_THROUGH, 0x80000000, 0xF000F0);
 			pose.popPose();
+			drawn = true;
 		}
-		buffers.endBatch();
+		if (drawn) buffers.endBatch();
 	}
 
 	private List<Waypoint> points() {

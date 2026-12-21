@@ -22,9 +22,9 @@ public final class CrystalRangeModule extends Module {
 
 	public CrystalRangeModule() {
 		super("crystal_range", ModuleCategory.CRYSTAL_PVP, Icons.MOVE, false);
-		PvpFx.onWorld((buffers, pose) -> {
+		PvpFx.onWorld(this, (buffers, pose) -> {
 			Minecraft mc = Minecraft.getInstance();
-			if (!isEnabled() || mc.player == null) return;
+			if (mc.player == null) return;
 			for (EndCrystal crystal : seen) {
 				if (crystal.isRemoved() || Hooks.crystalOptimizer.isHidden(crystal)) continue;
 				double distance = mc.player.getEyePosition().distanceTo(crystal.getBoundingBox().getCenter());

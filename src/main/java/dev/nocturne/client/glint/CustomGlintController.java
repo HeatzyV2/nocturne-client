@@ -27,7 +27,7 @@ public final class CustomGlintController {
    }
 
    public static boolean isArmorItem(ItemStack stack) {
-      return stack != null && !stack.isEmpty()
+      return stack != null && !stack.isEmpty() && NocturneClientConfig.getInstance().isCustomGlintEnabled()
          ? stack.is(ItemTags.HEAD_ARMOR) || stack.is(ItemTags.CHEST_ARMOR) || stack.is(ItemTags.LEG_ARMOR) || stack.is(ItemTags.FOOT_ARMOR)
          : false;
    }

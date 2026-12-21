@@ -20,8 +20,7 @@ public final class ObsidianFinderModule extends Module {
 
 	public ObsidianFinderModule() {
 		super("obsidian_finder", ModuleCategory.CRYSTAL_PVP, Icons.EYE, false);
-		PvpFx.onWorld((buffers, pose) -> {
-			if (!isEnabled()) return;
+		PvpFx.onWorld(this, (buffers, pose) -> {
 			var found = obsidian.found();
 			for (int i = 0; i < Math.min(MAX, found.size()); i++) {
 				PvpFx.frame(buffers, pose, found.get(i), Colors.fade(color.argb(), opacity.floatValue()), width.floatValue());

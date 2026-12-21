@@ -124,6 +124,7 @@ public final class MainMenuScreen extends NocturneScreen {
 	@Override
 	protected void init() {
 		super.init();
+		resumeChecked = null; // a world may have been deleted since
 		try {
 			if (wideModel == null) {
 				EntityModelSet models = minecraft.getEntityModels();
@@ -156,6 +157,9 @@ public final class MainMenuScreen extends NocturneScreen {
 		nocturne.preferences().customMainMenu.set(false);
 		minecraft.setScreen(new TitleScreen());
 	}
+
+	/** The last session already checked against the disk, and the result. */
+	private LastSession.Entry resumeChecked, resumable;
 
 	private LastSession.Entry resumable() {
 		LastSession.Entry entry = nocturne.lastSession().get();
@@ -221,7 +225,12 @@ public final class MainMenuScreen extends NocturneScreen {
 
 	private void renderPanel(GuiGraphics g) {
 		float enter = sidebarIn.update(introProgress(0.1f));
-		LastSession.Entry entry = resumable();
+		LastSession.Entry entry = nocturne.lastSession().get();
+		if (entry != resumeChecked) {
+			resumeChecked = entry;
+			resumable = resumable();
+		}
+		entry = resumable;
 		int play = 0, client = 0;
 		for (MenuItem item : items) {
 			if (item.group == Group.PLAY) play++;

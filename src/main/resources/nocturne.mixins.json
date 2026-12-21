@@ -2,10 +2,13 @@
 	"required": true,
 	"minVersion": "0.8",
 	"package": "dev.nocturne.client.mixin",
+	"plugin": "dev.nocturne.client.mixin.NocturneMixinPlugin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"MinecraftSessionAccessor",
 		"PlayerInfoAccessor",
+		"GuiLayerNodeMixin",
+		"GuiLayerSearchMixin",
 		"MerchantScreenMixin",
 		"EntityRendererMixin",
 		"GameRendererMixin",

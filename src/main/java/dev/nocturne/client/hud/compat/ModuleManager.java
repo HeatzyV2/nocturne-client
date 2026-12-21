@@ -5,8 +5,7 @@ public final class ModuleManager {
    }
 
    public static boolean active(String moduleId) {
-      HudConfig cfg = HudConfig.get();
-      return moduleId.startsWith("hud_") ? cfg.masterEnabled() && cfg.enabled(moduleId) : false;
+      return HudConfig.get().active(moduleId);
    }
 
    public static Module byId(String moduleId) {

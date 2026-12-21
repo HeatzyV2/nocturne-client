@@ -1,32 +1,60 @@
 package dev.nocturne.client.core;
 
+import com.sun.management.ThreadMXBean;
+import dev.nocturne.client.module.Module;
+import dev.nocturne.client.module.ModuleCategory;
+import dev.nocturne.client.ui.navigation.Nav;
+import dev.nocturne.client.ui.screen.ClickGuiScreen;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.client.Minecraft;
 
+import java.lang.management.ManagementFactory;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
 /**
- * Development performance run, enabled only with {@code -Dnocturne.perftest=true}: opens the test world with the
- * current configuration, turns the camera slowly for a while, logs frame rate and frame-time percentiles, then quits.
- * Meant to be run with a profiler attached. Never active in a normal game.
+ * Development performance run, enabled only with {@code -Dnocturne.perftest=true}. Measures the main menu, then in the
+ * test world: everything off, the current configuration, the ClickGUI, every module alone, and every module together.
+ * Each phase turns the camera once around, so phases see the same landscape. Logs one {@code PERF} line per phase with
+ * the frame time, render-thread CPU time and render-thread allocation per frame, then quits. It switches modules, so
+ * run it on a copy of the configuration. {@code quick} instead of {@code true} (gradle {@code -Pperftest=quick}) skips the module sweep.
  */
 final class PerfSelfTest {
 	private static final String WORLD = "Nocturne Test";
-	private static final int WARMUP_TICKS = 200, MEASURE_TICKS = 800;
+	private static final int WARMUP_TICKS = 200, SETTLE_TICKS = 5, MEASURE_TICKS = 30;
+	/** Talk to other programs or services. */
+	private static final Set<String> SKIPPED = Set.of("discord_rpc", "discord_presence");
 
-	private boolean opened;
-	private int ticks;
-	private long lastFrame;
+	private record Phase(String name, Runnable setup) {
+	}
+
+	private final Nocturne nocturne;
+	private final ThreadMXBean threads = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+	private final List<Phase> phases = new ArrayList<>();
+	private final List<Module> configured = new ArrayList<>();
 	private final long[] frames = new long[200_000];
-	private int count;
+	private int phase = -1, ticks, count, menuTicks, worldTicks;
+	private boolean opened, measuring;
+	private long lastFrame, startCpu, startBytes;
+
+	PerfSelfTest(Nocturne nocturne) {
+		this.nocturne = nocturne;
+		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
+			if (mc.level == null) ScreenEvents.afterRender(screen).register((s, g, mx, my, delta) -> frame());
+		});
+	}
 
 	static boolean enabled() {
-		return Boolean.getBoolean("nocturne.perftest");
+		return System.getProperty("nocturne.perftest") != null;
 	}
 
 	/** Called every rendered frame. */
 	void frame() {
-		if (ticks < WARMUP_TICKS || ticks >= WARMUP_TICKS + MEASURE_TICKS) {
-			lastFrame = 0;
-			return;
-		}
+		if (!measuring) return;
 		long now = System.nanoTime();
 		if (lastFrame != 0 && count < frames.length) frames[count++] = now - lastFrame;
 		lastFrame = now;
@@ -35,28 +63,116 @@ final class PerfSelfTest {
 	void tick(Minecraft mc) {
 		if (!opened) {
 			if (mc.getOverlay() != null || mc.screen == null || mc.level != null) return;
+			menuTicks++;
+			if (menuTicks == 1) {
+				mc.options.pauseOnLostFocus = false;
+				mc.options.framerateLimit().set(260);
+				mc.options.inactivityFpsLimit().set(InactivityFpsLimit.MINIMIZED);
+			}
+			if (menuTicks == 100) begin();
+			if (menuTicks < 200) return;
+			end("main_menu");
 			opened = true;
 			mc.createWorldOpenFlows().openWorld(WORLD, () -> Nocturne.LOG.error("Perf test: could not open {}", WORLD));
 			return;
 		}
-		if (mc.player == null || mc.level == null || mc.screen != null) return;
+		// A module may have reloaded the packs: quitting or measuring during that is wrong (it even crashed on exit).
+		if (mc.player == null || mc.level == null || mc.getOverlay() != null) return;
+		if (++worldTicks < WARMUP_TICKS) {
+			mc.player.setYRot(mc.player.getYRot() + 12f);
+			return;
+		}
+		if (phase < 0) {
+			plan(mc);
+			next();
+			return;
+		}
 		ticks++;
-		mc.player.setYRot(mc.player.getYRot() + 1.5f);
+		if (ticks == SETTLE_TICKS) begin();
+		if (ticks >= SETTLE_TICKS) mc.player.setYRot(mc.player.getYRot() + 12f);
 		mc.player.setXRot(8f);
-		if (ticks == WARMUP_TICKS + MEASURE_TICKS) {
-			long[] f = java.util.Arrays.copyOf(frames, count);
-			java.util.Arrays.sort(f);
-			long total = 0;
-			for (long v : f) total += v;
-			double avgMs = total / 1e6 / Math.max(1, f.length);
-			Nocturne.LOG.info("PERF frames={} avgFps={} avgMs={} p50={} p95={} p99={} max={}", f.length,
-					String.format("%.1f", 1000 / avgMs), String.format("%.2f", avgMs), ms(f, .5), ms(f, .95), ms(f, .99), ms(f, 1));
-			mc.stop();
+		if (ticks == SETTLE_TICKS + MEASURE_TICKS) {
+			end(phases.get(phase).name);
+			if (phase + 1 == phases.size()) mc.stop();
+			else next();
 		}
 	}
 
-	private static String ms(long[] f, double q) {
-		if (f.length == 0) return "-";
-		return String.format("%.2f", f[(int) Math.min(f.length - 1, q * f.length)] / 1e6);
+	private void plan(Minecraft mc) {
+		for (Module m : nocturne.modules().all()) if (m.isEnabled()) configured.add(m);
+		phases.add(new Phase("off", this::allOff));
+		phases.add(new Phase("configured", () -> configured.forEach(m -> m.setEnabled(true))));
+		phases.add(new Phase("off", this::allOff));
+		phases.add(new Phase("configured", () -> configured.forEach(m -> m.setEnabled(true))));
+		for (Nav nav : new Nav[]{Nav.OVERVIEW, Nav.VISUAL}) {
+			phases.add(new Phase("clickgui_" + nav.name().toLowerCase(Locale.ROOT), () -> {
+				ClickGuiScreen gui = new ClickGuiScreen(null);
+				mc.setScreen(gui);
+				gui.navigate(nav);
+			}));
+		}
+		phases.add(new Phase("off", () -> {
+			mc.setScreen(null);
+			allOff();
+		}));
+		List<Module> all = new ArrayList<>();
+		for (Module m : nocturne.modules().all()) if (m.isToggleable() && !SKIPPED.contains(m.id())) all.add(m);
+		if (!"quick".equals(System.getProperty("nocturne.perftest"))) {
+			int i = 0;
+			for (Module m : all) {
+				if (++i % 10 == 0) phases.add(new Phase("off", this::allOff));
+				phases.add(new Phase("module_" + m.id(), () -> {
+					allOff();
+					m.setEnabled(true);
+				}));
+			}
+		}
+		phases.add(new Phase("off", this::allOff));
+		for (ModuleCategory category : ModuleCategory.values()) {
+			phases.add(new Phase("category_" + category.name().toLowerCase(Locale.ROOT), () -> {
+				allOff();
+				for (Module m : all) if (m.category() == category) m.setEnabled(true);
+			}));
+		}
+		phases.add(new Phase("everything", () -> all.forEach(m -> m.setEnabled(true))));
+		phases.add(new Phase("off", this::allOff));
+	}
+
+	private void allOff() {
+		for (Module m : nocturne.modules().all()) if (m.isEnabled()) m.setEnabled(false);
+	}
+
+	private void next() {
+		phase++;
+		ticks = 0;
+		try {
+			phases.get(phase).setup.run();
+		} catch (RuntimeException e) {
+			Nocturne.LOG.error("Perf test: {} could not start", phases.get(phase).name, e);
+		}
+	}
+
+	private void begin() {
+		count = 0;
+		lastFrame = 0;
+		startCpu = threads.getCurrentThreadCpuTime();
+		startBytes = threads.getCurrentThreadAllocatedBytes();
+		measuring = true;
+	}
+
+	private void end(String name) {
+		measuring = false;
+		double cpu = (threads.getCurrentThreadCpuTime() - startCpu) / 1e3 / Math.max(1, count);
+		double kb = (threads.getCurrentThreadAllocatedBytes() - startBytes) / 1024.0 / Math.max(1, count);
+		long[] f = Arrays.copyOf(frames, count);
+		Arrays.sort(f);
+		long total = 0;
+		for (long v : f) total += v;
+		Nocturne.LOG.info(String.format(Locale.ROOT, "PERF %-32s fps=%7.1f p50us=%7.1f p99us=%8.1f cpuUs=%7.1f allocKb=%8.1f",
+				name, count * 1e9 / Math.max(1, total), us(f, .5), us(f, .99), cpu, kb));
+	}
+
+	private static double us(long[] f, double q) {
+		return f.length == 0 ? 0 : f[(int) Math.min(f.length - 1, q * f.length)] / 1e3;
 	}
 }

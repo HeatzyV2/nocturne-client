@@ -16,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.BlockHitResult;
 import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix4f;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.Direction;
@@ -109,7 +110,7 @@ public final class BlockSelectorRenderer {
 
          try {
             stack.translate((double)target.pos.getX() - camera.x, (double)target.pos.getY() - camera.y, (double)target.pos.getZ() - camera.z);
-            Mesh mesh = new Mesh(out, stack.last(), glow, alpha, camera.subtract((double)target.pos.getX(), (double)target.pos.getY(), (double)target.pos.getZ()));
+            Mesh mesh = new Mesh(out, stack.last().pose(), glow, alpha, camera.subtract((double)target.pos.getX(), (double)target.pos.getY(), (double)target.pos.getZ()));
             AABB b = target.bounds();
             double w = module.thickness.value() * 0.0075 * detail;
             int primary = color(module, t, (double)0.0F);
@@ -258,23 +259,39 @@ public final class BlockSelectorRenderer {
       return center.add(u.scale(Math.cos(angle) * rx)).add(v.scale(Math.sin(angle) * ry));
    }
 
-   private static record Mesh(VertexConsumer out, PoseStack.Pose pose, boolean glow, float alpha, Vec3 eye) {
-      private void vertex(Vec3 p, int color, float opacity) {
-         this.out.addVertex(this.pose, (float)p.x, (float)p.y, (float)p.z).setColor(Colors.withAlpha(color, opacity * this.alpha));
+   private static final double[] COS = new double[9];
+   private static final double[] SIN = new double[9];
+
+   static {
+      for (int i = 0; i <= 8; i++) {
+         COS[i] = Math.cos(i * TAU / 8.0);
+         SIN[i] = Math.sin(i * TAU / 8.0);
+      }
+   }
+
+   /** Written with plain numbers instead of vectors: thousands of vertices every frame, so no object per vertex. */
+   private static record Mesh(VertexConsumer out, Matrix4f m, boolean glow, float alpha, Vec3 eye) {
+      private void vertex(double x, double y, double z, int argb) {
+         float a = (float)x, b = (float)y, c = (float)z;
+         this.out.addVertex(this.m.m00() * a + this.m.m10() * b + this.m.m20() * c + this.m.m30(),
+            this.m.m01() * a + this.m.m11() * b + this.m.m21() * c + this.m.m31(),
+            this.m.m02() * a + this.m.m12() * b + this.m.m22() * c + this.m.m32()).setColor(argb);
+      }
+
+      private void vertex(Vec3 p, int argb) {
+         this.vertex(p.x, p.y, p.z, argb);
       }
 
       private void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int color, float opacity) {
-         this.vertex(a, color, opacity);
-         this.vertex(b, color, opacity);
-         this.vertex(c, color, opacity);
-         this.vertex(d, color, opacity);
+         this.gradient(a, b, c, d, color, opacity, opacity);
       }
 
       private void gradient(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int color, float inner, float outer) {
-         this.vertex(a, color, inner);
-         this.vertex(b, color, outer);
-         this.vertex(c, color, outer);
-         this.vertex(d, color, inner);
+         int in = Colors.withAlpha(color, inner * this.alpha), out = Colors.withAlpha(color, outer * this.alpha);
+         this.vertex(a, in);
+         this.vertex(b, out);
+         this.vertex(c, out);
+         this.vertex(d, in);
       }
 
       private void beam(Vec3 a, Vec3 b, double radius, int color, boolean luminous) {
@@ -299,14 +316,23 @@ public final class BlockSelectorRenderer {
 
       private void beamSurface(Vec3 a, Vec3 b, Vec3 u, Vec3 v, double radius, int color, float opacity, boolean shade) {
          for(int i = 0; i < 8; ++i) {
-            Vec3 p = u.scale(Math.cos((double)i * (Math.PI * 2D) / (double)8.0F) * radius).add(v.scale(Math.sin((double)i * (Math.PI * 2D) / (double)8.0F) * radius));
-            Vec3 q = u.scale(Math.cos((double)(i + 1) * (Math.PI * 2D) / (double)8.0F) * radius).add(v.scale(Math.sin((double)(i + 1) * (Math.PI * 2D) / (double)8.0F) * radius));
+            double cp = COS[i] * radius, sp = SIN[i] * radius, cq = COS[i + 1] * radius, sq = SIN[i + 1] * radius;
+            double px = u.x * cp + v.x * sp, py = u.y * cp + v.y * sp, pz = u.z * cp + v.z * sp;
+            double qx = u.x * cq + v.x * sq, qy = u.y * cq + v.y * sq, qz = u.z * cq + v.z * sq;
             int tint = shade ? darken(color, (float)((double)1.0F - BlockSelectorRenderer.FACET_LIGHT[i])) : color;
-            this.quad(a.add(p), a.add(q), b.add(q), b.add(p), tint, opacity);
-            if (!this.glow) {
-               this.quad(a, a, a.add(q), a.add(p), tint, opacity);
-               this.quad(b, b, b.add(p), b.add(q), tint, opacity);
-            }
+            int argb = Colors.withAlpha(tint, opacity * this.alpha);
+            this.vertex(a.x + px, a.y + py, a.z + pz, argb);
+            this.vertex(a.x + qx, a.y + qy, a.z + qz, argb);
+            this.vertex(b.x + qx, b.y + qy, b.z + qz, argb);
+            this.vertex(b.x + px, b.y + py, b.z + pz, argb);
+            this.vertex(a, argb);
+            this.vertex(a, argb);
+            this.vertex(a.x + qx, a.y + qy, a.z + qz, argb);
+            this.vertex(a.x + px, a.y + py, a.z + pz, argb);
+            this.vertex(b, argb);
+            this.vertex(b, argb);
+            this.vertex(b.x + px, b.y + py, b.z + pz, argb);
+            this.vertex(b.x + qx, b.y + qy, b.z + qz, argb);
          }
 
       }
@@ -338,12 +364,12 @@ public final class BlockSelectorRenderer {
          // 40 per turn: the arcs span a few dozen pixels; 96 cost a sixth of the frame for no visible gain.
          int segments = Math.max(3, (int)Math.ceil(Math.abs(sweep) / (Math.PI * 2D) * (double)40.0F));
 
+         Vec3 p = BlockSelectorRenderer.ellipse(center, u, v, rx, ry, start);
+         Vec3 ra = u.scale(Math.cos(start)).add(v.scale(Math.sin(start)));
+
          for(int i = 0; i < segments; ++i) {
-            double a = start + sweep * (double)i / (double)segments;
             double b = start + sweep * (double)(i + 1) / (double)segments;
-            Vec3 p = BlockSelectorRenderer.ellipse(center, u, v, rx, ry, a);
             Vec3 q = BlockSelectorRenderer.ellipse(center, u, v, rx, ry, b);
-            Vec3 ra = u.scale(Math.cos(a)).add(v.scale(Math.sin(a)));
             Vec3 rb = u.scale(Math.cos(b)).add(v.scale(Math.sin(b)));
             if (this.glow) {
                double outer = width * (double)5.0F + 0.008;
@@ -351,23 +377,33 @@ public final class BlockSelectorRenderer {
                this.gradient(q, q.subtract(rb.scale(outer)), p.subtract(ra.scale(outer)), p, color, 0.2F, 0.0F);
             } else {
                for(int side = 0; side < 8; ++side) {
-                  double s0 = (double)side * (Math.PI * 2D) / (double)8.0F;
-                  double s1 = (double)(side + 1) * (Math.PI * 2D) / (double)8.0F;
-                  Vec3 p0 = p.add(ra.scale(Math.cos(s0) * width)).add(normal.scale(Math.sin(s0) * depth));
-                  Vec3 p1 = p.add(ra.scale(Math.cos(s1) * width)).add(normal.scale(Math.sin(s1) * depth));
-                  Vec3 q0 = q.add(rb.scale(Math.cos(s0) * width)).add(normal.scale(Math.sin(s0) * depth));
-                  Vec3 q1 = q.add(rb.scale(Math.cos(s1) * width)).add(normal.scale(Math.sin(s1) * depth));
-                  int tint = darken(color, (float)((double)1.0F - BlockSelectorRenderer.FACET_LIGHT[side]));
-                  this.quad(p0, p1, q1, q0, tint, 1.0F);
+                  double w0 = COS[side] * width, d0 = SIN[side] * depth, w1 = COS[side + 1] * width, d1 = SIN[side + 1] * depth;
+                  double p0x = p.x + ra.x * w0 + normal.x * d0, p0y = p.y + ra.y * w0 + normal.y * d0, p0z = p.z + ra.z * w0 + normal.z * d0;
+                  double p1x = p.x + ra.x * w1 + normal.x * d1, p1y = p.y + ra.y * w1 + normal.y * d1, p1z = p.z + ra.z * w1 + normal.z * d1;
+                  double q0x = q.x + rb.x * w0 + normal.x * d0, q0y = q.y + rb.y * w0 + normal.y * d0, q0z = q.z + rb.z * w0 + normal.z * d0;
+                  double q1x = q.x + rb.x * w1 + normal.x * d1, q1y = q.y + rb.y * w1 + normal.y * d1, q1z = q.z + rb.z * w1 + normal.z * d1;
+                  int argb = Colors.withAlpha(darken(color, (float)((double)1.0F - BlockSelectorRenderer.FACET_LIGHT[side])), this.alpha);
+                  this.vertex(p0x, p0y, p0z, argb);
+                  this.vertex(p1x, p1y, p1z, argb);
+                  this.vertex(q1x, q1y, q1z, argb);
+                  this.vertex(q0x, q0y, q0z, argb);
                   if (i == 0) {
-                     this.quad(p, p, p1, p0, tint, 1.0F);
+                     this.vertex(p, argb);
+                     this.vertex(p, argb);
+                     this.vertex(p1x, p1y, p1z, argb);
+                     this.vertex(p0x, p0y, p0z, argb);
                   }
 
                   if (i == segments - 1) {
-                     this.quad(q, q, q0, q1, tint, 1.0F);
+                     this.vertex(q, argb);
+                     this.vertex(q, argb);
+                     this.vertex(q0x, q0y, q0z, argb);
+                     this.vertex(q1x, q1y, q1z, argb);
                   }
                }
             }
+            p = q;
+            ra = rb;
          }
 
       }

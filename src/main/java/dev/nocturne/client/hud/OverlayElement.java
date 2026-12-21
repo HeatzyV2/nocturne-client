@@ -8,14 +8,16 @@ import dev.nocturne.client.hud.compat.ModuleSetting;
 public abstract class OverlayElement {
    public final String id;
    public final String label;
+   private final String moduleId;
 
    protected OverlayElement(String id, String label) {
       this.id = id;
       this.label = label;
+      this.moduleId = "hud_" + id;
    }
 
    public String moduleId() {
-      return "hud_" + this.id;
+      return this.moduleId;
    }
 
    public abstract int width(Canvas c, HudData d);

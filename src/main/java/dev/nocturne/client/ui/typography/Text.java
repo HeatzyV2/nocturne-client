@@ -37,8 +37,22 @@ public final class Text {
 
 	private static final FontRole[] ROLES = FontRole.values();
 	private static final Style[][][] STYLES = new Style[FontFamily.values().length][ROLES.length][VARIANTS];
+	/** A formatted string and, once asked for, its width. */
+	private static final class Line {
+		final FormattedCharSequence sequence;
+		float width = -1;
+
+		Line(FormattedCharSequence sequence) {
+			this.sequence = sequence;
+		}
+	}
+
+	private record Fit(String text, int style, float maxWidth) {
+	}
+
+	private static final Map<Fit, String> ELLIPSIZED = new HashMap<>();
 	@SuppressWarnings("unchecked")
-	private static final Map<String, FormattedCharSequence>[] CACHE = new Map[FontFamily.values().length * ROLES.length * VARIANTS + 1];
+	private static final Map<String, Line>[] CACHE = new Map[FontFamily.values().length * ROLES.length * VARIANTS + 1];
 
 	private static FontFamily family = FontFamily.GEIST;
 	private static int variant = 4;
@@ -70,6 +84,11 @@ public final class Text {
 	/** @param physicalPixelsPerUnit how many screen pixels one interface unit covers right now. */
 	public static void setPixelRatio(double physicalPixelsPerUnit) {
 		variant = Math.max(1, Math.min(VARIANTS, (int) Math.round(physicalPixelsPerUnit * 2)));
+		// Fonts may change while resources reload: measure again afterwards.
+		if (Minecraft.getInstance().getOverlay() != null) {
+			for (Map<String, Line> cache : CACHE) cache.clear();
+			ELLIPSIZED.clear();
+		}
 	}
 
 	public static Style style(FontRole role) {
@@ -80,21 +99,30 @@ public final class Text {
 		return Minecraft.getInstance().font;
 	}
 
-	public static FormattedCharSequence seq(String text, FontRole role) {
-		int index = (family.ordinal() * ROLES.length + role.ordinal()) * VARIANTS + (variant - 1);
-		Map<String, FormattedCharSequence> cache = CACHE[index];
-		FormattedCharSequence sequence = cache.get(text);
-		if (sequence == null) {
+	private static int index(FontRole role) {
+		return (family.ordinal() * ROLES.length + role.ordinal()) * VARIANTS + (variant - 1);
+	}
+
+	private static Line line(String text, FontRole role) {
+		Map<String, Line> cache = CACHE[index(role)];
+		Line line = cache.get(text);
+		if (line == null) {
 			if (cache.size() > CACHE_LIMIT) cache.clear();
-			sequence = Component.literal(text).withStyle(style(role)).getVisualOrderText();
-			cache.put(text, sequence);
+			line = new Line(Component.literal(text).withStyle(style(role)).getVisualOrderText());
+			cache.put(text, line);
 		}
-		return sequence;
+		return line;
+	}
+
+	public static FormattedCharSequence seq(String text, FontRole role) {
+		return line(text, role).sequence;
 	}
 
 	/** Exact advance width in units (Minecraft's {@code Font.width} rounds up to whole units). */
 	public static float width(String text, FontRole role) {
-		return font().getSplitter().stringWidth(seq(text, role));
+		Line line = line(text, role);
+		if (line.width < 0) line.width = font().getSplitter().stringWidth(line.sequence);
+		return line.width;
 	}
 
 	public static float capHeight(FontRole role) {
@@ -153,10 +181,16 @@ public final class Text {
 	/** Truncates with an ellipsis to fit {@code maxWidth}. */
 	public static String ellipsize(String text, FontRole role, float maxWidth) {
 		if (width(text, role) <= maxWidth) return text;
+		Fit key = new Fit(text, index(role), maxWidth);
+		String known = ELLIPSIZED.get(key);
+		if (known != null) return known;
 		String ellipsis = "…";
 		int end = text.length();
 		while (end > 0 && width(text.substring(0, end) + ellipsis, role) > maxWidth) end--;
-		return text.substring(0, end).stripTrailing() + ellipsis;
+		String fitted = text.substring(0, end).stripTrailing() + ellipsis;
+		if (ELLIPSIZED.size() > CACHE_LIMIT) ELLIPSIZED.clear();
+		ELLIPSIZED.put(key, fitted);
+		return fitted;
 	}
 
 	/** Draws a Lucide icon centred on {@code (cx, cy)}. */

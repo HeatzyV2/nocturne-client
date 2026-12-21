@@ -101,7 +101,7 @@ public final class OverviewPage extends Page {
 		float stripH = 52;
 		Render2D.hline(g, x, stripY, w, Theme.BORDER);
 		Render2D.hline(g, x, stripY + stripH, w, Theme.BORDER);
-		int conflicts = n.keybinds().registry().conflictCount();
+		int conflicts = n.keybinds().recentConflictCount();
 		boolean dirty = n.config().isDirty();
 		String[] values = {
 				n.modules().enabledCount() + " / " + n.modules().toggleableCount(),

@@ -61,6 +61,7 @@ public final class OverlayManager {
    private static final Map<String, OverlayManager.Def> DEFAULTS = new HashMap<>();
    private static final OverlayManager.Def FALLBACK = new OverlayManager.Def(0.02F, 0.02F, 0, 0);
    private static final List<String> LEFT_STACK = List.of("clock", "coords", "fps", "memory", "biome", "speed", "ping", "server", "playtime", "packs");
+   private static final Map<String, String> LEFT_STACK_MODULES = LEFT_STACK.stream().collect(java.util.stream.Collectors.toMap(id -> id, id -> "hud_" + id));
    /** Unscaled size of each element (index of ELEMENTS), measured once per tick: [w, h, tick]. */
    private static final long[][] SIZES = new long[ELEMENTS.size()][3];
    private static final Set<String> UNSET = new HashSet<>();
@@ -256,7 +257,7 @@ public final class OverlayManager {
          float g = facteurEcran();
          int activeSig = 0;
          for (String id : LEFT_STACK) {
-            activeSig = activeSig * 31 + (ModuleManager.active("hud_" + id) ? 1 : 0);
+            activeSig = activeSig * 31 + (ModuleManager.active(LEFT_STACK_MODULES.get(id)) ? 1 : 0);
          }
 
          if (screenW != stackW || screenH != stackH || g != stackF || activeSig != stackSig) {

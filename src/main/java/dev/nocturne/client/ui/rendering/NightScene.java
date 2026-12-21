@@ -106,6 +106,7 @@ public final class NightScene {
 	}
 
 	private static void drawStars(GuiGraphics g, float w, float h, float px, float py, float s, float t) {
+		Quads discs = Quads.shapes(g, STAR_COUNT), glows = Quads.glows(g, 32);
 		for (float[] st : STARS) {
 			float depth = st[2];
 			float x = st[0] * w - px * 18 * s * depth;
@@ -113,9 +114,11 @@ public final class NightScene {
 			float tw = 0.55f + 0.45f * (float) Math.sin(t * (0.7 + depth * 1.6) + st[3]);
 			float r = (0.30f + depth * depth * 0.85f) * s;
 			int color = depth > 0.85f ? Colors.mix(0xFFFFFFFF, Theme.accent2(), 0.25f) : 0xFFFFFFFF;
-			Render2D.circle(g, x, y, r, Colors.withAlpha(color, (0.25f + 0.6f * tw) * (0.35f + 0.65f * depth)));
-			if (depth > 0.93f) Render2D.glow(g, x, y, r * 7, Colors.withAlpha(color, 0.18f * tw));
+			discs.round(x, y, r, r, Colors.withAlpha(color, (0.25f + 0.6f * tw) * (0.35f + 0.65f * depth)));
+			if (depth > 0.93f) glows.round(x, y, r * 7, r * 7, Colors.withAlpha(color, 0.18f * tw));
 		}
+		discs.submit();
+		glows.submit();
 	}
 
 	/** One meteor every few seconds, at a deterministic place for each period. */
@@ -131,12 +134,14 @@ public final class NightScene {
 		float dx = -0.86f, dy = 0.5f;
 		float head = local * len * 2.2f;
 		float fade = local < 0.15f ? local / 0.15f : 1f - (local - 0.15f) / 0.85f;
+		Quads trail = Quads.shapes(g, 24);
 		for (int i = 0; i < 24; i++) {
 			float k = i / 24f;
 			float d = head - k * len;
 			if (d < 0) continue;
-			Render2D.circle(g, sx + dx * d, sy + dy * d, (1.1f - k * 0.9f) * s, Colors.withAlpha(0xFFFFFFFF, fade * (1 - k) * 0.85f));
+			trail.round(sx + dx * d, sy + dy * d, (1.1f - k * 0.9f) * s, (1.1f - k * 0.9f) * s, Colors.withAlpha(0xFFFFFFFF, fade * (1 - k) * 0.85f));
 		}
+		trail.submit();
 		Render2D.glow(g, sx + dx * head, sy + dy * head, 9 * s, Colors.withAlpha(0xFFFFFFFF, fade * 0.5f));
 	}
 
@@ -156,6 +161,7 @@ public final class NightScene {
 
 	private static void drawAurora(GuiGraphics g, float w, float h, float px, float s, float t, int c1, int c2, float strength, float radius) {
 		int steps = 70;
+		Quads glows = Quads.glows(g, 4 * (steps + 1));
 		for (int band = 0; band < 2; band++) {
 			float base = h * (band == 0 ? 0.30f : 0.40f);
 			float amp = h * (band == 0 ? 0.07f : 0.05f);
@@ -170,10 +176,11 @@ public final class NightScene {
 				float rx = w / steps * 2.4f;
 				float ry = h * 0.11f * radius * curtain;
 				// The curtain hangs upwards from its bright lower edge.
-				Render2D.glow(g, x, y - ry * 0.55f, rx, ry, Colors.withAlpha(color, alpha * curtain));
-				Render2D.glow(g, x, y, rx * 0.8f, ry * 0.25f, Colors.withAlpha(Colors.mix(color, 0xFFFFFFFF, 0.3f), alpha * 0.9f * curtain));
+				glows.round(x, y - ry * 0.55f, rx, ry, Colors.withAlpha(color, alpha * curtain));
+				glows.round(x, y, rx * 0.8f, ry * 0.25f, Colors.withAlpha(Colors.mix(color, 0xFFFFFFFF, 0.3f), alpha * 0.9f * curtain));
 			}
 		}
+		glows.submit();
 	}
 
 	/** One baked ridge silhouette: a white alpha mask, tinted when drawn. */
@@ -227,6 +234,7 @@ public final class NightScene {
 	}
 
 	private static void drawFireflies(GuiGraphics g, float w, float h, float px, float s, float t, int tint) {
+		Quads glows = Quads.glows(g, FIREFLY_COUNT), discs = Quads.shapes(g, FIREFLY_COUNT);
 		for (float[] f : FLIES) {
 			float speed = f[2] * 0.012f;
 			float life = (f[1] + t * speed) % 1f;
@@ -236,8 +244,10 @@ public final class NightScene {
 			float fade = Math.min(1f, Math.min(life * 5f, (1f - life) * 4f));
 			float a = flicker * fade;
 			int color = Colors.mix(tint, 0xFFFFF4C2, 0.55f);
-			Render2D.glow(g, x, y, 7 * s, Colors.withAlpha(color, 0.35f * a));
-			Render2D.circle(g, x, y, 0.75f * s, Colors.withAlpha(0xFFFFFFFF, 0.9f * a));
+			glows.round(x, y, 7 * s, 7 * s, Colors.withAlpha(color, 0.35f * a));
+			discs.round(x, y, 0.75f * s, 0.75f * s, Colors.withAlpha(0xFFFFFFFF, 0.9f * a));
 		}
+		glows.submit();
+		discs.submit();
 	}
 }

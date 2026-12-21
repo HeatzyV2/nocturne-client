@@ -24,7 +24,7 @@ public final class Render2D {
 	public static final Identifier GLOW = Identifier.fromNamespaceAndPath("nocturne", "textures/gui/glow.png");
 	/** The original logo; {@link #logo} draws the pre-scaled copy closest to the size on screen. */
 	public static final Identifier LOGO = Identifier.fromNamespaceAndPath("nocturne", "textures/gui/logo.png");
-	private static final Identifier WHITE = Identifier.fromNamespaceAndPath("nocturne", "textures/gui/white.png");
+	static final Identifier WHITE = Identifier.fromNamespaceAndPath("nocturne", "textures/gui/white.png");
 	private static final int[] LOGO_SIZES = {16, 24, 32, 48, 64, 96, 128, 192, 256};
 	private static final Identifier[] LOGOS = new Identifier[LOGO_SIZES.length];
 
@@ -184,19 +184,21 @@ public final class Render2D {
 			fillRaw(g, x0, y0, sw, sh, color);
 			return;
 		}
-		if (rTL > 0) corner(g, x0, y0, rTL, 0, 0, color);
-		if (rTR > 0) corner(g, x1 - rTR, y0, rTR, 1, 0, color);
-		if (rBL > 0) corner(g, x0, y1 - rBL, rBL, 0, 1, color);
-		if (rBR > 0) corner(g, x1 - rBR, y1 - rBR, rBR, 1, 1, color);
+		Quads q = Quads.shapes(g, 11);
+		if (rTL > 0) q.corner(x0, y0, rTL, 0, 0, 0, color);
+		if (rTR > 0) q.corner(x1 - rTR, y0, rTR, 1, 0, 0, color);
+		if (rBL > 0) q.corner(x0, y1 - rBL, rBL, 0, 1, 0, color);
+		if (rBR > 0) q.corner(x1 - rBR, y1 - rBR, rBR, 1, 1, 0, color);
 		// Three bands: top (between the top corners), middle, bottom (between the bottom corners).
 		float top = Math.max(rTL, rTR), bottom = Math.max(rBL, rBR);
-		fillRaw(g, x0 + rTL, y0, sw - rTL - rTR, top, color);
-		if (rTL < top) fillRaw(g, x0, y0 + rTL, rTL, top - rTL, color);
-		if (rTR < top) fillRaw(g, x1 - rTR, y0 + rTR, rTR, top - rTR, color);
-		fillRaw(g, x0, y0 + top, sw, sh - top - bottom, color);
-		fillRaw(g, x0 + rBL, y1 - bottom, sw - rBL - rBR, bottom, color);
-		if (rBL < bottom) fillRaw(g, x0, y1 - bottom, rBL, bottom - rBL, color);
-		if (rBR < bottom) fillRaw(g, x1 - rBR, y1 - bottom, rBR, bottom - rBR, color);
+		q.fill(x0 + rTL, y0, sw - rTL - rTR, top, color);
+		if (rTL < top) q.fill(x0, y0 + rTL, rTL, top - rTL, color);
+		if (rTR < top) q.fill(x1 - rTR, y0 + rTR, rTR, top - rTR, color);
+		q.fill(x0, y0 + top, sw, sh - top - bottom, color);
+		q.fill(x0 + rBL, y1 - bottom, sw - rBL - rBR, bottom, color);
+		if (rBL < bottom) q.fill(x0, y1 - bottom, rBL, bottom - rBL, color);
+		if (rBR < bottom) q.fill(x1 - rBR, y1 - bottom, rBR, bottom - rBR, color);
+		q.submit();
 	}
 
 	private static float radius(GuiGraphics g, float r, float max) {
@@ -241,14 +243,16 @@ public final class Render2D {
 			return;
 		}
 		int k = ringParam(r, px);
-		cornerRing(g, x0, y0, r, 0, 0, k, color);
-		cornerRing(g, x1 - r, y0, r, 1, 0, k, color);
-		cornerRing(g, x0, y1 - r, r, 0, 1, k, color);
-		cornerRing(g, x1 - r, y1 - r, r, 1, 1, k, color);
-		fillRaw(g, x0 + r, y0, sw - 2 * r, px, color);
-		fillRaw(g, x0 + r, y1 - px, sw - 2 * r, px, color);
-		fillRaw(g, x0, y0 + r, px, sh - 2 * r, color);
-		fillRaw(g, x1 - px, y0 + r, px, sh - 2 * r, color);
+		Quads q = Quads.shapes(g, 8);
+		q.corner(x0, y0, r, 0, 0, k, color);
+		q.corner(x1 - r, y0, r, 1, 0, k, color);
+		q.corner(x0, y1 - r, r, 0, 1, k, color);
+		q.corner(x1 - r, y1 - r, r, 1, 1, k, color);
+		q.fill(x0 + r, y0, sw - 2 * r, px, color);
+		q.fill(x0 + r, y1 - px, sw - 2 * r, px, color);
+		q.fill(x0, y0 + r, px, sh - 2 * r, color);
+		q.fill(x1 - px, y0 + r, px, sh - 2 * r, color);
+		q.submit();
 	}
 
 	// ------------------------------------------------------------------ circles
@@ -280,20 +284,6 @@ public final class Render2D {
 		pose.translate(cx - radius, cy - radius);
 		pose.scale(radius * 2, radius * 2);
 		g.blit(SDF_PIPELINE, WHITE, 0, 0, 0f, 2f * k, 1, 1, 2, 2, 2, 2, fade(color));
-		pose.popMatrix();
-	}
-
-	/** Quarter disc filling {@code [x, x+r] x [y, y+r]}; {@code qx, qy} select the quadrant (0 = left/top). */
-	private static void corner(GuiGraphics g, float x, float y, float r, int qx, int qy, int color) {
-		cornerRing(g, x, y, r, qx, qy, 0, color);
-	}
-
-	private static void cornerRing(GuiGraphics g, float x, float y, float r, int qx, int qy, int k, int color) {
-		Matrix3x2fStack pose = g.pose();
-		pose.pushMatrix();
-		pose.translate(x, y);
-		pose.scale(r, r);
-		g.blit(SDF_PIPELINE, WHITE, 0, 0, qx, 2f * k + qy, 1, 1, 1, 1, 2, 2, fade(color));
 		pose.popMatrix();
 	}
 

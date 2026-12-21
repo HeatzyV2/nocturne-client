@@ -39,7 +39,7 @@ loom {
 			client()
 			configName = "Nocturne performance run"
 			runDir "run"
-			vmArg "-Dnocturne.perftest=true"
+			vmArg "-Dnocturne.perftest=${findProperty('perftest') ?: 'true'}"
 			vmArg "-XX:StartFlightRecording=filename=perf.jfr,settings=profile,dumponexit=true"
 		}
 		remove server

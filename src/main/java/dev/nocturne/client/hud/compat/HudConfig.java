@@ -8,6 +8,7 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -21,6 +22,8 @@ public final class HudConfig {
    // FPS, coordinates, keystrokes, armour, effects and CPS already exist as Nocturne modules: off by default here.
    private static final Set<String> DEFAULT_ON = Set.of();
    private final Map<String, String> values = new TreeMap<>();
+   /** {@link #active} answers, asked for every element on every frame; emptied when a value changes. */
+   private final Map<String, Boolean> active = new HashMap<>();
    private boolean loaded;
    private boolean dirty;
 
@@ -62,6 +65,7 @@ public final class HudConfig {
    }
 
    public void setConfig(String key, String value) {
+      this.active.clear();
       if (value == null) {
          this.dirty |= this.values.remove(key) != null;
       } else if (!value.equals(this.values.put(key, value))) {
@@ -76,6 +80,15 @@ public final class HudConfig {
 
    public void setEnabled(String moduleId, boolean on) {
       this.setConfig("enabled." + moduleId, Boolean.toString(on));
+   }
+
+   public boolean active(String moduleId) {
+      Boolean known = this.active.get(moduleId);
+      if (known == null) {
+         known = moduleId.startsWith("hud_") && this.masterEnabled() && this.enabled(moduleId);
+         this.active.put(moduleId, known);
+      }
+      return known;
    }
 
    public boolean masterEnabled() {
