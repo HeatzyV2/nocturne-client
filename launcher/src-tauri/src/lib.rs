@@ -249,7 +249,6 @@ pub fn run() {
             commands::sync::sync_remove_pack,
             commands::sync::sync_open_folder,
             commands::launch::stop_instance,
-            commands::client_mod::ensure_client_mod,
             commands::client_mod::client_mod_status,
             commands::client_mod::prelaunch_checks,
             commands::client_mod::import_client_mod_jar,

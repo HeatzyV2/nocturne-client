@@ -1,6 +1,6 @@
 [package]
 name = "nocturne-client"
-version = "1.0.1"
+version = "1.0.2"
 description = "Nocturne Client — the night-themed Minecraft launcher"
 authors = ["Nocturne Client contributors"]
 license = "LicenseRef-Nocturne-Client-Proprietary"

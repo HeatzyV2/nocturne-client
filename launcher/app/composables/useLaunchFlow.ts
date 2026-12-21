@@ -49,8 +49,6 @@ export const useLaunchFlow = () => {
   }
 
   function start(instanceId: string, quickPlay?: QuickPlay) {
-    // Best-effort: install/refresh Nocturne client mod before launch path runs again.
-    invoke('ensure_client_mod', { instanceId }).catch(() => {})
     dash.trigger()
     swiftStats.noteStart(instanceId)
     const inst = instances.instances.find(i => i.id === instanceId)

@@ -774,6 +774,19 @@ pub async fn mod_unpin(mc_version: Option<String>) -> AppResult<ModUpdateStatus>
     crate::blocking(move || { save_pin(None, &mc)?; Ok(build_status(false, &mc)) }).await
 }
 
+/// Copies a jar beside `dest`, then swaps it in whole. Copying straight over a jar that a starting game has open
+/// corrupts what the game reads ("invalid LOC header"); the swap fails instead, and the game keeps its jar.
+fn replace_jar(source: &Path, dest: &Path) -> std::io::Result<()> {
+    static COPY: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let n = COPY.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let part = dest.with_extension(format!("jar.{}-{n}.part", std::process::id()));
+    let done = std::fs::copy(source, &part).and_then(|_| std::fs::rename(&part, dest));
+    if done.is_err() {
+        let _ = std::fs::remove_file(&part);
+    }
+    done
+}
+
 fn seed_cache_from(source: &Path, mc: &str) -> AppResult<PathBuf> {
     if !targets_swift_minecraft(source, mc) { return Err(AppError::invalid(format!("mod jar does not target Minecraft {mc}"))); }
     let cache = cache_path(mc);
@@ -805,7 +818,7 @@ fn seed_cache_from(source: &Path, mc: &str) -> AppResult<PathBuf> {
         _ => false,
     };
     if refresh {
-        std::fs::copy(source, &cache).map_err(|e| format!("cache client mod: {e}"))?;
+        replace_jar(source, &cache).map_err(|e| format!("cache client mod: {e}"))?;
         log::info!(
             "cached Nocturne client mod {} from {}",
             jar_version_hint(source).unwrap_or_else(|| "?".into()),
@@ -871,7 +884,7 @@ pub fn ensure_installed(instance_id: &str) -> AppResult<ClientModStatus> {
         _ => true,
     };
     if needs_copy {
-        std::fs::copy(&cache, &dest).map_err(|e| format!("install client mod: {e}"))?;
+        replace_jar(&cache, &dest).map_err(|e| format!("install client mod: {e}"))?;
         let fabric = paths::instance_game_dir(instance_id).join(".fabric");
         if fabric.is_dir() {
             let _ = std::fs::remove_dir_all(fabric);
@@ -966,12 +979,6 @@ fn recent_crash(instance_id: &str) -> bool {
 }
 
 #[tauri::command]
-pub async fn ensure_client_mod(instance_id: String) -> AppResult<ClientModStatus> {
-    refresh_from_releases(&instance_id).await;
-    crate::blocking(move || ensure_installed(&instance_id)).await
-}
-
-#[tauri::command]
 pub async fn client_mod_status(instance_id: String) -> AppResult<ClientModStatus> {
     crate::blocking(move || Ok(status(&instance_id))).await
 }
@@ -1051,6 +1058,29 @@ mod tests {
         assert_eq!(bytes.len() as u64, r.size);
         assert_eq!(&bytes[..2], b"PK", "a jar");
         println!("live release: {} {} ({} bytes)", r.version, r.url, r.size);
+    }
+
+    /// Opened the way Java opens a jar on Windows: shared for reading and writing, not for deletion.
+    #[cfg(windows)]
+    #[test]
+    fn a_jar_in_use_is_never_overwritten() {
+        use std::io::Read;
+        use std::os::windows::fs::OpenOptionsExt;
+        let dir = std::env::temp_dir().join(format!("nocturne-replace-jar-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let (new, dest) = (dir.join("new.jar"), dir.join("nocturne-client.jar"));
+        std::fs::write(&new, "new").unwrap();
+        std::fs::write(&dest, "old").unwrap();
+        let mut game = std::fs::OpenOptions::new().read(true).share_mode(1 | 2).open(&dest).unwrap();
+        assert!(super::replace_jar(&new, &dest).is_err());
+        let mut read = String::new();
+        game.read_to_string(&mut read).unwrap();
+        assert_eq!(read, "old");
+        drop(game);
+        super::replace_jar(&new, &dest).unwrap();
+        assert_eq!(std::fs::read_to_string(&dest).unwrap(), "new");
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 2, "no leftover part file");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     use super::{
