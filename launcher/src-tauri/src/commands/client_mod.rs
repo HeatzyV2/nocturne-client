@@ -1015,7 +1015,10 @@ pub async fn create_swift_instance(name: Option<String>, mc_version: Option<Stri
         Ok(instance)
     }).await?;
     match crate::commands::modrinth::install_latest(&instance.id, FABRIC_API_PROJECT, &mc, "fabric").await {
-        Ok(added) if !added.is_empty() => Ok(instance),
+        Ok(added) if !added.is_empty() => {
+            crate::commands::performance::ensure_set_up(&instance.id, &mc).await;
+            Ok(instance)
+        }
         result => {
             let _ = std::fs::remove_dir_all(paths::instance_dir(&instance.id));
             match result { Err(e) => Err(e), _ => Err(AppError::network(format!("No Fabric API release for Minecraft {mc}"))) }

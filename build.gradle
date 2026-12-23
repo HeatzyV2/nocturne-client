@@ -54,6 +54,9 @@ dependencies {
 	modImplementation "local.walksy:WalksyLib:2.0.4-1.21.11"
 	include "local.walksy:WalksyLib:2.0.4-1.21.11"
 
+	// ./gradlew runPerftest -Pperfmods=<folder with Sodium, Lithium…>: try the client next to other mods
+	if (project.hasProperty("perfmods")) modLocalRuntime fileTree(dir: project.property("perfmods"), include: "*.jar")
+
 	testImplementation platform("org.junit:junit-bom:${project.junit_version}")
 	testImplementation "org.junit.jupiter:junit-jupiter"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"

@@ -14,6 +14,7 @@ pub mod memory_advisor;
 pub mod meta;
 pub mod modrinth;
 pub mod mods;
+pub mod performance;
 pub mod ping;
 pub mod settings;
 pub mod share;

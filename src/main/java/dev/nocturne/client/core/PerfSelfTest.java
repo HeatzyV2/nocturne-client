@@ -29,6 +29,8 @@ final class PerfSelfTest {
 	/** Talk to other programs or services. */
 	private static final Set<String> SKIPPED = Set.of("discord_rpc", "discord_presence");
 
+	private static final String TERRAIN = "Nocturne Terrain";
+
 	private record Phase(String name, Runnable setup) {
 	}
 
@@ -73,7 +75,15 @@ final class PerfSelfTest {
 			if (menuTicks < 200) return;
 			end("main_menu");
 			opened = true;
-			mc.createWorldOpenFlows().openWorld(WORLD, () -> Nocturne.LOG.error("Perf test: could not open {}", WORLD));
+			if (terrain() && !mc.getLevelSource().levelExists(TERRAIN)) {
+				var settings = new net.minecraft.world.level.LevelSettings(TERRAIN, net.minecraft.world.level.GameType.CREATIVE, false,
+						net.minecraft.world.Difficulty.PEACEFUL, true, new net.minecraft.world.level.gamerules.GameRules(net.minecraft.world.flag.FeatureFlags.VANILLA_SET),
+						net.minecraft.world.level.WorldDataConfiguration.DEFAULT);
+				mc.createWorldOpenFlows().createFreshLevel(TERRAIN, settings, new net.minecraft.world.level.levelgen.WorldOptions(0L, true, false),
+						net.minecraft.world.level.levelgen.presets.WorldPresets::createNormalWorldDimensions, null);
+				return;
+			}
+			mc.createWorldOpenFlows().openWorld(terrain() ? TERRAIN : WORLD, () -> Nocturne.LOG.error("Perf test: could not open {}", WORLD));
 			return;
 		}
 		// A module may have reloaded the packs: quitting or measuring during that is wrong (it even crashed on exit).
@@ -98,7 +108,23 @@ final class PerfSelfTest {
 		}
 	}
 
+	/** A real landscape with only the video settings compared: the flat test world has nothing to draw. */
+	private static boolean terrain() {
+		return "terrain".equals(System.getProperty("nocturne.perftest"));
+	}
+
 	private void plan(Minecraft mc) {
+		if (terrain()) {
+			phases.add(new Phase("video_high", () -> {
+				allOff();
+				mc.options.graphicsPreset().set(net.minecraft.client.GraphicsPreset.FANCY);
+			}));
+			for (int i = 0; i < 5; i++) phases.add(new Phase("video_high", () -> {}));
+			phases.add(new Phase("performance_mode", () -> nocturne.preferences().performanceMode.set(true)));
+			for (int i = 0; i < 2; i++) phases.add(new Phase("performance_mode", () -> {}));
+			phases.add(new Phase("video_high", () -> nocturne.preferences().performanceMode.set(false)));
+			return;
+		}
 		for (Module m : nocturne.modules().all()) if (m.isEnabled()) configured.add(m);
 		phases.add(new Phase("off", this::allOff));
 		phases.add(new Phase("configured", () -> configured.forEach(m -> m.setEnabled(true))));

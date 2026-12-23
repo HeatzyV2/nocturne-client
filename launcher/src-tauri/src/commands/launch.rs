@@ -221,7 +221,7 @@ fn apply_display_mode_to_options(
     }
 }
 
-fn upsert_option_line(body: &str, key: &str, value: &str) -> String {
+pub(crate) fn upsert_option_line(body: &str, key: &str, value: &str) -> String {
     let prefix = format!("{key}:");
     let replacement = format!("{key}:{value}");
     let mut found = false;
@@ -480,6 +480,10 @@ async fn launch_inner(app: &AppHandle, id: &str, quick_play: Option<QuickPlay>) 
     crate::commands::client_mod::ensure_installed(id)?;
     if let Err(e) = crate::commands::sync::pull(id, &instance.mc_version) {
         log::warn!("could not apply synced options to {id}: {e}");
+    }
+    // After sync pull, which could bring back the settings of a faster setup.
+    if crate::commands::client_mod::is_swift_instance(id) && matches!(instance.loader, crate::models::Loader::Fabric(_)) {
+        crate::commands::performance::ensure_set_up(id, &instance.mc_version).await;
     }
     // After sync pull — otherwise shared `fullscreen` would clobber launcher choice.
     apply_display_mode_to_options(id, display_mode, width, height);

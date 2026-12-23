@@ -26,7 +26,7 @@
       "importTitle": "Importer une installation",
       "importDesc": "Importe depuis Lunar, Dawn, Spectra, Prism, MultiMC, Modrinth App ou un fichier zip/mrpack.",
       "swiftTitle": "Nocturne Client",
-      "swiftDesc": "Choisis ta version de Minecraft avec Fabric, le mod Nocturne Client et Fabric API, prêts à jouer."
+      "swiftDesc": "Choisis ta version de Minecraft avec Fabric, le mod Nocturne Client, Sodium et Lithium, réglé pour ton PC."
     },
     "custom": {
       "name": "Nom",
@@ -60,10 +60,10 @@
     },
     "done": "« {name} » créée",
     "swift": {
-      "downloadHint": "Le mod correspondant à cette version sera téléchargé si nécessaire, puis installé avec Fabric API.",
+      "downloadHint": "Le mod correspondant à cette version sera téléchargé si nécessaire, puis installé avec Fabric API, Sodium et Lithium.",
       "installing": "Téléchargement et installation en cours…",
       "created": "Instance Nocturne Client créée",
-      "createdDesc": "Le mod Nocturne Client et Fabric API sont installés.",
+      "createdDesc": "Le mod Nocturne Client est installé, et les réglages vidéo sont adaptés à ton PC.",
       "failed": "Impossible de créer l'instance Nocturne Client"
     }
   },
