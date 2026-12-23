@@ -45,7 +45,7 @@ public final class NaturalMotionBlurController {
 
    public static void onRenderWorldHead(GraphicsResourceAllocator allocator, Matrix4fc modelView, Matrix4fc projection, double camX, double camY, double camZ) {
       NocturneClientConfig cfg = NocturneClientConfig.getInstance();
-      if (cfg.isMotionBlurEnabled() && !(cfg.getMotionBlurStrength() <= 0.01F)) {
+      if (!dev.nocturne.client.core.PerformanceMode.active() && cfg.isMotionBlurEnabled() && !(cfg.getMotionBlurStrength() <= 0.01F)) {
          currentAllocator = allocator;
          modelView.invert(mvInverse);
          projection.invert(projInverse);

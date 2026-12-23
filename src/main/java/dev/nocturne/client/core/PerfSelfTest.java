@@ -127,7 +127,16 @@ final class PerfSelfTest {
 				}));
 			}
 		}
-		phases.add(new Phase("off", this::allOff));
+		// Twice each: the first one still rebuilds the chunks.
+		String[] video = new String[1];
+		phases.add(new Phase("video_high", () -> {
+			mc.options.graphicsPreset().set(net.minecraft.client.GraphicsPreset.FANCY);
+			video[0] = video(mc);
+		}));
+		phases.add(new Phase("video_high", this::allOff));
+		for (int i = 0; i < 2; i++) phases.add(new Phase("performance_mode", () -> nocturne.preferences().performanceMode.set(true)));
+		for (int i = 0; i < 2; i++) phases.add(new Phase("video_high", () -> nocturne.preferences().performanceMode.set(false)));
+		phases.add(new Phase("off", () -> Nocturne.LOG.info("PERF video settings restored: {}", video(mc).equals(video[0]))));
 		for (ModuleCategory category : ModuleCategory.values()) {
 			phases.add(new Phase("category_" + category.name().toLowerCase(Locale.ROOT), () -> {
 				allOff();
@@ -136,6 +145,13 @@ final class PerfSelfTest {
 		}
 		phases.add(new Phase("everything", () -> all.forEach(m -> m.setEnabled(true))));
 		phases.add(new Phase("off", this::allOff));
+	}
+
+	private static String video(Minecraft mc) {
+		var o = mc.options;
+		return java.util.stream.Stream.of(o.renderDistance(), o.simulationDistance(), o.entityDistanceScaling(), o.entityShadows(), o.ambientOcclusion(),
+				o.cutoutLeaves(), o.improvedTransparency(), o.vignette(), o.cloudStatus(), o.particles(), o.textureFiltering(), o.prioritizeChunkUpdates(),
+				o.chunkSectionFadeInTime(), o.biomeBlendRadius(), o.weatherRadius(), o.menuBackgroundBlurriness()).map(v -> String.valueOf(v.get())).toList().toString();
 	}
 
 	private void allOff() {

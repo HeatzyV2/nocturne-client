@@ -1254,6 +1254,8 @@
   "nocturne.preferences.language": "Language",
   "nocturne.preferences.notifications": "Notifications",
   "nocturne.preferences.notifications.desc": "Small confirmations when a module is toggled by key or a profile changes.",
+  "nocturne.preferences.performance_mode": "Performance mode",
+  "nocturne.preferences.performance_mode.desc": "Lowers video settings and pauses decorative effects. Off: everything comes back.",
   "nocturne.preferences.pause_singleplayer": "Pause in singleplayer",
   "nocturne.preferences.pause_singleplayer.desc": "Pause the game while Nocturne is open.",
   "nocturne.profile.active": "Active",

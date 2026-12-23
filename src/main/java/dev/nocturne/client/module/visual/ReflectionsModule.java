@@ -9,6 +9,7 @@ import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
+import dev.nocturne.client.core.PerformanceMode;
 import dev.nocturne.client.core.Nocturne;
 import dev.nocturne.client.module.Module;
 import dev.nocturne.client.module.ModuleCategory;
@@ -64,7 +65,7 @@ public final class ReflectionsModule extends Module {
 
 	/** Called at the end of LevelRenderer.renderLevel with its view (rotation) and projection matrices. */
 	public void render(Camera camera, Matrix4f view, Matrix4f projection, Vector4f fogColor) {
-		if (!isEnabled() || System.nanoTime() < retryAt) return;
+		if (!isEnabled() || PerformanceMode.active() || System.nanoTime() < retryAt) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;
 		try {

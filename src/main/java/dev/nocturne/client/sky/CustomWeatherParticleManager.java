@@ -15,7 +15,7 @@ public final class CustomWeatherParticleManager {
    }
 
    public static void tick(Minecraft mc) {
-      if (mc != null && mc.level != null && mc.player != null && !mc.isPaused()) {
+      if (!dev.nocturne.client.core.PerformanceMode.active() && mc != null && mc.level != null && mc.player != null && !mc.isPaused()) {
          NocturneClientConfig cfg = NocturneClientConfig.getInstance();
          CustomWeatherMode mode = cfg.getCustomWeatherMode();
          if (mode == CustomWeatherMode.SERVER && cfg.isCustomSkyEnabled()) {

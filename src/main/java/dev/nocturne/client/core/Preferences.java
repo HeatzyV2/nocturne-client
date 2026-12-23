@@ -10,6 +10,7 @@ import org.lwjgl.glfw.GLFW;
 
 /** Client-wide preferences, stored in every profile. */
 public final class Preferences extends SettingGroup {
+	public final BoolSetting performanceMode = bool("performance_mode", false);
 	public final EnumSetting<Lang.Language> language = choice("language", Lang.Language.ENGLISH);
 	public final KeySetting clickGuiKey = key("clickgui_key", Bind.key(GLFW.GLFW_KEY_RIGHT_SHIFT), KeySetting.Mode.TOGGLE);
 	public final KeySetting hudEditorKey = key("hud_editor_key", Bind.NONE, KeySetting.Mode.TOGGLE);

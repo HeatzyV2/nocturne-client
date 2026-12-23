@@ -49,7 +49,7 @@ public final class LyricsFlowWeatherRenderer {
 
    private static void render(WorldRenderContext ctx) {
       Minecraft mc = Minecraft.getInstance();
-      if (mc != null && mc.level != null && mc.player != null) {
+      if (!dev.nocturne.client.core.PerformanceMode.active() && mc != null && mc.level != null && mc.player != null) {
          NocturneClientConfig cfg = NocturneClientConfig.getInstance();
          CustomWeatherMode mode = cfg.getCustomWeatherMode();
          if (mode == CustomWeatherMode.SERVER && cfg.isCustomSkyEnabled()) {

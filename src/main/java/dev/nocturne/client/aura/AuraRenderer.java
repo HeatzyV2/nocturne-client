@@ -42,7 +42,7 @@ public final class AuraRenderer {
 
    private static void render(WorldRenderContext ctx) {
       Minecraft mc = Minecraft.getInstance();
-      if (mc != null && mc.level != null && mc.player != null) {
+      if (!dev.nocturne.client.core.PerformanceMode.active() && mc != null && mc.level != null && mc.player != null) {
          PoseStack matrices = ctx.matrices();
          MultiBufferSource consumers = ctx.consumers();
          if (matrices != null && consumers != null) {

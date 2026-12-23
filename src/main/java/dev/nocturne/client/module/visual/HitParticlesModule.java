@@ -1,5 +1,6 @@
 package dev.nocturne.client.module.visual;
 
+import dev.nocturne.client.core.PerformanceMode;
 import dev.nocturne.client.core.event.AttackEvent;
 import dev.nocturne.client.fx.HitParticleRenderer;
 import dev.nocturne.client.module.Module;
@@ -46,7 +47,7 @@ public final class HitParticlesModule extends Module {
 		super("hit_particles", ModuleCategory.VISUAL, Icons.ZAP, false);
 		color.visibleWhen(() -> !rainbow.value());
 		WorldRenderEvents.END_MAIN.register(context -> {
-			if (!isEnabled() || context.matrices() == null || !(context.consumers() instanceof MultiBufferSource.BufferSource buffers)) return;
+			if (!isEnabled() || PerformanceMode.active() || context.matrices() == null || !(context.consumers() instanceof MultiBufferSource.BufferSource buffers)) return;
 			try {
 				HitParticleRenderer.render(buffers, context.matrices(), context.worldState().cameraRenderState.pos, this);
 			} catch (RuntimeException e) {

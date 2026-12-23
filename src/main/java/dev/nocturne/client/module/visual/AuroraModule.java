@@ -1,6 +1,7 @@
 package dev.nocturne.client.module.visual;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.nocturne.client.core.PerformanceMode;
 import dev.nocturne.client.core.event.TickEvent;
 import dev.nocturne.client.module.Module;
 import dev.nocturne.client.module.ModuleCategory;
@@ -72,7 +73,7 @@ public final class AuroraModule extends Module {
 	}
 
 	private void render(WorldRenderContext context) {
-		if (!isEnabled() || owner == null || context.consumers() == null) return;
+		if (!isEnabled() || PerformanceMode.active() || owner == null || context.consumers() == null) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player != owner || owner.isInvisible()) return;
 		boolean first = mc.options.getCameraType().isFirstPerson();

@@ -180,7 +180,7 @@ public abstract class NocturneScreen extends Screen implements UiHost {
 		var appearance = Nocturne.get().appearance();
 		boolean seeThrough = appearance.seeThrough.value();
 		// See-through window: no blur and a lighter shade, so the world stays readable behind the panel.
-		if (!seeThrough && minecraft.level != null && appearance.blur.value() && (!closing || openProgress > 0.5f)) renderBlurredBackground(g);
+		if (!seeThrough && minecraft.level != null && appearance.blur.value() && !dev.nocturne.client.core.PerformanceMode.active() && (!closing || openProgress > 0.5f)) renderBlurredBackground(g);
 		// Out of a world the night scene is the backdrop: keep it visible rather than burying it in shade.
 		float shade = seeThrough || minecraft.level == null ? 0.45f : 1f;
 		g.fillGradient(0, 0, width, height, Colors.withAlpha(0xFF06060C, 0.60f * shade * openProgress), Colors.withAlpha(0xFF06060C, 0.78f * shade * openProgress));

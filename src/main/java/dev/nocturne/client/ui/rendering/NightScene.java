@@ -76,16 +76,21 @@ public final class NightScene {
 		Render2D.gradientV(g, 0, 0, w, h * 0.62f, zenith, horizon);
 		Render2D.rect(g, 0, h * 0.62f, w, h * 0.38f + 1, horizon);
 
+		// The big soft lights cover the screen many times over: too much for a weak graphics card.
+		boolean lights = !dev.nocturne.client.core.PerformanceMode.active();
+
 		// Nebulae: very large, slow, soft.
 		float neb = 0.16f * intensity * opacity;
-		Render2D.glow(g, w * (0.30f + 0.04f * (float) Math.sin(drift * 0.031)), h * 0.24f, w * 0.42f * radius, h * 0.34f * radius, Colors.withAlpha(c1, neb));
-		Render2D.glow(g, w * (0.72f + 0.05f * (float) Math.cos(drift * 0.023)), h * 0.36f, w * 0.36f * radius, h * 0.28f * radius, Colors.withAlpha(c2, neb * 0.9f));
-		Render2D.glow(g, w * 0.52f, h * (0.10f + 0.02f * (float) Math.sin(drift * 0.05)), w * 0.30f * radius, h * 0.18f * radius, Colors.withAlpha(Colors.mix(c1, c2, 0.5f), neb * 0.7f));
+		if (lights) {
+			Render2D.glow(g, w * (0.30f + 0.04f * (float) Math.sin(drift * 0.031)), h * 0.24f, w * 0.42f * radius, h * 0.34f * radius, Colors.withAlpha(c1, neb));
+			Render2D.glow(g, w * (0.72f + 0.05f * (float) Math.cos(drift * 0.023)), h * 0.36f, w * 0.36f * radius, h * 0.28f * radius, Colors.withAlpha(c2, neb * 0.9f));
+			Render2D.glow(g, w * 0.52f, h * (0.10f + 0.02f * (float) Math.sin(drift * 0.05)), w * 0.30f * radius, h * 0.18f * radius, Colors.withAlpha(Colors.mix(c1, c2, 0.5f), neb * 0.7f));
+		}
 
 		drawStars(g, w, h, px, py, s, time);
 		drawShootingStar(g, w, h, s, time);
 		drawMoon(g, w, h, px, py, s, c2);
-		if (intensity > 0) drawAurora(g, w, h, px, s, drift, c1, c2, intensity * opacity, radius);
+		if (lights && intensity > 0) drawAurora(g, w, h, px, s, drift, c1, c2, intensity * opacity, radius);
 
 		// Ridges, far to near, with haze between them.
 		int far = Colors.mix(horizon, Colors.mix(Theme.OBSIDIAN, c1, 0.30f), 0.55f);
@@ -95,7 +100,7 @@ public final class NightScene {
 		Render2D.glow(g, w * 0.5f, h * 0.70f, w * 0.75f, h * 0.10f, Colors.withAlpha(c1, 0.10f * Math.max(0.4f, intensity)));
 		ridge(g, w, h, px * 22 * s, 0.70f, 0.085f, 2.6f, 23, mid);
 		Render2D.glow(g, w * 0.4f, h * 0.80f, w * 0.8f, h * 0.08f, Colors.withAlpha(c2, 0.07f * Math.max(0.4f, intensity)));
-		drawFireflies(g, w, h, px, s, time, c2);
+		if (lights) drawFireflies(g, w, h, px, s, time, c2);
 		ridge(g, w, h, px * 40 * s, 0.82f, 0.07f, 3.8f, 37, near);
 
 		// Vignette.

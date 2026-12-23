@@ -1,6 +1,7 @@
 package dev.nocturne.client.module.visual;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.nocturne.client.core.PerformanceMode;
 import dev.nocturne.client.core.event.TickEvent;
 import dev.nocturne.client.module.Module;
 import dev.nocturne.client.module.ModuleCategory;
@@ -79,7 +80,7 @@ public final class JumpCirclesModule extends Module {
 	}
 
 	private void render(WorldRenderContext context) {
-		if (!isEnabled() || circles.isEmpty()) return;
+		if (!isEnabled() || PerformanceMode.active() || circles.isEmpty()) return;
 		try {
 			draw(context);
 		} catch (RuntimeException e) {

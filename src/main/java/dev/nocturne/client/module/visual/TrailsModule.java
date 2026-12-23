@@ -1,6 +1,7 @@
 package dev.nocturne.client.module.visual;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.nocturne.client.core.PerformanceMode;
 import dev.nocturne.client.core.event.TickEvent;
 import dev.nocturne.client.module.Module;
 import dev.nocturne.client.module.ModuleCategory;
@@ -63,7 +64,7 @@ public final class TrailsModule extends Module {
 	}
 
 	private void render(WorldRenderContext context) {
-		if (!isEnabled() || points.isEmpty() || context.consumers() == null) return;
+		if (!isEnabled() || PerformanceMode.active() || points.isEmpty() || context.consumers() == null) return;
 		try {
 			draw(context);
 		} catch (RuntimeException e) {

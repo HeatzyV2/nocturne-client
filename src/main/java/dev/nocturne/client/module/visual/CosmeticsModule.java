@@ -3,6 +3,7 @@ package dev.nocturne.client.module.visual;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import dev.nocturne.client.core.PerformanceMode;
 import dev.nocturne.client.module.Module;
 import dev.nocturne.client.module.ModuleCategory;
 import dev.nocturne.client.module.setting.BoolSetting;
@@ -48,7 +49,7 @@ public final class CosmeticsModule extends Module {
 	}
 
 	private void render(WorldRenderContext context) {
-		if (!isEnabled() || context.consumers() == null) return;
+		if (!isEnabled() || PerformanceMode.active() || context.consumers() == null) return;
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
 		if (player == null || !player.isAlive() || player.isInvisible() || player.isSleeping()) return;

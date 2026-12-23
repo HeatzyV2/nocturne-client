@@ -1,6 +1,7 @@
 package dev.nocturne.client.module.visual;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.nocturne.client.core.PerformanceMode;
 import dev.nocturne.client.module.Module;
 import dev.nocturne.client.module.ModuleCategory;
 import dev.nocturne.client.module.setting.ColorSetting;
@@ -67,7 +68,7 @@ public final class FirefliesModule extends Module {
 	}
 
 	private void render(WorldRenderContext context) {
-		if (!isEnabled()) return;
+		if (!isEnabled() || PerformanceMode.active()) return;
 		try {
 			draw(context);
 		} catch (RuntimeException e) {

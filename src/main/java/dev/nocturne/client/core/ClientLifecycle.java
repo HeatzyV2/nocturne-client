@@ -26,7 +26,9 @@ final class ClientLifecycle {
 		UiSelfTest selfTest = UiSelfTest.enabled() ? new UiSelfTest(nocturne) : null;
 		WorldSelfTest worldTest = WorldSelfTest.enabled() ? new WorldSelfTest(nocturne) : null;
 		PerfSelfTest perfTest = PerfSelfTest.enabled() ? new PerfSelfTest(nocturne) : null;
+		PerformanceMode performance = new PerformanceMode(nocturne);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			performance.tick(client);
 			if (selfTest != null) selfTest.tick(client);
 			if (worldTest != null) worldTest.tick(client);
 			if (perfTest != null) perfTest.tick(client);

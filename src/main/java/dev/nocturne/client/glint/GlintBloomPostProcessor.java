@@ -42,7 +42,7 @@ public final class GlintBloomPostProcessor {
 
    public static boolean isBloomEnabledInConfig() {
       NocturneClientConfig cfg = NocturneClientConfig.getInstance();
-      return cfg.isCustomGlintEnabled() && cfg.isCustomGlintBloomEnabled() && cfg.getCustomGlintBloomIntensity() > 0.01F;
+      return !dev.nocturne.client.core.PerformanceMode.active() && cfg.isCustomGlintEnabled() && cfg.isCustomGlintBloomEnabled() && cfg.getCustomGlintBloomIntensity() > 0.01F;
    }
 
    public static boolean isBloomActive() {
