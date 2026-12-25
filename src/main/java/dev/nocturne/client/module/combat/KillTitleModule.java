@@ -32,7 +32,6 @@ public final class KillTitleModule extends HudModule {
 
 	public KillTitleModule() {
 		super("kill_title", ModuleCategory.COMBAT, Icons.SWORDS, false, HudAnchor.CENTER, 0, -70);
-		hud.background.set(false);
 	}
 
 	@Override
