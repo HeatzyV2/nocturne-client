@@ -1,5 +1,6 @@
 package dev.nocturne.client.ui.screen;
 
+import com.mojang.blaze3d.platform.Window;
 import dev.nocturne.client.core.Nocturne;
 import dev.nocturne.client.ui.animation.Anim;
 import dev.nocturne.client.ui.components.KeybindButton;
@@ -67,15 +68,20 @@ public abstract class NocturneScreen extends Screen implements UiHost {
 		guiScale = window.getGuiScale();
 		float physW = window.getWidth();
 		float physH = window.getHeight();
-		// The unit is a multiple of half a pixel: font variants exist for exactly those ratios (glyphs then map
-		// 1:1 to screen pixels), and whole-unit geometry lands on the pixel grid at least every other unit.
-		float desired = Math.round(4f * Nocturne.get().appearance().uiScale.floatValue()) / 2f;
-		float fit = (float) Math.floor(2f * Math.min(physW / (MIN_W + 20), physH / (MIN_H + 20))) / 2f;
-		unit = Math.max(0.5f, Math.min(desired, fit));
+		unit = unit(window);
 		viewW = physW / unit;
 		viewH = physH / unit;
 		mouseX = minecraft.mouseHandler.getScaledXPos(window) * guiScale / unit;
 		mouseY = minecraft.mouseHandler.getScaledYPos(window) * guiScale / unit;
+	}
+
+	/** Physical pixels per interface unit. */
+	static float unit(Window window) {
+		// A multiple of half a pixel: font variants exist for exactly those ratios (glyphs then map
+		// 1:1 to screen pixels), and whole-unit geometry lands on the pixel grid at least every other unit.
+		float desired = Math.round(4f * Nocturne.get().appearance().uiScale.floatValue()) / 2f;
+		float fit = (float) Math.floor(2f * Math.min(window.getWidth() / (MIN_W + 20), window.getHeight() / (MIN_H + 20))) / 2f;
+		return Math.max(0.5f, Math.min(desired, fit));
 	}
 
 	/** Minecraft's GUI scale for this frame. */

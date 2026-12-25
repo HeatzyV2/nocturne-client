@@ -1132,6 +1132,45 @@ add("nocturne.payments.from", "from %s", "de %s")
 add("nocturne.payments.to", "to %s", "à %s")
 add("nocturne.payments.hover", "Click to pay %s to %s (once)", "Cliquez pour payer %s à %s (une seule fois)")
 add("nocturne.payments.used", "This x2 payment was already sent.", "Ce paiement x2 a déjà été envoyé.")
+# --------------------------------------------------------------------------- Cosmos
+add("nocturne.nav.cosmos", "Cosmos", "Cosmos")
+module("cosmos", "Cosmos", "Cosmos", "Choose a planet: the sky, your weapons and your kills take its style.", "Choisis une planète : le ciel, tes armes et tes kills prennent son style.")
+setting("nocturne.module.cosmos.world", "Planet", "Planète")
+setting("nocturne.module.cosmos.sky", "Giant sky", "Ciel géant", "The planet in the real sky, on any server.", "La planète dans le vrai ciel, sur tous les serveurs.")
+setting("nocturne.module.cosmos.sky_size", "Planet size", "Taille de la planète")
+setting("nocturne.module.cosmos.light_sky", "Light sky", "Ciel léger", "One still planet, no moons: for small computers.", "Une planète fixe, sans lunes : pour les petits PC.")
+setting("nocturne.module.cosmos.kills", "Cosmic executions", "Exécutions cosmiques", "The body leaves in a show. Shorter with several players around.", "Le corps part en spectacle. Plus court quand il y a du monde.")
+setting("nocturne.module.cosmos.kill_effect", "Execution", "Exécution")
+setting("nocturne.module.cosmos.weapons", "Cosmic weapons", "Armes cosmiques", "The planet's material on your weapons. Their shape never changes.", "La matière de la planète sur tes armes. Leur forme ne change jamais.")
+setting("nocturne.module.cosmos.trail", "Swing trail", "Traînée des coups")
+setting("nocturne.module.cosmos.armor", "Cosmic armour", "Armure cosmique", "The same material on your armour.", "La même matière sur ton armure.")
+setting("nocturne.module.cosmos.stars", "Your constellation", "Ta constellation", "In the night sky, to the south-west.", "Dans le ciel de nuit, au sud-ouest.")
+setting("nocturne.preferences.voyage", "Voyage", "Voyage", "Fly to the planet of a server or a world while it loads.", "Vole vers la planète d'un serveur ou d'un monde pendant qu'il charge.")
+enum("cosmosworld", {"galaxy": ("Galaxy", "Galaxie"), "lava": ("Lava", "Lave"), "crystal": ("Crystal", "Cristal"), "obsidian": ("Obsidian", "Obsidienne"), "hologram": ("Hologram", "Hologramme")})
+enum("killeffect", {"planet": ("The planet's own", "Celle de la planète"), "black_hole": ("Black hole", "Trou noir"), "supernova": ("Supernova", "Supernova"), "constellation": ("Constellation", "Constellation"), "meteor": ("Meteor", "Météore")})
+for k, en, fr in [
+    ("eyebrow", "Choose your planet", "Choisis ta planète"),
+    ("chosen", "Chosen", "Choisie"), ("try", "Try the execution", "Essayer l'exécution"),
+    ("line.galaxy", "Rings, nebula, black hole", "Anneaux, nébuleuse, trou noir"), ("line.lava", "Embers, heat, meteor", "Braises, chaleur, météore"),
+    ("line.crystal", "Facets, glints, supernova", "Facettes, reflets, supernova"), ("line.obsidian", "Purple veins, black hole", "Veines violettes, trou noir"),
+    ("line.hologram", "Grid, sparks, constellation", "Grille, étincelles, constellation"),
+    ("yours", "Your constellation", "Ta constellation"), ("of", "%s's constellation", "Constellation de %s"),
+    ("next", "Next star: %s", "Prochaine étoile : %s"), ("lit", "Lit", "Allumée"), ("complete", "Every star is lit.", "Toutes les étoiles sont allumées."),
+    ("star_lit", "A star lights up", "Une étoile s'allume"),
+]:
+    add(f"nocturne.cosmos.{k}", en, fr)
+for k, en, fr in [
+    ("first_kill", "Kill a player", "Tue un joueur"), ("kills_10", "Kill 10 players", "Tue 10 joueurs"), ("kills_50", "Kill 50 players", "Tue 50 joueurs"),
+    ("kills_200", "Kill 200 players", "Tue 200 joueurs"), ("kills_1000", "Kill 1000 players", "Tue 1000 joueurs"),
+    ("combo_5", "5 hits in a row without taking one", "5 coups d'affilée sans en prendre"), ("combo_10", "10 hits in a row without taking one", "10 coups d'affilée sans en prendre"),
+    ("combo_20", "20 hits in a row without taking one", "20 coups d'affilée sans en prendre"),
+    ("streak_3", "3 kills without dying", "3 kills sans mourir"), ("streak_7", "7 kills without dying", "7 kills sans mourir"), ("streak_15", "15 kills without dying", "15 kills sans mourir"),
+    ("close_1", "A kill with 2 hearts or less", "Un kill avec 2 cœurs ou moins"), ("close_10", "10 kills with 2 hearts or less", "10 kills avec 2 cœurs ou moins"),
+    ("totems_25", "Pop 25 totems", "Fais sauter 25 totems adverses"),
+    ("hours_10", "10 hours of play", "10 heures de jeu"), ("hours_100", "100 hours of play", "100 heures de jeu"),
+]:
+    add(f"nocturne.feat.{k}", en, fr)
+
 module("menu_music", "Menu Music", "Musique du menu", "Soft music while the Nocturne menu is open.", "Une musique douce tant que le menu Nocturne est ouvert.")
 setting("nocturne.module.menu_music.track", "Track", "Morceau")
 setting("nocturne.module.menu_music.volume", "Volume", "Volume")
@@ -1158,7 +1197,7 @@ for k, en, fr in [
     ("go.packs", "Find packs", "Trouver des packs"), ("go.options", "All options", "Toutes les options"),
     ("card.new_world", "New world", "Nouveau monde"), ("card.new_world.desc", "Start from scratch", "Partir de zéro"),
     ("card.realms.desc", "Hosted worlds", "Mondes hébergés"), ("card.accounts.desc", "Switch player", "Changer de joueur"),
-    ("card.combat.desc", "PvP modules", "Modules PvP"), ("card.hud.desc", "On screen", "À l'écran"),
+    ("card.cosmos.desc", "Choose your planet", "Choisis ta planète"), ("card.combat.desc", "PvP modules", "Modules PvP"), ("card.hud.desc", "On screen", "À l'écran"),
     ("card.appearance.desc", "Theme and colours", "Thème et couleurs"), ("card.chat.desc", "Friends", "Amis"),
     ("card.resource_packs.desc", "From Modrinth", "Depuis Modrinth"), ("card.profiles.desc", "Your setups", "Tes configurations"),
     ("card.video", "Video", "Vidéo"), ("card.video.desc", "Picture and FPS", "Image et FPS"),

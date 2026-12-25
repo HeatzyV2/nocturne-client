@@ -140,7 +140,7 @@ public final class MainMenuScreen extends NocturneScreen {
 		LastSession.Entry last = resumable();
 		if (last != null) {
 			boolean world = last.kind() == LastSession.Kind.WORLD;
-			add("resume", Icons.PLAY, 0f, "nocturne.menu.go.resume", () -> resume(last))
+			add("resume", Icons.PLAY, 0f, "nocturne.menu.go.resume", new Voyage.Trip(last.name(), last.id(), !world, () -> resume(last)))
 					.named(last.name(), world ? "nocturne.menu.resume.world" : "nocturne.menu.resume.server", ago(last.time()));
 		}
 		Destination solo = add("singleplayer", Icons.COMPASS, -0.035f, "nocturne.menu.go.singleplayer", () -> minecraft.setScreen(new WorldsScreen(this)));
@@ -152,7 +152,7 @@ public final class MainMenuScreen extends NocturneScreen {
 		multi.cards.add(new Card(Icons.SPARKLES, Lang.t("nocturne.menu.realms"), Lang.t("nocturne.menu.card.realms.desc"),
 				() -> minecraft.setScreen(new com.mojang.realmsclient.RealmsMainScreen(this))));
 		Destination client = add("nocturne", Icons.MOON, 0.09f, "nocturne.menu.go.nocturne", () -> minecraft.setScreen(new ClickGuiScreen(this)));
-		for (Nav nav : new Nav[]{Nav.COMBAT, Nav.HUD, Nav.APPEARANCE, Nav.CHAT}) client.cards.add(page(nav));
+		for (Nav nav : new Nav[]{Nav.COSMOS, Nav.COMBAT, Nav.HUD, Nav.CHAT}) client.cards.add(page(nav));
 		Destination character = add("character", Icons.USERS, 0.16f, "nocturne.menu.go.character", () -> openPage(Nav.SKINS));
 		character.cards.add(new Card(Icons.PENCIL, Lang.t("nocturne.menu.skin_editor"), Lang.t("nocturne.menu.skin_editor.desc"),
 				() -> minecraft.setScreen(new SkinEditorScreen(this, Skins.defaultSkin(minecraft.getUser().getProfileId()), ""))));
@@ -209,7 +209,8 @@ public final class MainMenuScreen extends NocturneScreen {
 					if (at == MAX_CARDS - 1) break;
 					if (world.isDisabled() || !world.primaryActionActive()) continue;
 					Card card = new Card(Icons.COMPASS, world.getLevelName(), ago(world.getLastPlayed()),
-							() -> minecraft.createWorldOpenFlows().openWorld(world.getLevelId(), () -> minecraft.setScreen(this)));
+							new Voyage.Trip(world.getLevelName(), world.getLevelId(), false,
+									() -> minecraft.createWorldOpenFlows().openWorld(world.getLevelId(), () -> minecraft.setScreen(this))));
 					card.picture = icon(FaviconTexture.forWorld(minecraft.getTextureManager(), world.getLevelId()), read(world.getIcon()));
 					solo.cards.add(at++, card);
 				}
@@ -227,7 +228,7 @@ public final class MainMenuScreen extends NocturneScreen {
 		list.load();
 		for (int i = 0; i < Math.min(list.size(), MAX_CARDS - 1); i++) {
 			ServerData server = list.get(i);
-			Card card = new Card(Icons.NAVIGATION, server.name, server.ip, () -> join(server));
+			Card card = new Card(Icons.NAVIGATION, server.name, server.ip, new Voyage.Trip(server.name, server.ip, true, () -> join(server)));
 			card.picture = icon(FaviconTexture.forServer(minecraft.getTextureManager(), server.ip), server.getIconBytes());
 			multi.cards.add(card);
 		}
@@ -336,6 +337,12 @@ public final class MainMenuScreen extends NocturneScreen {
 	private void dive(Runnable action) {
 		if (afterDive != null) return;
 		UiSounds.click();
+		if (action instanceof Voyage.Trip trip && Voyage.enabled()) {
+			Voyage.begin(trip.name(), trip.id(), trip.server(), drift, moonY(), 44 * scale() / viewH, 0);
+			uiIn.snap(0);
+			trip.run();
+			return;
+		}
 		if (Anim.speed() <= 0f) {
 			action.run();
 			return;

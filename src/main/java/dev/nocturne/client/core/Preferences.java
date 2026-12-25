@@ -18,6 +18,7 @@ public final class Preferences extends SettingGroup {
 	public final BoolSetting autoSave = bool("auto_save", true);
 	public final BoolSetting pauseSingleplayer = bool("pause_singleplayer", false);
 	public final BoolSetting customMainMenu = bool("custom_main_menu", true);
+	public final BoolSetting voyage = bool("voyage", true);
 	public final BoolSetting hudChatEditing = bool("hud_chat_editing", true);
 
 	public Preferences() {

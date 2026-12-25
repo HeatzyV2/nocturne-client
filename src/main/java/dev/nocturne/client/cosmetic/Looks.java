@@ -30,9 +30,12 @@ public final class Looks {
 		var jump = Hooks.jumpCircles;
 		boolean jumps = jump != null && jump.isEnabled();
 		var aura = Hooks.aura;
+		var cosmos = Hooks.cosmos;
 		return new Look(on ? c.wingsId() : null, on ? c.wingsColor() : 0, on ? c.wingsScale() : 1, on ? c.hatId() : null, on ? c.bladeId() : null,
 				on ? c.petId() : null, on && c.crown(), on ? c.gem() : 0, on && c.halo(), on ? c.haloColor() : 0, on && c.companion(),
 				on ? c.companionScale() : 0.25f, aura == null ? null : aura.sharedStyle(), aura == null ? null : aura.sharedColor(),
-				jumps ? jump.effectId() : null, jumps ? jump.effectColor() : 0, Hooks.pvpRank == null ? null : Hooks.pvpRank.shared());
+				jumps ? jump.effectId() : null, jumps ? jump.effectColor() : 0, Hooks.pvpRank == null ? null : Hooks.pvpRank.shared(),
+				cosmos == null ? null : cosmos.sharedWeapon(), cosmos == null ? null : cosmos.sharedArmor(),
+				dev.nocturne.client.cosmos.Constellation.get() == null ? null : dev.nocturne.client.cosmos.Constellation.get().shared());
 	}
 }

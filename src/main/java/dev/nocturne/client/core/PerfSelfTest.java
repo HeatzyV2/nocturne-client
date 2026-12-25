@@ -113,6 +113,25 @@ final class PerfSelfTest {
 		return "terrain".equals(System.getProperty("nocturne.perftest"));
 	}
 
+	/** What each part of Cosmos costs, at night with a sword in hand. */
+	private void cosmos(Minecraft mc) {
+		var cosmos = (dev.nocturne.client.cosmos.CosmosModule) nocturne.modules().get("cosmos");
+		String[] parts = {"sky", "weapons", "stars", "kills", "armor", "light_sky"};
+		mc.player.connection.sendCommand("time set 18000");
+		mc.player.connection.sendCommand("item replace entity @s weapon.mainhand with minecraft:diamond_sword");
+		for (int round = 0; round < 2; round++) {
+			for (String on : new String[]{"", "sky", "sky light_sky", "weapons", "stars", "sky weapons stars kills armor"}) {
+				phases.add(new Phase(on.isEmpty() ? "off" : "cosmos " + on, () -> {
+					allOff();
+					for (String part : parts) for (var s : cosmos.settings().all()) if (s.id().equals(part)) ((dev.nocturne.client.module.setting.BoolSetting) s).set(java.util.List.of(on.split(" ")).contains(part));
+					cosmos.world.set(dev.nocturne.client.cosmos.CosmosWorld.GALAXY);
+					cosmos.setEnabled(!on.isEmpty());
+				}));
+			}
+		}
+		phases.add(new Phase("cosmos execution", () -> cosmos.preview(false)));
+	}
+
 	private void plan(Minecraft mc) {
 		if (terrain()) {
 			phases.add(new Phase("video_high", () -> {
@@ -123,6 +142,10 @@ final class PerfSelfTest {
 			phases.add(new Phase("performance_mode", () -> nocturne.preferences().performanceMode.set(true)));
 			for (int i = 0; i < 2; i++) phases.add(new Phase("performance_mode", () -> {}));
 			phases.add(new Phase("video_high", () -> nocturne.preferences().performanceMode.set(false)));
+			return;
+		}
+		if ("cosmos".equals(System.getProperty("nocturne.perftest"))) {
+			cosmos(mc);
 			return;
 		}
 		for (Module m : nocturne.modules().all()) if (m.isEnabled()) configured.add(m);

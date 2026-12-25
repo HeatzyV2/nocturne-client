@@ -2,13 +2,19 @@ package dev.nocturne.client.module.combat;
 
 import dev.nocturne.client.core.EventBus;
 import dev.nocturne.client.core.event.AttackEvent;
+import dev.nocturne.client.core.event.KillEvent;
 import dev.nocturne.client.core.event.TickEvent;
 import dev.nocturne.client.core.event.WorldChangeEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Shared combat state for the combat modules, built only from what the client already sees: the entity you swung
@@ -17,6 +23,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class CombatTracker {
 	public static final long CONFIRM_WINDOW_MS = 600;
+	private static final long KILL_WINDOW_MS = 3000, BLAST_WINDOW_MS = 1200;
 
 	private static final CombatTracker INSTANCE = new CombatTracker();
 
@@ -29,6 +36,11 @@ public final class CombatTracker {
 	private double lastReach = -1;
 	private double pendingReach = -1;
 	private int confirmedHits;
+	private EventBus bus;
+	/** The last crystal or anchor you set off, and the deaths already reported (by identity: a respawned player keeps its id). */
+	private Vec3 blastAt;
+	private long lastBlast;
+	private final List<LivingEntity> dead = new ArrayList<>();
 
 	private CombatTracker() {
 	}
@@ -38,12 +50,14 @@ public final class CombatTracker {
 	}
 
 	public static void install(EventBus bus) {
+		INSTANCE.bus = bus;
 		bus.subscribe(AttackEvent.class, INSTANCE::onAttack);
 		bus.subscribe(TickEvent.class, e -> INSTANCE.tick(e.client));
 		bus.subscribe(WorldChangeEvent.class, e -> INSTANCE.reset());
 	}
 
 	private void onAttack(AttackEvent e) {
+		if (e.target() instanceof EndCrystal crystal) blast(crystal.position());
 		if (!(e.target() instanceof LivingEntity living) || TrainingDummyModule.is(living)) return;
 		Minecraft mc = Minecraft.getInstance();
 		targetId = living.getId();
@@ -75,10 +89,37 @@ public final class CombatTracker {
 				if (pendingReach >= 0) lastReach = pendingReach;
 			}
 			lastTargetHurt = targetHurt;
+			died(target);
 		}
+		if (blastAt != null && now - lastBlast < BLAST_WINDOW_MS) for (Player p : mc.level.players()) died(p);
+		if (!dead.isEmpty()) dead.removeIf(e -> e.isRemoved() || !e.isDeadOrDying());
+	}
+
+	/** You set off a crystal or an anchor here. */
+	public void blast(Vec3 at) {
+		blastAt = at;
+		lastBlast = System.currentTimeMillis();
+	}
+
+	/** Called for whoever may have just died: posts a {@link KillEvent}, once, when it is your doing. */
+	public void died(LivingEntity victim) {
+		if (bus == null || !victim.isDeadOrDying() || victim == Minecraft.getInstance().player) return;
+		for (LivingEntity known : dead) if (known == victim) return;
+		if (!yours(victim)) return;
+		dead.add(victim);
+		bus.post(new KillEvent(victim));
+	}
+
+	/** What happens to them now is your doing: you just hit them, or set off a crystal or an anchor next to them. */
+	public boolean yours(LivingEntity victim) {
+		long now = System.currentTimeMillis();
+		return victim.getId() == targetId && now - lastAttack <= KILL_WINDOW_MS
+				|| blastAt != null && now - lastBlast < BLAST_WINDOW_MS && victim.position().distanceToSqr(blastAt) < 12 * 12;
 	}
 
 	public void reset() {
+		blastAt = null;
+		dead.clear();
 		targetId = -1;
 		lastAttack = lastConfirmedHit = lastPlayerHurt = 0;
 		lastReach = pendingReach = -1;

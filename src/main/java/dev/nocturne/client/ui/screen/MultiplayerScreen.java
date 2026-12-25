@@ -223,6 +223,13 @@ public final class MultiplayerScreen extends SkyScreen {
 	private void join(ServerData data) {
 		if (joining != null) return;
 		UiSounds.click();
+		if (Voyage.enabled()) {
+			// The planet comes closer while Minecraft connects: nothing is waited for.
+			Voyage.begin(plain(data.name), data.ip, true, width / (float) height * 0.36f, 0.19f, 0.075f, 0.22f);
+			uiIn.snap(0);
+			ConnectScreen.startConnecting(this, minecraft, ServerAddress.parseString(data.ip), data, false, null);
+			return;
+		}
 		joining = data;
 		diveStart = System.nanoTime();
 	}

@@ -7,6 +7,7 @@ import dev.nocturne.deathfx.animation.engine.PartPose;
 import dev.nocturne.deathfx.animation.engine.SkeletonPose;
 import dev.nocturne.deathfx.config.DeathAnimationType;
 import dev.nocturne.deathfx.config.DeathAnimationsConfig;
+import dev.nocturne.client.module.Hooks;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -33,7 +34,8 @@ public final class DeadPlayerManager {
    }
 
    public synchronized void onPlayerDeath(AbstractClientPlayer player) {
-      if (player != null) {
+      // Cosmos: the players you kill leave in their execution instead.
+      if (player != null && (Hooks.cosmos == null || !Hooks.cosmos.takes(player))) {
          DeathAnimationsConfig config = DeathAnimationsConfig.getInstance();
          if (config.isEnabled()) {
             int entityId = player.getId();

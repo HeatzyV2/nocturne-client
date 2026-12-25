@@ -9,7 +9,7 @@ class LookTest {
 	@Test
 	void survivesTheTrip() {
 		Look look = new Look("angel", 0xFF12AB34, 1.25f, "witch_hat", "sakura", "fox", true, 0xFFFF0000, false, 0xFFFFFFFF, true, 0.3f, null, null, "petals",
-				0xFF00FF00, "ht3");
+				0xFF00FF00, "ht3", "lava", "galaxy", "1f3");
 		assertEquals(look, Look.fromJson(look.toJson()));
 	}
 

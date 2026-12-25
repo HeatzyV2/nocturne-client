@@ -1,16 +1,18 @@
 package dev.nocturne.client.mixin;
 
+import dev.nocturne.client.cosmos.Constellation;
 import dev.nocturne.client.module.combat.TotemPopModule;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Totem pops for the Totem Pop Counter: entity event 35, on the client thread (after the thread hop). */
+/** Totem pops for the Totem Pop Counter and the constellation: entity event 35, on the client thread (after the thread hop). */
 @Mixin(ClientPacketListener.class)
 public abstract class ClientPacketListenerMixin {
 	@Inject(method = "handleEntityEvent", at = @At(value = "INVOKE",
@@ -23,6 +25,7 @@ public abstract class ClientPacketListenerMixin {
 			if (mc.level == null) return;
 			Entity entity = packet.getEntity(mc.level);
 			if (entity != null) TotemPopModule.onTotem(entity);
+			if (entity instanceof LivingEntity saved) Constellation.get().totem(saved);
 		} catch (RuntimeException e) {
 			// Never break packet handling for a counter.
 		}

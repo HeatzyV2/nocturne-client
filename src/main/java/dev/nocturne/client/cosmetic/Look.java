@@ -10,7 +10,8 @@ import java.util.Locale;
  * "nothing"; an id this version does not know is kept and simply draws nothing.
  */
 public record Look(String wings, int wingsColor, float wingsScale, String hat, String blade, String pet, boolean crown, int gem,
-		boolean halo, int haloColor, boolean companion, float companionScale, String aura, String auraColor, String jump, int jumpColor, String rank) {
+		boolean halo, int haloColor, boolean companion, float companionScale, String aura, String auraColor, String jump, int jumpColor, String rank,
+		String cosmosWeapon, String cosmosArmor, String stars) {
 	public JsonObject toJson() {
 		JsonObject o = new JsonObject();
 		if (wings != null) {
@@ -42,6 +43,9 @@ public record Look(String wings, int wingsColor, float wingsScale, String hat, S
 			o.addProperty("jump_color", hex(jumpColor));
 		}
 		id(o, "rank", rank);
+		id(o, "cosmos_weapon", cosmosWeapon);
+		id(o, "cosmos_armor", cosmosArmor);
+		id(o, "stars", stars);
 		return o;
 	}
 
@@ -50,7 +54,7 @@ public record Look(String wings, int wingsColor, float wingsScale, String hat, S
 		return new Look(string(o, "wings"), color(o, "wings_color"), number(o, "wings_scale", 1, 0.5f, 1.5f), string(o, "hat"), string(o, "blade"),
 				string(o, "pet"), flag(o, "crown"), color(o, "gem"), flag(o, "halo"), color(o, "halo_color"), flag(o, "companion"),
 				number(o, "companion_scale", 0.25f, 0.1f, 0.5f), string(o, "aura"), string(o, "aura_color"), string(o, "jump"), color(o, "jump_color"),
-				string(o, "rank"));
+				string(o, "rank"), string(o, "cosmos_weapon"), string(o, "cosmos_armor"), string(o, "stars"));
 	}
 
 	private static void id(JsonObject o, String key, String value) {

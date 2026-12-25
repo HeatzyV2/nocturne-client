@@ -42,6 +42,7 @@ public final class Modules {
 		manager.register(new AttackIndicatorModule());
 		manager.register(new dev.nocturne.client.module.combat.ItemCounterModule());
 		dev.nocturne.client.module.combat.CombatTracker.install(Nocturne.get().bus());
+		dev.nocturne.client.cosmos.Constellation.install(Nocturne.get().bus(), Nocturne.get().root());
 		manager.register(new dev.nocturne.client.module.combat.TargetHudModule());
 		manager.register(new dev.nocturne.client.module.combat.ReachDisplayModule());
 		manager.register(new dev.nocturne.client.module.combat.TotemPopModule());
@@ -94,6 +95,7 @@ public final class Modules {
 		Hooks.armorBar = manager.register(new dev.nocturne.client.module.visual.ArmorBarModule());
 		manager.register(new dev.nocturne.client.module.visual.ClearGlassModule());
 		manager.register(new dev.nocturne.client.module.visual.TotemStyleModule());
+		Hooks.cosmos = manager.register(new dev.nocturne.client.cosmos.CosmosModule());
 		// Crystal PvP and Anchor PvP: no action is ever performed for you.
 		Hooks.crystalOptimizer = manager.register(new dev.nocturne.client.module.pvp.CrystalOptimizerModule());
 		dev.nocturne.client.module.pvp.CrystalOptOut.register();

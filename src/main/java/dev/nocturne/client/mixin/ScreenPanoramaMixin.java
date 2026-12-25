@@ -2,6 +2,7 @@ package dev.nocturne.client.mixin;
 
 import dev.nocturne.client.core.Nocturne;
 import dev.nocturne.client.ui.rendering.NightScene;
+import dev.nocturne.client.ui.screen.Voyage;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -17,7 +18,7 @@ public abstract class ScreenPanoramaMixin {
 	private void nocturne$landscape(GuiGraphics g, float partialTick, CallbackInfo ci) {
 		Nocturne nocturne = Nocturne.get();
 		if (nocturne == null || !nocturne.preferences().customMainMenu.value() || (Object) this instanceof TitleScreen) return;
-		NightScene.draw(g, g.guiWidth(), g.guiHeight(), 0, 0);
+		if (!Voyage.draw(g)) NightScene.draw(g, g.guiWidth(), g.guiHeight(), 0, 0);
 		ci.cancel();
 	}
 }

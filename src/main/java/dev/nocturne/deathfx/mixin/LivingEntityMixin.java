@@ -1,5 +1,6 @@
 package dev.nocturne.deathfx.mixin;
 
+import dev.nocturne.client.cosmos.Executions;
 import dev.nocturne.deathfx.render.corpse.DeadPlayerManager;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -28,6 +29,12 @@ public abstract class LivingEntityMixin {
       if (status == 3 && (Object)this instanceof AbstractClientPlayer player && player.level().isClientSide()) {
          DeadPlayerManager.getInstance().onPlayerDeath(player);
       }
+   }
+
+   /** Cosmos: no puff of smoke on top of an execution. */
+   @Inject(method = "makePoofParticles", at = @At("HEAD"), cancellable = true)
+   private void nocturne$noPoof(CallbackInfo ci) {
+      if (Executions.hides((LivingEntity)(Object)this)) ci.cancel();
    }
 
    @Inject(method = "onSyncedDataUpdated", at = @At("TAIL"))

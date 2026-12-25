@@ -4,11 +4,12 @@ Copie tout ce fichier dans l'IA qui s'occupe du backend (Node/TypeScript, Hono, 
 
 ---
 
-Tu travailles sur le backend de Nocturne Client (`https://api.nocturneclient.fr`). Le mod a trois nouveautés qui ont besoin du serveur : cosmétiques vus par les autres joueurs, emotes à deux, et blocage de joueurs. Le code est déjà écrit et testé : le patch complet est à la fin de ce message (chemins relatifs au dossier du backend).
+Tu travailles sur le backend de Nocturne Client (`https://api.nocturneclient.fr`). Le mod a quatre nouveautés qui ont besoin du serveur : cosmétiques vus par les autres joueurs, emotes à deux, blocage de joueurs, et Cosmos (3.1.0). Le code est déjà écrit et testé : le patch complet est à la fin de ce message (chemins relatifs au dossier du backend).
 
 ## Ce que tu dois faire
 
 1. Regarde si le patch est déjà appliqué (`src/look.ts` et `src/blocks.ts` existent). Sinon applique-le avec `git apply`. Si la version en ligne a changé depuis, reporte les changements à la main sans rien casser d'autre.
+   **S'il est déjà appliqué**, il ne manque que Cosmos, une seule ligne dans `src/look.ts` : ajoute `'cosmos_weapon', 'cosmos_armor', 'stars'` à la fin de la liste `IDS`, et reporte les deux lignes du test `looks` de `test/nocturne.test.ts` données dans le patch. Aucune migration : tout est dans le JSON de `users.look`.
 2. Lance `npm install`, `npm run typecheck` puis `npm test`. Tout doit passer. N'affaiblis aucun test pour le faire passer.
 3. Avant de déployer, sauvegarde la base SQLite (fichier `.db` avec ses `-wal` et `-shm`, serveur arrêté). La migration est automatique au démarrage et ne fait qu'ajouter : colonne `users.look`, table `user_blocks`.
 4. Montre-moi le résultat et demande-moi avant de déployer. N'envoie pas `node_modules/` depuis Windows : sur le serveur, `npm install` recompile les modules natifs et `dist/`.
@@ -24,11 +25,12 @@ Toutes les routes demandent le même jeton que les autres routes `/api/*` du mod
 - `POST /api/cosmetics/look` `{ "look": { ... } | null }` → `{ "ok": true }`. 400 si `look` est absent. `null` ou vide efface.
 - `POST /api/cosmetics/looks` `{ "uuids": ["..."] }` → `{ "<uuid>": { ... } }`. Un joueur sans rien est absent de la réponse.
 - Champs gardés, tout le reste est ignoré :
-  - identifiants `^[a-z0-9_]{1,24}$` : `wings, hat, blade, pet, aura, aura_color, jump, rank`
+  - identifiants `^[a-z0-9_]{1,24}$` : `wings, hat, blade, pet, aura, aura_color, jump, rank, cosmos_weapon, cosmos_armor, stars`
   - couleurs `#rrggbb` : `wings_color, gem, halo_color, jump_color`
   - booléens : `crown, halo, companion`
   - nombres : `wings_scale` de 0.5 à 1.5, `companion_scale` de 0.1 à 0.5
 - `rank` est choisi par le joueur : ne le présente jamais comme vérifié.
+- `cosmos_weapon` et `cosmos_armor` : planète choisie (`galaxy, lava, crystal, obsidian, hologram`, d'autres viendront). `stars` : étoiles allumées de la constellation, en hexadécimal. Elles sont comptées par le jeu du joueur : ne les présente jamais comme vérifiées et ne donne aucune récompense dessus.
 
 ### Emotes à deux
 - `POST /api/emotes/duo` `{ "room", "emote", "to", "action": "invite" | "accept" }`
@@ -144,7 +146,7 @@ index 0000000..135f99f
 +const ID_RE = /^[a-z0-9_]{1,24}$/
 +const COLOR_RE = /^#[0-9a-f]{6}$/
 +
-+const IDS = ['wings', 'hat', 'blade', 'pet', 'aura', 'aura_color', 'jump', 'rank']
++const IDS = ['wings', 'hat', 'blade', 'pet', 'aura', 'aura_color', 'jump', 'rank', 'cosmos_weapon', 'cosmos_armor', 'stars']
 +const COLORS = ['wings_color', 'gem', 'halo_color', 'jump_color']
 +const FLAGS = ['crown', 'halo', 'companion']
 +const NUMBERS: Record<string, [min: number, max: number]> = { wings_scale: [0.5, 1.5], companion_scale: [0.1, 0.5] }
@@ -490,14 +492,14 @@ index 2094264..d37a0a0 100644
 +  const token = await gameToken(a.id, a.username, uuid, 'Looker')
 +  const look = {
 +    wings: 'angel', wings_color: '#FF00AA', wings_scale: 99, hat: '../../x', blade: 'kuro', pet: 'fox',
-+    crown: true, halo: 'yes', script: '<b>', rank: 'ht1',
++    crown: true, halo: 'yes', script: '<b>', rank: 'ht1', cosmos_weapon: 'lava', stars: '1f3',
 +  }
 +  assert.equal((await call('POST', '/api/cosmetics/look', { body: { look } })).status, 401)
 +  assert.equal((await call('POST', '/api/cosmetics/look', { token, body: {} })).status, 400)
 +  assert.equal((await call('POST', '/api/cosmetics/look', { token, body: { look } })).status, 200)
 +  const res = await call('POST', '/api/cosmetics/looks', { token, body: { uuids: [uuid, '99999999999999999999999999999992'] } })
 +  assert.deepEqual(res.body, {
-+    [uuid]: { wings: 'angel', blade: 'kuro', pet: 'fox', rank: 'ht1', wings_color: '#ff00aa', crown: true, wings_scale: 1.5 },
++    [uuid]: { wings: 'angel', blade: 'kuro', pet: 'fox', rank: 'ht1', cosmos_weapon: 'lava', stars: '1f3', wings_color: '#ff00aa', crown: true, wings_scale: 1.5 },
 +  })
 +  assert.equal((await call('POST', '/api/cosmetics/look', { token, body: { look: null } })).status, 200)
 +  assert.deepEqual((await call('POST', '/api/cosmetics/looks', { token, body: { uuids: [uuid] } })).body, {})

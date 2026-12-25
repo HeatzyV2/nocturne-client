@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Block Outline hides the vanilla outline; Reflections runs a screen-space pass.
+ * Block Outline hides the vanilla outline; Reflections and the executions of Cosmos run a screen-space pass.
  */
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin {
@@ -29,5 +29,6 @@ public abstract class LevelRendererMixin {
 	private void nocturne$reflections(GraphicsResourceAllocator allocator, DeltaTracker delta, boolean outlines, Camera camera,
 			Matrix4f view, Matrix4f projection, Matrix4f culling, GpuBufferSlice fog, Vector4f fogColor, boolean sky, CallbackInfo ci) {
 		if (Hooks.reflections != null && Hooks.reflections.isEnabled()) Hooks.reflections.render(camera, view, projection, fogColor);
+		if (Hooks.cosmos != null) Hooks.cosmos.bend(camera.position(), view, projection);
 	}
 }

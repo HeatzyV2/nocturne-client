@@ -1,6 +1,7 @@
 package dev.nocturne.client.mixin;
 
 import dev.nocturne.client.module.Hooks;
+import dev.nocturne.client.module.combat.CombatTracker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -27,6 +28,8 @@ public abstract class AnchorUseMixin {
 	@Inject(method = "useWithoutItem", at = @At("HEAD"))
 	private void nocturne$using(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit,
 			CallbackInfoReturnable<InteractionResult> cir) {
-		if (level.isClientSide() && Hooks.anchorOptimizer != null) Hooks.anchorOptimizer.using(level, pos, state);
+		if (!level.isClientSide()) return;
+		if (Hooks.anchorOptimizer != null) Hooks.anchorOptimizer.using(level, pos, state);
+		if (state.getValue(RespawnAnchorBlock.CHARGE) > 0) CombatTracker.get().blast(pos.getCenter());
 	}
 }

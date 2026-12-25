@@ -155,14 +155,14 @@ test('looks: cleaned on the way in, given back by uuid, kept by the account merg
   const token = await gameToken(a.id, a.username, uuid, 'Looker')
   const look = {
     wings: 'angel', wings_color: '#FF00AA', wings_scale: 99, hat: '../../x', blade: 'kuro', pet: 'fox',
-    crown: true, halo: 'yes', script: '<b>', rank: 'ht1',
+    crown: true, halo: 'yes', script: '<b>', rank: 'ht1', cosmos_weapon: 'lava', stars: '1f3',
   }
   assert.equal((await call('POST', '/api/cosmetics/look', { body: { look } })).status, 401)
   assert.equal((await call('POST', '/api/cosmetics/look', { token, body: {} })).status, 400)
   assert.equal((await call('POST', '/api/cosmetics/look', { token, body: { look } })).status, 200)
   const res = await call('POST', '/api/cosmetics/looks', { token, body: { uuids: [uuid, '99999999999999999999999999999992'] } })
   assert.deepEqual(res.body, {
-    [uuid]: { wings: 'angel', blade: 'kuro', pet: 'fox', rank: 'ht1', wings_color: '#ff00aa', crown: true, wings_scale: 1.5 },
+    [uuid]: { wings: 'angel', blade: 'kuro', pet: 'fox', rank: 'ht1', cosmos_weapon: 'lava', stars: '1f3', wings_color: '#ff00aa', crown: true, wings_scale: 1.5 },
   })
   assert.equal((await call('POST', '/api/cosmetics/look', { token, body: { look: null } })).status, 200)
   assert.deepEqual((await call('POST', '/api/cosmetics/looks', { token, body: { uuids: [uuid] } })).body, {})

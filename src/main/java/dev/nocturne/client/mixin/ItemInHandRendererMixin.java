@@ -22,7 +22,7 @@ public abstract class ItemInHandRendererMixin {
 		boolean drawn;
 		poseStack.pushPose();
 		try {
-			drawn = Hooks.knives.render(player, stack, poseStack, collector, light);
+			drawn = Hooks.knives.render(player, stack, poseStack, Hooks.cosmos == null ? collector : Hooks.cosmos.knife(collector), light);
 		} catch (RuntimeException e) {
 			drawn = false;
 		} finally {

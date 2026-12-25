@@ -110,6 +110,11 @@ public final class CreationScreen extends SkyScreen {
 		focus(null);
 		closeOverlay();
 		UiSounds.click();
+		if (Voyage.enabled()) {
+			Voyage.begin(state.getName(), code(), Math.max(0, shape / 8), planetX, planetY, planetR, 0.16f);
+			((CreateWorldScreenAccessor) engine).nocturne$create();
+			return;
+		}
 		diveStart = System.nanoTime();
 	}
 
@@ -279,9 +284,21 @@ public final class CreationScreen extends SkyScreen {
 		r *= birth.update(1f);
 		int air = look == 1 ? 0xFFFF5A45 : look == 2 ? 0xFFFFD27A : 0xFF7CB8FF;
 		Render2D.glow(g, cx, cy, r * 2.1f, Colors.withAlpha(air, 0.20f));
-		int code = kind + 16 * look + (state.isGenerateStructures() ? 64 : 0) + 128 * state.getDifficulty().getId();
 		int turn = (int) (System.nanoTime() / 1_000_000 % 90_000 * 65536 / 90_000);
-		Render2D.planet(g, cx, cy, r, land, code, turn);
+		Render2D.planet(g, cx, cy, r, land, code(), turn);
+		planetX = (cx - viewW / 2) / viewH;
+		planetY = cy / viewH;
+		planetR = r / viewH;
+	}
+
+	/** Where the planet stands, in screen heights: the voyage starts from there. */
+	private float planetX, planetY, planetR;
+
+	/** What the planet looks like, see planet.fsh. */
+	private int code() {
+		SelectedGameMode mode = state.getGameMode();
+		return kind(state.getWorldType()) + (mode == SelectedGameMode.HARDCORE ? 16 : mode == SelectedGameMode.CREATIVE ? 32 : 0)
+				+ (state.isGenerateStructures() ? 64 : 0) + 128 * state.getDifficulty().getId();
 	}
 
 	private static int kind(WorldTypeEntry entry) {

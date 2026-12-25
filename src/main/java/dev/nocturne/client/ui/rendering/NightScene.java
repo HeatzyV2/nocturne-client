@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.nocturne.client.core.Nocturne;
 import dev.nocturne.client.core.PerformanceMode;
 import dev.nocturne.client.ui.animation.Anim;
+import dev.nocturne.client.ui.screen.Voyage;
 import dev.nocturne.client.ui.theme.Appearance;
 import dev.nocturne.client.ui.theme.Colors;
 import dev.nocturne.client.ui.theme.Theme;
@@ -149,6 +150,7 @@ public final class NightScene {
 		}
 		drawShootingStar(g, w, h, s, seconds);
 		if (full) drawFireflies(g, w, h, px, s, seconds, b);
+		Voyage.leaving(g, w, h, moonX, moonY);
 	}
 
 	/** One of the two colours of the lights, shifted by the current mood. */

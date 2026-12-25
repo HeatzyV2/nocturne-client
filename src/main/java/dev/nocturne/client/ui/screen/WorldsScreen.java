@@ -182,8 +182,18 @@ public final class WorldsScreen extends SkyScreen {
 		if (current() == null) create();
 		else if (current().primaryActionActive()) {
 			UiSounds.click();
-			diveStart = System.nanoTime();
+			if (Voyage.enabled()) {
+				Voyage.begin(current().getLevelName(), current().getLevelId(), false, width / (float) height * -0.33f, 0.26f, 0.06f, 0.10f);
+				uiIn.snap(0);
+				vanilla(WorldSelectionList.WorldListEntry::joinWorld);
+			} else diveStart = System.nanoTime();
 		}
+	}
+
+	/** Development self-test only: joins this world as a click on it would. */
+	public void joinForTest(String id) {
+		for (int i = 0; i < frames.size(); i++) if (frames.get(i).world != null && frames.get(i).world.getLevelId().equals(id)) selected = i;
+		activate();
 	}
 
 	private void create() {

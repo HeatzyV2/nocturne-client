@@ -5,7 +5,7 @@
 const ID_RE = /^[a-z0-9_]{1,24}$/
 const COLOR_RE = /^#[0-9a-f]{6}$/
 
-const IDS = ['wings', 'hat', 'blade', 'pet', 'aura', 'aura_color', 'jump', 'rank']
+const IDS = ['wings', 'hat', 'blade', 'pet', 'aura', 'aura_color', 'jump', 'rank', 'cosmos_weapon', 'cosmos_armor', 'stars']
 const COLORS = ['wings_color', 'gem', 'halo_color', 'jump_color']
 const FLAGS = ['crown', 'halo', 'companion']
 const NUMBERS: Record<string, [min: number, max: number]> = { wings_scale: [0.5, 1.5], companion_scale: [0.1, 0.5] }

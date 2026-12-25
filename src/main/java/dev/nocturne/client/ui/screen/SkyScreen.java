@@ -12,6 +12,7 @@ import dev.nocturne.client.ui.rendering.Render2D;
 import dev.nocturne.client.ui.theme.Colors;
 import dev.nocturne.client.ui.typography.FontRole;
 import dev.nocturne.client.ui.typography.Text;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -75,19 +76,20 @@ abstract class SkyScreen extends NocturneScreen {
 	}
 
 	/** Nocturne's own font covers Latin letters; other names use Minecraft's, which has every script. */
-	protected void drawName(GuiGraphics g, String text, FontRole role, float x, float y, float maxWidth, boolean centered) {
+	protected static void drawName(GuiGraphics g, String text, FontRole role, float x, float y, float maxWidth, boolean centered) {
+		var font = Minecraft.getInstance().font;
 		if (text.chars().allMatch(c -> c < 0x250)) {
 			String shown = Text.ellipsize(text, role, maxWidth);
 			Text.draw(g, shown, role, centered ? x - Text.width(shown, role) / 2 : x, y, 0xFFFFFFFF);
 			return;
 		}
 		float s = Text.capHeight(role) / 7f;
-		String shown = minecraft.font.plainSubstrByWidth(text, (int) (maxWidth / s));
+		String shown = font.plainSubstrByWidth(text, (int) (maxWidth / s));
 		var pose = g.pose();
 		pose.pushMatrix();
-		pose.translate(centered ? x - minecraft.font.width(shown) * s / 2 : x, y);
+		pose.translate(centered ? x - font.width(shown) * s / 2 : x, y);
 		pose.scale(s, s);
-		g.drawString(minecraft.font, shown, 0, 0, Render2D.fade(0xFFFFFFFF), false);
+		g.drawString(font, shown, 0, 0, Render2D.fade(0xFFFFFFFF), false);
 		pose.popMatrix();
 	}
 

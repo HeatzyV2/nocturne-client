@@ -104,6 +104,7 @@ public final class ClickGuiScreen extends NocturneScreen {
 	private Page createPage(Nav n) {
 		return switch (n) {
 			case OVERVIEW -> new OverviewPage(this);
+			case COSMOS -> new dev.nocturne.client.ui.screen.page.CosmosPage(this);
 			case COMBAT -> new ModulesPage(this, ModulesPage.Mode.CATEGORY, ModuleCategory.COMBAT);
 			case VISUAL -> new ModulesPage(this, ModulesPage.Mode.CATEGORY, ModuleCategory.VISUAL);
 			case UTILITY -> new ModulesPage(this, ModulesPage.Mode.CATEGORY, ModuleCategory.UTILITY);

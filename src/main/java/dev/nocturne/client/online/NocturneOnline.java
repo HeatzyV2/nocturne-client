@@ -123,6 +123,11 @@ public final class NocturneOnline {
 		return LOOKS.get(player);
 	}
 
+	/** Development self-test only: what the service would have answered for this player. */
+	public static void lookForTest(UUID player, Look look) {
+		LOOKS.put(player, look);
+	}
+
 	/** Whether this player plays with Nocturne right now. */
 	public static boolean isNocturnePlayer(UUID player) {
 		if (!active() || !Hooks.online.badges()) return false;

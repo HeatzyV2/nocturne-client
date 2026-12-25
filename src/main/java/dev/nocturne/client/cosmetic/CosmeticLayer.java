@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.nocturne.client.core.PerformanceMode;
+import dev.nocturne.client.module.Hooks;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.player.PlayerModel;
@@ -82,7 +83,7 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
 			pose.translate(0, -0.36, 0.22);
 			pose.mulPose(Axis.ZP.rotationDegrees(38 - 45 + 180));
 			pose.scale(length, length, 1.4f);
-			item(pose, out, light, state, "katana_" + look.blade());
+			item(pose, Hooks.cosmos == null ? out : Hooks.cosmos.katana(out, state.id), light, state, "katana_" + look.blade());
 			pose.popPose();
 		}
 		Wing wing = look.wings() == null ? null : WINGS.get(look.wings());

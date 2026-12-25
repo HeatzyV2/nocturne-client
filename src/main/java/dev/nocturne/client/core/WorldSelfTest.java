@@ -15,7 +15,7 @@ import java.util.function.Consumer;
  */
 final class WorldSelfTest {
 	private static final String WORLD = "Nocturne Test";
-	private static final int STEP_TICKS = System.getenv("NOCTURNE_TEST_SOCIAL") != null ? 14 : 30;
+	private static final int STEP_TICKS = System.getenv("NOCTURNE_TEST_SOCIAL") != null ? 14 : System.getenv("NOCTURNE_TEST_COSMOS") != null ? 10 : 30;
 
 	private final List<Runnable> steps = new ArrayList<>();
 	private final Nocturne nocturne;
@@ -43,6 +43,11 @@ final class WorldSelfTest {
 		}
 		if (System.getenv("NOCTURNE_TEST_SOCIAL") != null) {
 			social(mc);
+			steps.add(mc::stop);
+			return;
+		}
+		if (System.getenv("NOCTURNE_TEST_COSMOS") != null) {
+			cosmos(mc, System.getenv("NOCTURNE_TEST_COSMOS"));
 			steps.add(mc::stop);
 			return;
 		}
@@ -321,6 +326,203 @@ final class WorldSelfTest {
 		}
 	}
 
+	/** Cosmos, one part at a time: sky, weapons, kills, stars. */
+	/** Your constellation, the Cosmos page, and another Nocturne player next to you with their own planet. */
+	private void stars(Minecraft mc) {
+		var luna = java.util.UUID.fromString("069a79f4-44e9-4726-a5be-fca90e38aaf5");
+		command(mc, "time set 18000");
+		with("cosmos", m -> set(m, "world", "CRYSTAL"));
+		steps.add(() -> look(mc, 52, -34));
+		pause(2);
+		steps.add(() -> shot("cosmos-stars-none"));
+		steps.add(() -> {
+			mc.options.hideGui = false;
+			dev.nocturne.client.cosmos.Constellation.get().lightForTest(60, 12, 14);
+		});
+		steps.add(() -> shot("cosmos-stars-new"));
+		pause(4);
+		steps.add(() -> shot("cosmos-stars-some"));
+		command(mc, "time set 6000");
+		pause(2);
+		steps.add(() -> shot("cosmos-stars-day"));
+		steps.add(() -> {
+			nocturne.modules().get("online").setEnabled(true);
+			ChatDemo.install();
+			for (var friend : dev.nocturne.client.online.ChatService.get().friends()) {
+				if (friend.uuid() == null) continue;
+				dev.nocturne.client.online.NocturneOnline.lookForTest(java.util.UUID.fromString(friend.uuid().replaceFirst("(.{8})(.{4})(.{4})(.{4})(.{12})", "$1-$2-$3-$4-$5")),
+						dev.nocturne.client.cosmetic.Look.fromJson(com.google.gson.JsonParser.parseString("{\"stars\":\"7fff\"}").getAsJsonObject()));
+			}
+			dev.nocturne.client.online.NocturneOnline.lookForTest(luna, dev.nocturne.client.cosmetic.Look.fromJson(
+					com.google.gson.JsonParser.parseString("{\"cosmos_weapon\":\"lava\",\"cosmos_armor\":\"galaxy\"}").getAsJsonObject()));
+			var other = new net.minecraft.client.player.RemotePlayer(mc.level, new com.mojang.authlib.GameProfile(luna, "Luna"));
+			other.snapTo(300.5, 110, 297.5, 20, 0);
+			other.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_SWORD));
+			other.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE));
+			mc.level.addEntity(other);
+			look(mc, 180, 5);
+		});
+		pause(2);
+		steps.add(() -> shot("cosmos-stars-friend"));
+		var gui = new dev.nocturne.client.ui.screen.ClickGuiScreen[1];
+		steps.add(() -> {
+			gui[0] = new dev.nocturne.client.ui.screen.ClickGuiScreen(null);
+			mc.setScreen(gui[0]);
+			gui[0].navigate(dev.nocturne.client.ui.navigation.Nav.COSMOS);
+		});
+		pause(3);
+		steps.add(() -> shot("cosmos-stars-page"));
+		steps.add(() -> ((dev.nocturne.client.ui.screen.page.CosmosPage) gui[0].currentPage()).turnForTest());
+		pause(1);
+		steps.add(() -> shot("cosmos-stars-page-friend"));
+		steps.add(() -> mc.setScreen(null));
+	}
+
+	private void cosmos(Minecraft mc, String part) {
+		command(mc, "gamemode creative");
+		command(mc, "difficulty peaceful");
+		command(mc, "weather clear");
+		command(mc, "gamerule send_command_feedback false");
+		command(mc, "tp @s 300.5 110 300.5 180 -14");
+		pause(8);
+		command(mc, "fill 285 109 285 315 109 315 minecraft:smooth_stone");
+		command(mc, "tp @s 300.5 110 300.5 180 -14");
+		command(mc, "kill @e[type=!minecraft:player]");
+		command(mc, "item replace entity @s hotbar.0 with minecraft:diamond_sword");
+		steps.add(() -> {
+			mc.player.getInventory().setSelectedSlot(0);
+			mc.gui.getChat().clearMessages(true);
+			mc.options.hideGui = !part.startsWith("weapons");
+		});
+		with("cosmos", m -> {
+			for (String id : new String[]{"sky", "kills", "weapons", "stars"}) set(m, id, Boolean.toString(part.startsWith(id)));
+			for (String id : new String[]{"light_sky", "armor"}) set(m, id, "false");
+			m.setEnabled(true);
+		});
+		if (part.equals("sky")) {
+			command(mc, "time set 18000");
+			for (var world : dev.nocturne.client.cosmos.CosmosWorld.values()) {
+				with("cosmos", m -> set(m, "world", world.name()));
+				pause(7);
+				steps.add(() -> shot("cosmos-sky-" + world.id()));
+			}
+			with("cosmos", m -> set(m, "world", "GALAXY"));
+			command(mc, "tp @s 300.5 110 300.5 -38 -18");
+			pause(7);
+			steps.add(() -> shot("cosmos-sky-companion"));
+			command(mc, "tp @s 300.5 110 300.5 180 -14");
+			for (int time : new int[]{6000, 12500}) {
+				command(mc, "time set " + time);
+				pause(3);
+				steps.add(() -> shot("cosmos-sky-time-" + time));
+			}
+			with("cosmos", m -> set(m, "light_sky", "true"));
+			command(mc, "time set 18000");
+			pause(5);
+			steps.add(() -> shot("cosmos-sky-light"));
+		}
+		if (part.startsWith("kills")) {
+			boolean night = part.endsWith("night");
+			command(mc, "difficulty easy");
+			command(mc, "time set " + (night ? 18000 : 6000));
+			for (var finisher : dev.nocturne.client.cosmos.Finisher.values()) {
+				String world = java.util.Arrays.stream(dev.nocturne.client.cosmos.CosmosWorld.values()).filter(w -> w.finisher == finisher).findFirst().orElseThrow().name();
+				with("cosmos", m -> set(m, "world", world));
+				command(mc, "kill @e[type=!player]");
+				command(mc, "summon minecraft:zombie 300.5 110 " + (night ? 295.5 : 297.3) + " {NoAI:1b,Silent:1b,equipment:{chest:{id:\"minecraft:diamond_chestplate\"},mainhand:{id:\"minecraft:iron_sword\"}}}");
+				pause(3);
+				steps.add(() -> look(mc, 180, 2));
+				steps.add(() -> {
+					look(mc, 180, 2);
+					var victim = mc.level.getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class, mc.player.getBoundingBox().inflate(16)).getFirst();
+					Nocturne.get().bus().post(new dev.nocturne.client.core.event.AttackEvent(victim, System.currentTimeMillis()));
+					mc.player.connection.sendCommand("kill @e[type=zombie]");
+					burst("cosmos-kill-" + finisher.name().toLowerCase(), 11, finisher == dev.nocturne.client.cosmos.Finisher.CONSTELLATION ? 3 : 2);
+				});
+				pause(4);
+				if (!night) {
+					with("cosmos", m -> {
+						((dev.nocturne.client.cosmos.CosmosModule) m).preview(true);
+						burst("cosmos-short-" + finisher.name().toLowerCase(), 5, 2);
+					});
+					pause(2);
+				}
+			}
+		}
+		if (part.equals("stars")) stars(mc);
+		if (part.equals("weaponsblades")) {
+			command(mc, "time set 6000");
+			with("cs_knives", m -> m.setEnabled(true));
+			for (String[] knife : new String[][]{{"KARAMBIT", "LAVA"}, {"KARAMBIT", "GALAXY"}, {"BUTTERFLY", "HOLOGRAM"}, {"M9_BAYONET", "OBSIDIAN"}}) {
+				with("cs_knives", m -> set(m, "knife", knife[0]));
+				with("cosmos", m -> set(m, "world", knife[1]));
+				steps.add(() -> look(mc, 180, 5));
+				steps.add(() -> mc.setScreen(null));
+				steps.add(() -> shot("cosmos-knife-" + knife[0].toLowerCase() + "-" + knife[1].toLowerCase()));
+			}
+			with("cs_knives", m -> m.setEnabled(false));
+			with("cosmetics", m -> m.setEnabled(true));
+			steps.add(() -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+			for (String[] katana : new String[][]{{"KURO", "LAVA"}, {"ODACHI", "GALAXY"}, {"SHIRO", "CRYSTAL"}}) {
+				with("cosmetics", m -> set(m, "blade", katana[0]));
+				with("cosmos", m -> set(m, "world", katana[1]));
+				steps.add(() -> mc.setScreen(null));
+				pause(1);
+				steps.add(() -> shot("cosmos-katana-" + katana[0].toLowerCase() + "-" + katana[1].toLowerCase()));
+			}
+			with("cosmetics", m -> {
+				set(m, "blade", "NONE");
+				m.setEnabled(false);
+			});
+			steps.add(() -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+		}
+		if (part.equals("weapons")) {
+			command(mc, "time set 6000");
+			for (String item : new String[]{"diamond_sword", "netherite_axe", "mace", "trident"}) {
+				command(mc, "item replace entity @s hotbar.0 with minecraft:" + item);
+				for (var world : dev.nocturne.client.cosmos.CosmosWorld.values()) {
+					if (!item.equals("diamond_sword") && world.ordinal() % 3 != 0) continue;
+					with("cosmos", m -> set(m, "world", world.name()));
+					steps.add(() -> look(mc, 180, 5));
+					steps.add(() -> shot("cosmos-weapon-" + item + "-" + world.id()));
+				}
+			}
+			command(mc, "item replace entity @s hotbar.0 with minecraft:diamond_sword");
+			for (String world : new String[]{"LAVA", "GALAXY"}) {
+				with("cosmos", m -> set(m, "world", world));
+				pause(2);
+				steps.add(() -> {
+					look(mc, 180, 5);
+					mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+					burst("cosmos-swing-" + world.toLowerCase(), 4, 1);
+				});
+			}
+			with("cosmos", m -> set(m, "armor", "true"));
+			for (String piece : new String[]{"head minecraft:diamond_helmet", "chest minecraft:netherite_chestplate", "legs minecraft:diamond_leggings", "feet minecraft:diamond_boots"}) {
+				command(mc, "item replace entity @s armor." + piece.replace(" ", " with "));
+			}
+			steps.add(() -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+			for (String world : new String[]{"GALAXY", "LAVA", "CRYSTAL"}) {
+				with("cosmos", m -> set(m, "world", world));
+				steps.add(() -> look(mc, 180, 5));
+				steps.add(() -> shot("cosmos-armor-" + world.toLowerCase()));
+			}
+			steps.add(() -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+			command(mc, "clear @s");
+		}
+	}
+
+	/** Set just before a picture: the mouse of whoever uses the computer turns the camera. */
+	private static void look(Minecraft mc, float yaw, float pitch) {
+		mc.player.setYRot(yaw);
+		mc.player.setXRot(pitch);
+	}
+
+	private void pause(int steps) {
+		for (int i = 0; i < steps; i++) this.steps.add(() -> {
+		});
+	}
+
 	/** Social, cosmetics, PvP and extras, with a second player that only exists on this screen. */
 	private void social(Minecraft mc) {
 		command(mc, "gamemode creative");
@@ -593,7 +795,77 @@ final class WorldSelfTest {
 		with(id, m -> m.setEnabled(false));
 	}
 
+	private int voyageTick = -1, voyagePhase, voyageFrame;
+	private java.net.ServerSocket silent;
+	private long clicked;
+
+	/** Cosmos "voyage": films the way into a world, the way back, and a server that does not answer. */
+	private void voyage(Minecraft mc) {
+		if (voyageTick < 0) {
+			if (mc.getOverlay() != null || mc.screen == null || mc.level != null) return;
+			mc.options.pauseOnLostFocus = false;
+			nocturne.preferences().voyage.set(System.getenv("NOCTURNE_TEST_NO_VOYAGE") == null);
+			mc.setScreen(new dev.nocturne.client.ui.screen.WorldsScreen(new net.minecraft.client.gui.screens.TitleScreen()));
+			voyageTick = 0;
+			return;
+		}
+		voyageTick++;
+		if (voyagePhase == 0 && voyageTick == 40) {
+			clicked = System.nanoTime();
+			((dev.nocturne.client.ui.screen.WorldsScreen) mc.screen).joinForTest(WORLD);
+			next(1);
+		} else if (voyagePhase == 1) {
+			film("in", voyageFrame < 9 ? 2 : 5);
+			if (mc.level != null && mc.screen == null) {
+				Nocturne.LOG.info("World self-test: in the world {} ms after the click", (System.nanoTime() - clicked) / 1_000_000);
+				next(2);
+			}
+		} else if (voyagePhase == 2) {
+			film("land", 1);
+			if (voyageTick > 14) next(3);
+		} else if (voyagePhase == 3) {
+			// The real one holds the thread: this stands in for it.
+			if (voyageTick == 60) mc.setScreen(new net.minecraft.client.gui.screens.GenericMessageScreen(net.minecraft.network.chat.Component.translatable("menu.savingLevel")));
+			if (voyageTick > 60) film("orbit", 2);
+			if (voyageTick > 70) {
+				next(4);
+				mc.disconnectFromWorld(net.minecraft.network.chat.Component.empty());
+			}
+		} else if (voyagePhase == 4) {
+			film("out", 2);
+			if (voyageTick > 34) {
+				next(5);
+				var servers = new dev.nocturne.client.ui.screen.MultiplayerScreen(new net.minecraft.client.gui.screens.TitleScreen());
+				mc.setScreen(servers);
+				try {
+					// Takes the call and never answers.
+					silent = new java.net.ServerSocket(0, 5, java.net.InetAddress.getLoopbackAddress());
+				} catch (java.io.IOException e) {
+					throw new java.io.UncheckedIOException(e);
+				}
+				servers.submitForTest("DIRECT", "", "127.0.0.1:" + silent.getLocalPort());
+			}
+		} else if (voyagePhase == 5) {
+			film("server", voyageFrame < 12 ? 2 : 8);
+			if (voyageTick > 60) mc.stop();
+		}
+	}
+
+	private void next(int phase) {
+		Nocturne.LOG.info("World self-test: voyage phase {} after {} ticks", phase, voyageTick);
+		voyagePhase = phase;
+		voyageTick = voyageFrame = 0;
+	}
+
+	private void film(String name, int every) {
+		if (voyageTick % every == 0) shot(String.format("cosmos-voyage-%d-%s-%02d", voyagePhase, name, voyageFrame++));
+	}
+
 	void tick(Minecraft mc) {
+		if ("voyage".equals(System.getenv("NOCTURNE_TEST_COSMOS"))) {
+			voyage(mc);
+			return;
+		}
 		if (!opened) {
 			if (mc.getOverlay() != null || mc.screen == null || mc.level != null) return;
 			opened = true;

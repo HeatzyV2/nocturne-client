@@ -7,6 +7,7 @@ import java.util.Locale;
 /** ClickGUI destinations, in sidebar order. Items after {@link #CHAT} form the secondary group. */
 public enum Nav {
 	OVERVIEW(Icons.HOUSE),
+	COSMOS(Icons.STAR),
 	COMBAT(Icons.SWORDS),
 	VISUAL(Icons.EYE),
 	UTILITY(Icons.LAYERS),

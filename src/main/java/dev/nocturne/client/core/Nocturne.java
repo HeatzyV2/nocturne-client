@@ -162,6 +162,7 @@ public final class Nocturne {
 
 	public void shutdown() {
 		config.flush();
+		dev.nocturne.client.cosmos.Constellation.get().save(true);
 		modules.disableAll();
 	}
 

@@ -31,7 +31,7 @@ Nocturne replaces Minecraft's title screen with its own:
 
 ### Interface
 
-- **ClickGUI** with pages: Overview, Combat, Visual, Utility, HUD, Appearance, Keybinds, Profiles and Settings.
+- **ClickGUI** with pages: Overview, Cosmos, Combat, Visual, Utility, HUD, Appearance, Keybinds, Profiles and Settings.
 - **Global search:** Ctrl+F, or just start typing.
 - **Keyboard support throughout:**
   - Tab and Shift+Tab move focus, Enter or Space activates.
@@ -124,6 +124,24 @@ change.
 - **Format:** documented in [docs/PROFILE_FORMAT.md](docs/PROFILE_FORMAT.md), versioned, with migrations.
 - **Auto-save:** changes are saved about 1.5 s after the last edit, and again when the game closes. Nothing is
   written to disk every frame.
+
+### Cosmos
+
+Choose a planet on the Cosmos page of the menu (Galaxy, Lava, Crystal, Obsidian or Hologram) and the game takes its
+style. Everything is drawn on your screen only; each part has its own switch.
+
+- **Giant sky:** the planet in the real sky, on any server, with its moons and a second planet that rises at night.
+  The picture is painted a few rows per frame, so its cost stays low; a light version draws one still planet.
+- **Cosmic weapons:** the planet's material on swords, axes, spears, the mace, the trident, CS Knives, katanas and, if
+  you want, armour, with a trail behind each swing. Shape and size never change. Lava heats up as you hit.
+- **Cosmic executions:** Black hole, Supernova, Constellation or Meteor. They start once the opponent is dead, last
+  about a second, and are shorter with several players around.
+- **Your constellation:** 16 feats (kills, combos, streaks, totems, hours) each light a star of a sky drawn from your
+  player id. It is saved in `config/nocturne/constellation.json` and appears in the south-west at night.
+- **Voyage:** joining a server or a world flies you to its planet, leaving it brings you back. It is only drawn behind
+  Minecraft's own waiting screens and never holds them up (Settings → *Voyage* turns it off).
+
+With Nocturne Online, other Nocturne players see your cosmic weapons and armour, and your friends your constellation.
 
 ### Nocturne Online
 

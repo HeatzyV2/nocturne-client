@@ -51,6 +51,7 @@ public final class Hooks {
 	public static dev.nocturne.client.module.ported.EmotesModule emotes;
 	public static dev.nocturne.client.module.utility.ChatBubblesModule chatBubbles;
 	public static dev.nocturne.client.module.utility.PaymentsModule payments;
+	public static dev.nocturne.client.cosmos.CosmosModule cosmos;
 
 	private Hooks() {
 	}
