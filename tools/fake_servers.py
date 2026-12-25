@@ -34,7 +34,8 @@ def read_varint(f):
 
 
 def icon(color):
-    im = Image.new("RGBA", (64, 64), tuple(c // 4 for c in color) + (255,))
+    # No background, like many real server logos: a frame around the picture would show.
+    im = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     d.polygon([(32, 6), (58, 32), (32, 58), (6, 32)], fill=color + (255,))
     d.polygon([(32, 18), (46, 32), (32, 46), (18, 32)], fill=(255, 255, 255, 230))

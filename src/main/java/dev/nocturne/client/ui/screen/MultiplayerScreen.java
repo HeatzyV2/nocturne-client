@@ -452,7 +452,6 @@ public final class MultiplayerScreen extends SkyScreen {
 		Render2D.glow(g, x + tile / 2, y + tile / 2, tile * 1.5f, Colors.withAlpha(light, 0.34f));
 		if (e.picture != null) {
 			Render2D.image(g, e.picture.textureLocation(), x, y, tile, tile, 0xFFFFFFFF);
-			Render2D.outline(g, x, y, tile, tile, 0.75f, Colors.withAlpha(0xFFFFFFFF, 0.35f));
 		} else {
 			Render2D.roundRect(g, x, y, tile, tile, 14, Colors.withAlpha(Colors.mix(0xFF0A0A18, light, 0.25f), 0.8f));
 			Render2D.roundOutline(g, x, y, tile, tile, 14, Colors.withAlpha(light, 0.6f));
