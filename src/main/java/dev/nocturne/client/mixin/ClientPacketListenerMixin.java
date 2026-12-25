@@ -27,4 +27,19 @@ public abstract class ClientPacketListenerMixin {
 			// Never break packet handling for a counter.
 		}
 	}
+
+	/** The sound of a shield disabled by an axe, for Broken Shield. */
+	@Inject(method = "handleSoundEvent", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V",
+			shift = At.Shift.AFTER), require = 0)
+	private void nocturne$shieldBreak(net.minecraft.network.protocol.game.ClientboundSoundPacket packet, CallbackInfo ci) {
+		if (dev.nocturne.client.module.Hooks.shieldBreak == null || !packet.getSound().equals(net.minecraft.sounds.SoundEvents.SHIELD_BREAK)) return;
+		dev.nocturne.client.module.Hooks.shieldBreak.onBreakSound(packet.getX(), packet.getY(), packet.getZ());
+	}
+
+	/** The "x2" button of Payments: its click is handled here and never sent as a command. */
+	@Inject(method = "sendUnattendedCommand", at = @At("HEAD"), cancellable = true)
+	private void nocturne$payButton(String command, net.minecraft.client.gui.screens.Screen screen, CallbackInfo ci) {
+		if (dev.nocturne.client.module.utility.PaymentsModule.onClick(command)) ci.cancel();
+	}
 }

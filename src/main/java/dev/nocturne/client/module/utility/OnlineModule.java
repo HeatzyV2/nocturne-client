@@ -12,6 +12,7 @@ import dev.nocturne.client.ui.Icons;
  */
 public final class OnlineModule extends Module {
 	private final BoolSetting capes = settings.bool("capes", true);
+	private final BoolSetting cosmetics = settings.bool("cosmetics", true);
 	private final BoolSetting badges = settings.bool("badges", true);
 	private final BoolSetting emoteSync = settings.bool("emote_sync", true);
 	private final BoolSetting chat = settings.bool("chat", true);
@@ -33,6 +34,11 @@ public final class OnlineModule extends Module {
 
 	public boolean capes() {
 		return capes.value();
+	}
+
+	/** Share your cosmetics and see those of other Nocturne players. */
+	public boolean cosmetics() {
+		return isEnabled() && cosmetics.value();
 	}
 
 	public boolean badges() {

@@ -131,6 +131,40 @@ public final class EmoteSyncClient {
       }
    }
 
+   /** Two-player emotes only exist through the signed-in service: on a public broker anyone could fake them. */
+   void sendDuo(EmoteType type, UUID to, String action, java.util.function.Consumer<Backend.Response> done) {
+      String topic = this.activeTopic;
+      if (topic == null || !this.backendMode) {
+         done.accept(new Backend.Response(404, ""));
+         return;
+      }
+      JsonObject body = new JsonObject();
+      body.addProperty("room", topic.substring(topic.lastIndexOf('_') + 1));
+      body.addProperty("emote", type.getId());
+      body.addProperty("to", to.toString().replace("-", ""));
+      body.addProperty("action", action);
+      this.sendPool.execute(() -> {
+         Backend.Response r = Backend.post("/api/emotes/duo", body, true);
+         net.minecraft.client.Minecraft.getInstance().execute(() -> done.accept(r));
+      });
+   }
+
+   /** True when the event was about a two-player emote. */
+   private static boolean parseDuo(String json) {
+      try {
+         JsonObject o = JsonParser.parseString(json).getAsJsonObject();
+         if (!o.has("k")) return false;
+         String kind = o.get("k").getAsString(), name = o.get("n").getAsString();
+         UUID inviter = parseUuid(o.get("u").getAsString()), target = parseUuid(o.get("t").getAsString());
+         EmoteType type = EmoteType.fromId(o.get("e").getAsString());
+         int roll = o.has("r") ? Math.floorMod(o.get("r").getAsInt(), 9) : 0;
+         net.minecraft.client.Minecraft.getInstance().execute(() -> DuoEmotes.receive(kind, inviter, name, type, target, roll));
+         return true;
+      } catch (RuntimeException e) {
+         return true;
+      }
+   }
+
    private static boolean useBackend() {
       return Backend.enabled() && Hooks.online != null && Hooks.online.emoteSync();
    }
@@ -166,7 +200,7 @@ public final class EmoteSyncClient {
                   while (this.running && topic.equals(this.activeTopic) && (line = reader.readLine()) != null) {
                      if (line.startsWith("data:")) {
                         String json = line.substring(5).trim();
-                        if (json.startsWith("{")) parsePayloadJson(json, listener);
+                        if (json.startsWith("{") && !parseDuo(json)) parsePayloadJson(json, listener);
                      }
                   }
                }

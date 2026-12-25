@@ -20,7 +20,14 @@ public enum EmoteType {
    ORANGE_JUSTICE("orange_justice", "Orange justice", Dance.of(Animation.ORANGE_JUSTICE, 121.6F, 29433L, false, null)),
    PASSINHO_DO_JAMAL("passinho_do_jamal", "Passinho do jamal", Dance.of(Animation.PASSINHO_DO_JAMAL, 170.0F, 11433L, false, null)),
    LUSH_LIFE("lush_life", "Lush life", Dance.of(Animation.LUSH_LIFE, 98.0F, 14419L, false, null)),
-   WHOLESOME_SHUFFLE("wholesome_shuffle", "Drdonutt wholesome moment", Dance.of(Animation.SHUFFLE, 124.0F, 38900L, true, "neon_shuffle"));
+   WHOLESOME_SHUFFLE("wholesome_shuffle", "Drdonutt wholesome moment", Dance.of(Animation.SHUFFLE, 124.0F, 38900L, true, "neon_shuffle")),
+   // Two-player emotes, played by DuoEmotes.
+   HIGH_FIVE("high_five", "High five"),
+   FIST_BUMP("fist_bump", "Fist bump"),
+   DUO_DANCE("duo_dance", "Waltz"),
+   DUO_HUG("duo_hug", "Hug"),
+   PIGGYBACK("piggyback", "Piggyback"),
+   ROCK_PAPER_SCISSORS("rock_paper_scissors", "Rock paper scissors");
 
    private final String id;
    private final String displayName;
@@ -39,6 +46,11 @@ public enum EmoteType {
    /** The dance this emote plays, or null for vehicle and prop emotes. */
    public Dance dance() {
       return this.dance;
+   }
+
+   /** Needs a second player: never played alone, see DuoEmotes. */
+   public boolean duo() {
+      return this.ordinal() >= HIGH_FIVE.ordinal();
    }
 
    public String getId() {

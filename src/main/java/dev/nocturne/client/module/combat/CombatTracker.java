@@ -44,7 +44,7 @@ public final class CombatTracker {
 	}
 
 	private void onAttack(AttackEvent e) {
-		if (!(e.target() instanceof LivingEntity living)) return;
+		if (!(e.target() instanceof LivingEntity living) || TrainingDummyModule.is(living)) return;
 		Minecraft mc = Minecraft.getInstance();
 		targetId = living.getId();
 		lastTargetHurt = living.hurtTime;

@@ -6,6 +6,7 @@ import { Hono } from 'hono'
 import { requireAuth, findUserById, type AuthVariables } from '../auth.js'
 import { db, type UserRow } from '../db.js'
 import { env } from '../env.js'
+import { cleanLook } from '../look.js'
 import { findUserByMinecraft, normUuid } from '../minecraft.js'
 import { relayInfo } from '../relay.js'
 
@@ -179,6 +180,24 @@ gameRoutes.post('/cosmetics/pets', async (c) => {
   const out: Record<string, string> = {}
   for (const [uuid, row] of usersFor(await uuidsFrom(c.req))) {
     if (row.equipped_pet) out[uuid] = row.equipped_pet
+  }
+  return c.json(out)
+})
+
+/** What the player wears (wings, hat, blade, pet, aura, rank...): the body replaces the whole look. */
+gameRoutes.post('/cosmetics/look', async (c) => {
+  const body = await c.req.json().catch(() => null) as { look?: unknown } | null
+  if (!body || body.look === undefined) return c.json({ message: 'look required' }, 400)
+  const look = cleanLook(body.look)
+  db.prepare('UPDATE users SET look = ? WHERE id = ?').run(look ? JSON.stringify(look) : null, c.get('user').id)
+  return c.json({ ok: true })
+})
+
+/** Looks of these players; those who wear nothing are absent. */
+gameRoutes.post('/cosmetics/looks', async (c) => {
+  const out: Record<string, unknown> = {}
+  for (const [uuid, row] of usersFor(await uuidsFrom(c.req))) {
+    if (row.look) out[uuid] = JSON.parse(row.look)
   }
   return c.json(out)
 })

@@ -4,10 +4,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.nocturne.client.core.PerformanceMode;
+import dev.nocturne.client.cosmetic.Look;
+import dev.nocturne.client.cosmetic.Looks;
 import dev.nocturne.client.module.Module;
 import dev.nocturne.client.module.ModuleCategory;
 import dev.nocturne.client.module.setting.BoolSetting;
 import dev.nocturne.client.module.setting.ColorSetting;
+import dev.nocturne.client.module.setting.EnumSetting;
 import dev.nocturne.client.module.setting.NumberSetting;
 import dev.nocturne.client.ui.Icons;
 import dev.nocturne.client.ui.theme.Colors;
@@ -17,7 +20,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
@@ -25,8 +28,20 @@ import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
+/** What you wear: wings, hats, a katana, pets... Other Nocturne players see it through {@link Look}. */
 public final class CosmeticsModule extends Module {
+	public enum WingStyle { FEATHER, ANGEL, DEMON, DRAGON, BUTTERFLY }
+
+	public enum HatStyle { NONE, CROWN, STRAW_HAT, SANTA_HAT, HEADSET, WITCH_HAT, MACE_HEAD, ELYTRA_HEAD, CRYSTAL_HEAD, SWORD_HEAD }
+
+	public enum BladeStyle { NONE, KURO, SHIRO, CHI, KIN, ODACHI, KORI, HONO, NEON, JADE, SAKURA }
+
+	public enum PetKind { NONE, MINI, WOLF, CAT, FOX, RABBIT, BEE, ALLAY, AXOLOTL, FROG, PARROT, SLIME, CHICK, LUTIN }
+
+	private static final double MAX_DISTANCE_SQ = 64 * 64;
+
 	private final BoolSetting wings = settings.bool("wings", true);
+	private final EnumSetting<WingStyle> wingStyle = settings.choice("wing_style", WingStyle.FEATHER);
 	private final ColorSetting featherColor = settings.color("feather_color", 0xFFE9E6FC, false);
 	private final NumberSetting wingScale = settings.number("wing_scale", 1, 0.65, 1.4, 0.05);
 	private final BoolSetting crown = settings.bool("crown", false);
@@ -35,12 +50,17 @@ public final class CosmeticsModule extends Module {
 	private final BoolSetting companion = settings.bool("companion", false);
 	private final NumberSetting companionScale = settings.number("companion_scale", 0.25, 0.15, 0.4, 0.025);
 
+	private final EnumSetting<HatStyle> hat = settings.choice("hat", HatStyle.NONE);
+	private final EnumSetting<BladeStyle> blade = settings.choice("blade", BladeStyle.NONE);
+	private final EnumSetting<PetKind> pet = settings.choice("pet", PetKind.NONE);
+
 	private EntityModelSet models;
 	private PlayerModel wide;
 	private PlayerModel slim;
 
 	public CosmeticsModule() {
 		super("cosmetics", ModuleCategory.VISUAL, Icons.STAR, false);
+		wingStyle.visibleWhen(wings::value);
 		featherColor.visibleWhen(wings::value);
 		wingScale.visibleWhen(wings::value);
 		gem.visibleWhen(crown::value);
@@ -48,12 +68,74 @@ public final class CosmeticsModule extends Module {
 		WorldRenderEvents.AFTER_ENTITIES.register(this::render);
 	}
 
-	private void render(WorldRenderContext context) {
-		if (!isEnabled() || PerformanceMode.active() || context.consumers() == null) return;
-		Minecraft mc = Minecraft.getInstance();
-		LocalPlayer player = mc.player;
-		if (player == null || !player.isAlive() || player.isInvisible() || player.isSleeping()) return;
+	// --- The look shared with other players (null: nothing) ---
 
+	public String wingsId() {
+		return wings.value() ? id(wingStyle.value()) : null;
+	}
+
+	public int wingsColor() {
+		return featherColor.argb();
+	}
+
+	public float wingsScale() {
+		return wingScale.floatValue();
+	}
+
+	public String hatId() {
+		return id(hat.value());
+	}
+
+	public String bladeId() {
+		return id(blade.value());
+	}
+
+	public String petId() {
+		return id(pet.value());
+	}
+
+	public boolean crown() {
+		return crown.value();
+	}
+
+	public int gem() {
+		return gem.argb();
+	}
+
+	public boolean halo() {
+		return halo.value();
+	}
+
+	public int haloColor() {
+		return dev.nocturne.client.ui.theme.Theme.accent();
+	}
+
+	public boolean companion() {
+		return companion.value();
+	}
+
+	public float companionScale() {
+		return companionScale.floatValue();
+	}
+
+	private static String id(Enum<?> value) {
+		String name = value.name().toLowerCase(java.util.Locale.ROOT);
+		return name.equals("none") ? null : name;
+	}
+
+	/** Feather wings, crown, halo and companion of every player; hats, katanas and textured wings are in CosmeticLayer. */
+	private void render(WorldRenderContext context) {
+		if (PerformanceMode.active() || context.consumers() == null) return;
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level == null || mc.player == null) return;
+		for (AbstractClientPlayer player : mc.level.players()) {
+			if (!player.isAlive() || player.isInvisible() || player.isSpectator() || player.isSleeping() || player.distanceToSqr(mc.player) > MAX_DISTANCE_SQ) continue;
+			Look look = Looks.of(player);
+			if (look != null) draw(context, mc, player, look);
+		}
+	}
+
+	private void draw(WorldRenderContext context, Minecraft mc, AbstractClientPlayer player, Look look) {
 		float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		float time = (player.tickCount + partial) / 20;
 		Vec3 camera = context.worldState().cameraRenderState.pos;
@@ -61,23 +143,24 @@ public final class CosmeticsModule extends Module {
 		float yaw = Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot);
 		boolean firstPerson = mc.options.getCameraType().isFirstPerson() && mc.getCameraEntity() == player;
 		PoseStack pose = context.matrices();
-		if (!firstPerson && (wings.value() || crown.value())) {
+		boolean feathers = "feather".equals(look.wings());
+		if (!firstPerson && (feathers || look.crown())) {
 			VertexConsumer mesh = context.consumers().getBuffer(WorldFx.COSMETIC_MESH);
-			if (wings.value()) drawWings(pose, mesh, origin, player, yaw, time);
-			if (crown.value()) drawCrown(pose, mesh, origin, player, partial);
+			if (feathers) drawWings(pose, mesh, origin, player, look, yaw, time);
+			if (look.crown()) drawCrown(pose, mesh, origin, player, look.gem(), partial);
 		}
-		if (!firstPerson && halo.value()) drawHalo(context, origin, player, time);
-		if (companion.value()) drawCompanion(context, mc, player, pose, origin, yaw, time);
+		if (!firstPerson && look.halo()) drawHalo(context, origin, player, look.haloColor(), time);
+		if (look.companion()) drawCompanion(context, mc, player, pose, origin, look.companionScale(), yaw, time);
 	}
 
-	private void drawWings(PoseStack pose, VertexConsumer mesh, Vec3 origin, LocalPlayer player, float yaw, float time) {
+	private void drawWings(PoseStack pose, VertexConsumer mesh, Vec3 origin, AbstractClientPlayer player, Look look, float yaw, float time) {
 		float movement = (float) Math.min(1, player.getDeltaMovement().horizontalDistance() * 3);
 		float beat = (float) Math.sin(time * (3 + movement * 1.7)) * (16 + movement * 15);
-		int base = featherColor.argb();
+		int base = look.wingsColor();
 		pose.pushPose();
 		pose.translate(origin.x, origin.y + player.getEyeHeight() - 0.26, origin.z);
 		pose.mulPose(Axis.YP.rotationDegrees(180 - yaw));
-		float scale = wingScale.floatValue();
+		float scale = look.wingsScale();
 		pose.scale(scale, scale, scale);
 		for (int side : new int[]{-1, 1}) {
 			pose.pushPose();
@@ -101,17 +184,17 @@ public final class CosmeticsModule extends Module {
 		pose.popPose();
 	}
 
-	/** A glowing ring floating above the head, in the theme colours, gently bobbing. */
-	private void drawHalo(WorldRenderContext context, Vec3 origin, LocalPlayer player, float time) {
+	/** A glowing ring floating above the head, in the wearer's theme colour, gently bobbing. */
+	private void drawHalo(WorldRenderContext context, Vec3 origin, AbstractClientPlayer player, int color, float time) {
 		float y = (float) (origin.y + player.getBbHeight() + 0.18 + Math.sin(time * 2.2) * 0.03);
 		float x = (float) origin.x, z = (float) origin.z;
 		Matrix4f m = context.matrices().last().pose();
-		int a = dev.nocturne.client.ui.theme.Theme.accent(), b = dev.nocturne.client.ui.theme.Theme.accent2();
+		int a = color, b = player == Minecraft.getInstance().player ? dev.nocturne.client.ui.theme.Theme.accent2() : Colors.mix(color, 0xFFFFFFFF, 0.35f);
 		WorldFx.ring(context.consumers().getBuffer(WorldFx.LIGHT), m, x, y, z, 0.32f, 0.09f, 40, a, b);
 		WorldFx.flat(context.consumers().getBuffer(WorldFx.GLOW), m, x, y, z, 0.42f, Colors.fade(a, 0.35f));
 	}
 
-	private void drawCrown(PoseStack pose, VertexConsumer mesh, Vec3 origin, LocalPlayer player, float partial) {
+	private void drawCrown(PoseStack pose, VertexConsumer mesh, Vec3 origin, AbstractClientPlayer player, int gemColor, float partial) {
 		pose.pushPose();
 		pose.translate(origin.x, origin.y + player.getEyeHeight() + 0.22, origin.z);
 		pose.mulPose(Axis.YP.rotationDegrees(180 - player.getYHeadRot()));
@@ -132,14 +215,14 @@ public final class CosmeticsModule extends Module {
 						x * 0.31f, 0.20f, z * 0.31f, x * 0.31f, 0.20f, z * 0.31f, gold);
 				float cx = x * 0.304f, cz = z * 0.304f;
 				quad(mesh, matrix, cx, 0.065f, cz, cx - z * 0.039f, 0.113f, cz + x * 0.039f,
-						cx, 0.159f, cz, cx + z * 0.039f, 0.113f, cz - x * 0.039f, gem.argb());
+						cx, 0.159f, cz, cx + z * 0.039f, 0.113f, cz - x * 0.039f, gemColor);
 			}
 		}
 		pose.popPose();
 	}
 
-	private void drawCompanion(WorldRenderContext context, Minecraft mc, LocalPlayer player, PoseStack pose,
-			Vec3 origin, float yaw, float time) {
+	private void drawCompanion(WorldRenderContext context, Minecraft mc, AbstractClientPlayer player, PoseStack pose,
+			Vec3 origin, float scale, float yaw, float time) {
 		EntityModelSet current = mc.getEntityModels();
 		if (current != models) {
 			wide = new PlayerModel(current.bakeLayer(ModelLayers.PLAYER), false);
@@ -157,7 +240,6 @@ public final class CosmeticsModule extends Module {
 		pose.mulPose(Axis.YP.rotationDegrees(180 - yaw));
 		pose.translate(-0.74, 0, -0.82);
 		pose.mulPose(Axis.YP.rotationDegrees(15 + (float) Math.sin(time * 1.4) * 13));
-		float scale = companionScale.floatValue();
 		pose.scale(-scale, -scale, scale);
 		pose.translate(0, -1.501, 0);
 		VertexConsumer skinBuffer = context.consumers().getBuffer(RenderTypes.entityCutout(skin.body().texturePath()));

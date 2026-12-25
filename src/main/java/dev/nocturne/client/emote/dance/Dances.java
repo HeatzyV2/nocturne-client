@@ -38,19 +38,29 @@ public final class Dances {
 		confettiFired = false;
 		Dance dance = now.dance();
 		if (dance == null) {
-			if (cameraBefore != null && mc.options.getCameraType() == CameraType.THIRD_PERSON_BACK) mc.options.setCameraType(cameraBefore);
-			cameraBefore = null;
+			thirdPerson(false);
 			return;
 		}
 		if (dance.animation() == Dance.Animation.ORANGE_JUSTICE) OrangeJusticeAnimation.prepare();
-		if (cameraBefore == null && mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
-			cameraBefore = mc.options.getCameraType();
-			mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-		}
+		thirdPerson(true);
 		if (dance.music() != null) {
 			music = new DanceSound(dance.music(), 0.75F);
 			mc.getSoundManager().play(music);
 		}
+	}
+
+	/** Shows you from behind during an emote, then gives your camera back. */
+	public static void thirdPerson(boolean on) {
+		var options = Minecraft.getInstance().options;
+		if (on) {
+			if (cameraBefore == null && options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
+				cameraBefore = options.getCameraType();
+				options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			}
+			return;
+		}
+		if (cameraBefore != null && options.getCameraType() == CameraType.THIRD_PERSON_BACK) options.setCameraType(cameraBefore);
+		cameraBefore = null;
 	}
 
 	/** Ends the local dance when it is over or when the player acts. */

@@ -8,7 +8,8 @@ import { customAlphabet, nanoid } from 'nanoid'
 import { requireAuth, findUserByUsername, findUserById, type AuthVariables } from '../auth.js'
 import { db } from '../db.js'
 import { env } from '../env.js'
-import { findUserByMinecraftName } from '../minecraft.js'
+import { MAX_BLOCKS, blockedBetween } from '../blocks.js'
+import { findUserByMinecraft, findUserByMinecraftName, normUuid } from '../minecraft.js'
 import { ONLINE_WINDOW_MS } from './game.js'
 
 const tokenId = customAlphabet('abcdefghijklmnopqrstuvwxyz0123456789', 24)
@@ -234,6 +235,7 @@ socialRoutes.post('/friends/request', async (c) => {
   if (peer && peer.id === user.id) {
     return c.json({ message: 'cannot add yourself' }, 400)
   }
+  if (peer && blockedBetween(user.id, peer.id)) return c.json({ message: 'this player is blocked' }, 403)
 
   const existing = db.prepare(
     'SELECT * FROM friends WHERE user_id = ? AND (username = ? COLLATE NOCASE OR (peer_id IS NOT NULL AND peer_id = ?))',
@@ -293,6 +295,41 @@ socialRoutes.post('/friends/:id/remove', (c) => {
     db.prepare('DELETE FROM friends WHERE user_id = ? AND peer_id = ?').run(row.peer_id, user.id)
     publishSocial(row.peer_id, { type: 'friends' })
   }
+  return c.json({ ok: true })
+})
+
+// Blocked players: no friendship, message, emote or invite between the two. Keyed by Minecraft UUID.
+
+socialRoutes.get('/blocks', (c) => {
+  const rows = db.prepare('SELECT mc_uuid, name, created_at FROM user_blocks WHERE user_id = ? ORDER BY name COLLATE NOCASE')
+    .all(c.get('user').id) as { mc_uuid: string, name: string, created_at: string }[]
+  return c.json(rows.map(r => ({ uuid: r.mc_uuid, name: r.name, created_at: r.created_at })))
+})
+
+socialRoutes.post('/blocks', async (c) => {
+  const user = c.get('user')
+  const body = await c.req.json().catch(() => null) as { uuid?: unknown, name?: unknown } | null
+  const uuid = typeof body?.uuid === 'string' ? normUuid(body.uuid) : ''
+  const name = typeof body?.name === 'string' ? body.name.trim().slice(0, 32) : ''
+  if (!/^[0-9a-f]{32}$/.test(uuid)) return c.json({ message: 'invalid uuid' }, 400)
+  if (user.mc_uuid && normUuid(user.mc_uuid) === uuid) return c.json({ message: 'cannot block yourself' }, 400)
+  const { n } = db.prepare('SELECT COUNT(*) AS n FROM user_blocks WHERE user_id = ?').get(user.id) as { n: number }
+  if (n >= MAX_BLOCKS) return c.json({ message: 'too many blocked players' }, 400)
+
+  const peer = findUserByMinecraft(uuid)
+  db.transaction(() => {
+    db.prepare('INSERT OR REPLACE INTO user_blocks (user_id, mc_uuid, name, created_at) VALUES (?, ?, ?, ?)')
+      .run(user.id, uuid, name || uuid, new Date().toISOString())
+    db.prepare("DELETE FROM friends WHERE user_id = ? AND (peer_id = ? OR lower(replace(uuid, '-', '')) = ?)").run(user.id, peer?.id ?? '', uuid)
+    if (peer) db.prepare('DELETE FROM friends WHERE user_id = ? AND peer_id = ?').run(peer.id, user.id)
+  })()
+  publishSocial(user.id, { type: 'friends' })
+  if (peer) publishSocial(peer.id, { type: 'friends' })
+  return c.json({ ok: true })
+})
+
+socialRoutes.post('/blocks/:uuid/remove', (c) => {
+  db.prepare('DELETE FROM user_blocks WHERE user_id = ? AND mc_uuid = ?').run(c.get('user').id, normUuid(c.req.param('uuid')))
   return c.json({ ok: true })
 })
 
@@ -379,7 +416,7 @@ socialRoutes.get('/conversations', (c) => {
     WHERE user_a = ? OR user_b = ?
     ORDER BY updated_at DESC
   `).all(user.id, user.id) as ConvRow[]
-  return c.json(rows.map(r => conversationView(r, user.id)))
+  return c.json(rows.filter(r => !blockedBetween(user.id, otherUser(r, user.id))).map(r => conversationView(r, user.id)))
 })
 
 socialRoutes.post('/conversations', async (c) => {
@@ -460,6 +497,7 @@ socialRoutes.post('/conversations/:id/messages', async (c) => {
   if (!conv || (conv.user_a !== user.id && conv.user_b !== user.id)) {
     return c.json({ message: 'conversation not found' }, 404)
   }
+  if (blockedBetween(user.id, otherUser(conv, user.id))) return c.json({ message: 'this player is blocked' }, 403)
   if (media_id) {
     const media = db.prepare('SELECT * FROM media WHERE id = ? AND owner_id = ?').get(media_id, user.id) as { status: string } | undefined
     if (!media || media.status !== 'ready') {

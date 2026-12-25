@@ -26,11 +26,12 @@ import java.util.function.Consumer;
  * wheel was opened in click mode). The centre stops the emote that is playing. Previews are the Nocturne 1.1 ones.
  */
 public final class EmoteWheelScreen extends Screen {
-	/** Pages of five, switched with the mouse wheel: vehicles and props, then the dances. */
+	/** Pages switched with the mouse wheel: vehicles and props, the dances, then the emotes for two players. */
 	private static final EmoteType[][] PAGES = {
 			{EmoteType.MOTORCYCLE, EmoteType.ELECTRIC_SCOOTER, EmoteType.WHEELCHAIR, EmoteType.CASH_THRONE, EmoteType.RUSSIAN_ROULETTE},
 			{EmoteType.TAKE_THE_L, EmoteType.ORANGE_JUSTICE, EmoteType.TWERKING, EmoteType.LUSH_LIFE, EmoteType.PASSINHO_DO_JAMAL},
-			{EmoteType.WIZOX_BAN, EmoteType.FAREX_PULL_MY_PEARL, EmoteType.HOPPIN_DIH, EmoteType.WHOLESOME_SHUFFLE, EmoteType.JERKING_OFF}};
+			{EmoteType.WIZOX_BAN, EmoteType.FAREX_PULL_MY_PEARL, EmoteType.HOPPIN_DIH, EmoteType.WHOLESOME_SHUFFLE, EmoteType.JERKING_OFF},
+			{EmoteType.HIGH_FIVE, EmoteType.FIST_BUMP, EmoteType.DUO_DANCE, EmoteType.DUO_HUG, EmoteType.PIGGYBACK, EmoteType.ROCK_PAPER_SCISSORS}};
 	private static int page;
 	private EmoteType[] emotes = PAGES[page];
 	private static final int CENTER = -2;
@@ -39,7 +40,7 @@ public final class EmoteWheelScreen extends Screen {
 	private final Consumer<EmoteType> play;
 	private final Bind holdKey;
 	private final long openedAt = System.currentTimeMillis();
-	private final float[] hoverAnim = new float[5];
+	private final float[] hoverAnim = new float[6];
 	private float centerAnim;
 	private int hovered = NONE;
 	private boolean done;

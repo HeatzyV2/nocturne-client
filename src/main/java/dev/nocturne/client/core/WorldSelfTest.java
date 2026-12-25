@@ -15,7 +15,7 @@ import java.util.function.Consumer;
  */
 final class WorldSelfTest {
 	private static final String WORLD = "Nocturne Test";
-	private static final int STEP_TICKS = 30;
+	private static final int STEP_TICKS = System.getenv("NOCTURNE_TEST_SOCIAL") != null ? 14 : 30;
 
 	private final List<Runnable> steps = new ArrayList<>();
 	private final Nocturne nocturne;
@@ -38,6 +38,11 @@ final class WorldSelfTest {
 	private void plan(Minecraft mc) {
 		if (System.getenv("NOCTURNE_TEST_PVP") != null) {
 			pvp(mc);
+			steps.add(mc::stop);
+			return;
+		}
+		if (System.getenv("NOCTURNE_TEST_SOCIAL") != null) {
+			social(mc);
 			steps.add(mc::stop);
 			return;
 		}
@@ -314,6 +319,141 @@ final class WorldSelfTest {
 		} catch (ReflectiveOperationException e) {
 			throw new IllegalStateException(e);
 		}
+	}
+
+	/** Social, cosmetics, PvP and extras, with a second player that only exists on this screen. */
+	private void social(Minecraft mc) {
+		command(mc, "gamemode creative");
+		command(mc, "time set 6000");
+		command(mc, "weather clear");
+		command(mc, "tp @s 300 200 300 0 10");
+		for (int i = 0; i < 6; i++) steps.add(() -> {
+		});
+		command(mc, "fill 285 199 285 315 199 315 minecraft:smooth_stone");
+		command(mc, "tp @s 300 200 300 0 10");
+		command(mc, "kill @e[type=!player]");
+		command(mc, "item replace entity @s hotbar.0 with minecraft:diamond_sword");
+		steps.add(() -> {
+			mc.player.setXRot(10);
+			mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+		});
+		with("cosmetics", m -> {
+			m.setEnabled(true);
+			set(m, "crown", "false");
+			set(m, "companion", "false");
+			set(m, "wings", "true");
+		});
+		for (String wing : new String[]{"FEATHER", "ANGEL", "DEMON", "DRAGON", "BUTTERFLY"}) {
+			with("cosmetics", m -> set(m, "wing_style", wing));
+			steps.add(() -> shot("wing-" + wing.toLowerCase()));
+		}
+		with("cosmetics", m -> set(m, "wings", "false"));
+		String[] hats = {"CROWN", "STRAW_HAT", "SANTA_HAT", "HEADSET", "WITCH_HAT", "MACE_HEAD", "ELYTRA_HEAD", "CRYSTAL_HEAD", "SWORD_HEAD"};
+		String[] blades = {"KURO", "SHIRO", "CHI", "KIN", "ODACHI", "KORI", "HONO", "NEON", "JADE"};
+		String[] pets = {"MINI", "WOLF", "CAT", "FOX", "BEE", "ALLAY", "AXOLOTL", "CHICK", "LUTIN"};
+		for (int i = 0; i < hats.length; i++) {
+			int n = i;
+			with("cosmetics", m -> {
+				set(m, "hat", hats[n]);
+				set(m, "blade", blades[n]);
+				set(m, "pet", pets[n]);
+			});
+			steps.add(() -> {
+			});
+			steps.add(() -> {
+				check("pet " + pets[n], dev.nocturne.client.cosmetic.Pets.count() == 1);
+				shot("cosmetics-" + n);
+			});
+		}
+		with("cosmetics", m -> {
+			set(m, "hat", "NONE");
+			set(m, "blade", "NONE");
+			set(m, "pet", "NONE");
+			m.setEnabled(false);
+		});
+		steps.add(() -> check("pets removed", dev.nocturne.client.cosmetic.Pets.count() == 0));
+		with("jump_circles", m -> m.setEnabled(true));
+		for (String effect : new String[]{"SPARKLES", "SHOCKWAVE", "BLOCKS", "HEARTS", "PETALS", "FLAMES", "NOTES", "STARS", "SNOW", "RAINBOW", "BUTTERFLIES", "LEAVES", "BILLS",
+				"SPIRAL", "FIREFLIES", "GALAXY", "BOLT", "BUBBLES", "FAIRY", "HALO"}) {
+			with("jump_circles", m -> set(m, "effect", effect));
+			steps.add(() -> {
+				mc.player.jumpFromGround();
+				burst("jump-" + effect.toLowerCase(), 3, 6);
+			});
+		}
+		with("jump_circles", m -> m.setEnabled(false));
+
+		net.minecraft.client.player.RemotePlayer[] other = new net.minecraft.client.player.RemotePlayer[1];
+		steps.add(() -> {
+			other[0] = new net.minecraft.client.player.RemotePlayer(mc.level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "Alex"));
+			other[0].setId(-77);
+			var look = mc.player.getLookAngle().yRot((float) Math.PI / 2).multiply(1, 0, 1).normalize();
+			other[0].snapTo(mc.player.getX() + look.x * 2.5, mc.player.getY(), mc.player.getZ() + look.z * 2.5, mc.player.getYRot() + 180, 0);
+			other[0].setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE));
+			mc.level.addEntity(other[0]);
+		});
+		for (var type : new dev.nocturne.client.emote.EmoteType[]{dev.nocturne.client.emote.EmoteType.HIGH_FIVE, dev.nocturne.client.emote.EmoteType.FIST_BUMP,
+				dev.nocturne.client.emote.EmoteType.DUO_DANCE, dev.nocturne.client.emote.EmoteType.DUO_HUG, dev.nocturne.client.emote.EmoteType.PIGGYBACK,
+				dev.nocturne.client.emote.EmoteType.ROCK_PAPER_SCISSORS}) {
+			steps.add(() -> {
+				dev.nocturne.client.emote.DuoEmotes.start(mc.player.getUUID(), other[0].getUUID(), type, 5);
+				burst("duo-" + type.getId(), 5, 17);
+			});
+			steps.add(() -> check("duo " + type.getId(), dev.nocturne.client.emote.DuoEmotes.playing(mc.player.getUUID())));
+		}
+		steps.add(() -> dev.nocturne.client.emote.EmoteManager.getInstance().setLocalEmote(dev.nocturne.client.emote.EmoteType.NONE));
+		steps.add(() -> check("duo stopped", !dev.nocturne.client.emote.DuoEmotes.playing(other[0].getUUID())));
+
+		with("chat_bubbles", m -> m.setEnabled(true));
+		steps.add(() -> {
+			mc.gui.getChat().addMessage(net.minecraft.network.chat.Component.literal("<" + mc.player.getName().getString() + "> Bonjour, voici une bulle de chat assez longue !"));
+			dev.nocturne.client.module.utility.ChatBubblesModule.say(other[0], "Salut", 6000);
+		});
+		steps.add(() -> shot("bubbles"));
+		steps.add(() -> {
+			mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+			mc.player.setYRot(mc.player.getYRot() - 90);
+		});
+		with("transparent_players", m -> m.setEnabled(true));
+		with("hitboxes", m -> m.setEnabled(true));
+		steps.add(() -> shot("transparent"));
+		with("transparent_players", m -> m.setEnabled(false));
+		steps.add(() -> other[0].hurtTime = 60);
+		steps.add(() -> shot("hitbox-hurt"));
+		with("hitboxes", m -> m.setEnabled(false));
+		steps.add(() -> mc.level.removeEntity(-77, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED));
+		with("training_dummy", m -> m.setEnabled(true));
+		for (int i = 0; i < 3; i++) {
+			steps.add(() -> mc.level.entitiesForRendering().forEach(e -> {
+				if (dev.nocturne.client.module.combat.TrainingDummyModule.is(e)) mc.gameMode.attack(mc.player, e);
+			}));
+		}
+		steps.add(() -> shot("dummy"));
+		with("training_dummy", m -> m.setEnabled(false));
+		with("kill_title", m -> {
+			m.setEnabled(true);
+			((dev.nocturne.client.module.combat.KillTitleModule) m).show("Steve");
+		});
+		steps.add(() -> shot("kill-title"));
+		with("kill_title", m -> m.setEnabled(false));
+		for (var style : dev.nocturne.client.module.utility.PaymentsModule.PayStyle.values()) {
+			with("payments", m -> {
+				m.setEnabled(true);
+				set(m, "style", style.name());
+				((dev.nocturne.client.module.utility.PaymentsModule) m).receive(new dev.nocturne.client.module.utility.PaymentsModule.Payment("Steve", 1_500_000));
+			});
+			steps.add(() -> {
+			});
+			steps.add(() -> shot("pay-" + style.name().toLowerCase()));
+		}
+		with("payments", m -> m.setEnabled(false));
+
+		with("menu_music", m -> m.setEnabled(true));
+		steps.add(() -> mc.setScreen(new dev.nocturne.client.ui.screen.ClickGuiScreen(null)));
+		for (int i = 0; i < 3; i++) steps.add(() -> {
+		});
+		steps.add(() -> mc.setScreen(null));
+		with("menu_music", m -> m.setEnabled(false));
 	}
 
 	private static void check(String what, boolean ok) {

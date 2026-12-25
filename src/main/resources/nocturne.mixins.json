@@ -77,6 +77,12 @@
 		"SkyRenderingMixin",
 		"WorldWeatherMixin",
 		"WeatherRenderingMixin",
+		"AvatarAccessor",
+		"HitboxColorMixin",
+		"TransparentArmorMixin",
+		"TransparentEquipmentMixin",
+		"BrokenShieldMixin",
+		"DummyPickMixin",
 		"online.OnlineCapeLayerMixin",
 		"online.OnlineNameTagBadgeMixin",
 		"online.OnlineTabBadgeMixin"

@@ -98,6 +98,8 @@ addColumn('users', 'equipped_cape', 'TEXT')
 addColumn('users', 'equipped_pet', 'TEXT')
 addColumn('users', 'cape_animated', 'INTEGER NOT NULL DEFAULT 1')
 addColumn('users', 'mojang_cape_url', 'TEXT')
+// JSON of the cosmetics the player wears in the mod (see src/look.ts), shown to other Nocturne players.
+addColumn('users', 'look', 'TEXT')
 // 1 once Mojang confirmed the account owns mc_uuid (game sign-in, or a launcher link with proof).
 addColumn('users', 'mc_verified', 'INTEGER NOT NULL DEFAULT 0')
 
@@ -127,6 +129,17 @@ CREATE TABLE IF NOT EXISTS user_cosmetics (
 );
 
 CREATE INDEX IF NOT EXISTS idx_users_mc_uuid ON users(mc_uuid);
+
+-- Players blocked by a user, by Minecraft UUID (undashed, lower case): they need no Nocturne account.
+CREATE TABLE IF NOT EXISTS user_blocks (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  mc_uuid TEXT NOT NULL,
+  name TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, mc_uuid)
+);
+
+CREATE INDEX IF NOT EXISTS idx_user_blocks_uuid ON user_blocks(mc_uuid);
 `)
 
 export type UserRow = {
@@ -145,6 +158,7 @@ export type UserRow = {
   equipped_pet?: string | null
   cape_animated?: number
   mojang_cape_url?: string | null
+  look?: string | null
   mc_verified?: number
   disabled_at?: string | null
 }

@@ -662,5 +662,45 @@
         "stream": true
       }
     ]
+  },
+  "menu.indigo": {
+    "sounds": [
+      {
+        "name": "nocturne:menu/indigo",
+        "stream": true
+      }
+    ]
+  },
+  "menu.velours": {
+    "sounds": [
+      {
+        "name": "nocturne:menu/velours",
+        "stream": true
+      }
+    ]
+  },
+  "menu.cristal": {
+    "sounds": [
+      {
+        "name": "nocturne:menu/cristal",
+        "stream": true
+      }
+    ]
+  },
+  "menu.neon": {
+    "sounds": [
+      {
+        "name": "nocturne:menu/neon",
+        "stream": true
+      }
+    ]
+  },
+  "menu.cosmos": {
+    "sounds": [
+      {
+        "name": "nocturne:menu/cosmos",
+        "stream": true
+      }
+    ]
   }
 }

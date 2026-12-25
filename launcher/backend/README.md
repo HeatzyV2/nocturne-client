@@ -211,11 +211,17 @@ they launch Nocturne Client (no sign-up needed in game).
 - Game (Bearer game token): `POST /api/users/heartbeat`, `POST /api/users/grades`, `POST /api/cosmetics/{equipped,animated,pets}`
   (`{ uuids }` → `{ uuid: value }`), `GET /api/cosmetics/owned/:uuid`, `POST /api/cosmetics/{buy,equip,equip-pet,cape-animated,mojang-cape}`,
   `GET /api/cosmetics/{texture,pet-model}/:id`
+- Looks (Bearer game token): `POST /api/cosmetics/look` `{ look: object | null }` replaces what the player wears in the mod,
+  `POST /api/cosmetics/looks` `{ uuids }` → `{ uuid: look }`. Fields and limits: `src/look.ts`
+- Emotes (Bearer game token): `POST /api/emotes/play` `{ room, emote, flag }`, `GET /api/emotes/stream?room=` (SSE),
+  `POST /api/emotes/duo` `{ room, emote, to, action: "invite" | "accept" }` (two-player emotes: invite valid 30 s, then the
+  room gets `{ u, n, e, k: "start", t, r }`)
 - Public: `GET /api/cosmetics/catalog`, `GET /api/shop/balance/:uuid`, `GET /api/subscription/status/:uuid`,
   `GET /api/partners/ingame`, `GET /api/servers`, `GET /api/relay`, `GET /api/news`, `GET /api/news/media/:file`
 - `GET|POST /api/curseforge/*` — proxy (501 without key)
 - `POST /api/share/upload-url` → PUT zip → `POST /api/share/:code/complete`
 - Social under `/api/social/*`
+- Blocked players: `GET|POST /api/social/blocks` (`{ uuid, name }`), `POST /api/social/blocks/:uuid/remove`
 
 ## HTTPS: `api.nocturneclient.fr`
 

@@ -28,6 +28,7 @@ public abstract class ChatComponentMixin {
 	@ModifyVariable(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V",
 			at = @At("HEAD"), argsOnly = true)
 	private Component nocturne$decorate(Component message) {
+		dev.nocturne.client.module.utility.ChatBubblesModule.onChat(message.getString());
 		if (Hooks.betterChat == null || !Hooks.betterChat.isEnabled()) {
 			nocturne$lastRaw = null;
 			return message;

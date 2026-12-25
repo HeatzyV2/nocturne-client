@@ -1,6 +1,7 @@
 package dev.nocturne.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.nocturne.client.emote.DuoEmotes;
 import dev.nocturne.client.emote.dance.ArticulatedEmoteRig;
 import dev.nocturne.client.emote.dance.BendableEmoteRig;
 import dev.nocturne.client.emote.dance.Dances;
@@ -40,6 +41,8 @@ public abstract class DanceHumanoidModelMixin implements EmoteRigAccess {
 
 	@Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V", at = @At("TAIL"))
 	private void nocturne$applyDance(HumanoidRenderState state, CallbackInfo ci) {
-		if (state instanceof AvatarRenderState avatar) Dances.apply((HumanoidModel<?>) (Object) this, avatar);
+		if (!(state instanceof AvatarRenderState avatar)) return;
+		Dances.apply((HumanoidModel<?>) (Object) this, avatar);
+		DuoEmotes.apply((HumanoidModel<?>) (Object) this, avatar);
 	}
 }

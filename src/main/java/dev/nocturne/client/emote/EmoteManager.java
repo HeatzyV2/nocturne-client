@@ -44,8 +44,26 @@ public final class EmoteManager {
       return this.syncClient.isConnected();
    }
 
+   /** Sends a two-player invitation or its answer; the callback runs on the client thread. */
+   void sendDuo(EmoteType type, UUID to, String action, java.util.function.Consumer<dev.nocturne.client.online.Backend.Response> done) {
+      this.syncClient.sendDuo(type, to, action, done);
+   }
+
+   /** Forgets what a player was playing without telling the others: a two-player emote takes over for everyone. */
+   void endQuietly(UUID uuid) {
+      this.statesByUuid.remove(uuid);
+      this.statesByName.values().removeIf(st -> st.uuid.equals(uuid));
+      this.statesByEntityId.values().removeIf(st -> st.uuid.equals(uuid));
+      Minecraft mc = Minecraft.getInstance();
+      if (mc.player != null && mc.player.getUUID().equals(uuid) && this.localEmote != EmoteType.NONE) {
+         this.localEmote = EmoteType.NONE;
+         this.throneAnchor = null;
+         Dances.onLocalEmote(EmoteType.NONE);
+      }
+   }
+
    public void setLocalEmote(EmoteType type) {
-      EmoteType safe = type == null ? EmoteType.NONE : type;
+      EmoteType safe = type == null || type.duo() ? EmoteType.NONE : type;
       this.localEmote = safe;
       this.throneAnchor = null;
       boolean outcome = safe == EmoteType.RUSSIAN_ROULETTE && this.secureRng.nextInt(6) == 0;
@@ -54,6 +72,7 @@ public final class EmoteManager {
       Minecraft mc = Minecraft.getInstance();
       if (mc != null && mc.player != null) {
          UUID selfId = mc.player.getUUID();
+         DuoEmotes.stop(selfId);
          if (safe == EmoteType.NONE) {
             this.statesByUuid.remove(selfId);
             this.statesByEntityId.remove(mc.player.getId());
@@ -84,6 +103,7 @@ public final class EmoteManager {
 
    public void onWorldJoin(Minecraft mc) {
       Dances.onLocalEmote(EmoteType.NONE);
+      DuoEmotes.clear();
       this.statesByUuid.clear();
       this.statesByName.clear();
       this.statesByEntityId.clear();
@@ -121,6 +141,7 @@ public final class EmoteManager {
 
       this.syncClient.disconnect();
       Dances.onLocalEmote(EmoteType.NONE);
+      DuoEmotes.clear();
       this.statesByUuid.clear();
       this.statesByName.clear();
       this.statesByEntityId.clear();
@@ -133,7 +154,8 @@ public final class EmoteManager {
       Minecraft mc = Minecraft.getInstance();
       if (mc == null || mc.player == null || !mc.player.getUUID().equals(uuid)) {
          String normName = playerName != null && !playerName.isBlank() ? playerName.toLowerCase(Locale.ROOT) : null;
-         if (type == EmoteType.NONE) {
+         mc.execute(() -> DuoEmotes.stop(uuid));
+         if (type == EmoteType.NONE || type.duo()) {
             this.statesByUuid.remove(uuid);
             if (normName != null) {
                this.statesByName.remove(normName);
@@ -159,6 +181,7 @@ public final class EmoteManager {
       if (mc != null && mc.level != null && mc.player != null) {
          long now = System.currentTimeMillis();
          Dances.tick(mc, this);
+         DuoEmotes.tick(mc);
          if (this.localEmote != EmoteType.NONE && NocturneClientConfig.getInstance().isEmoteSneakToStop() && mc.player.isShiftKeyDown()) {
             this.setLocalEmote(EmoteType.NONE);
          }

@@ -29,4 +29,13 @@ public final class AuraModule extends Module {
 			c.setAuraEnabled(isEnabled());
 		});
 	}
+
+	/** The aura other Nocturne players see on you, or null. */
+	public String sharedStyle() {
+		return isEnabled() && target.value().includesSelf() ? style.value().getId() : null;
+	}
+
+	public String sharedColor() {
+		return isEnabled() ? color.value().getId() : null;
+	}
 }

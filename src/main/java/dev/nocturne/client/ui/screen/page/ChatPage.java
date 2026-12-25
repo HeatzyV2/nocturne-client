@@ -2,6 +2,7 @@ package dev.nocturne.client.ui.screen.page;
 
 import dev.nocturne.client.i18n.Lang;
 import dev.nocturne.client.module.Hooks;
+import dev.nocturne.client.online.Blocks;
 import dev.nocturne.client.online.ChatService;
 import dev.nocturne.client.online.ChatService.Conversation;
 import dev.nocturne.client.online.ChatService.Delivery;
@@ -41,6 +42,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Private messages with Nocturne friends, the same conversations as in the Nocturne launcher. Friends and chats on
@@ -58,6 +60,7 @@ public final class ChatPage extends Page {
 	private final TextField composer;
 	private final SendButton send;
 	private final IconButton remove;
+	private final IconButton block;
 	private final Button stateAction;
 	private final ScrollArea listScroll = new ScrollArea();
 	private final ScrollArea messageScroll = new ScrollArea();
@@ -73,6 +76,7 @@ public final class ChatPage extends Page {
 	private long addFeedbackAt;
 	private boolean adding;
 	private long removeArmedUntil;
+	private long blockArmedUntil;
 	private String shownConversation;
 	private int shownCount;
 	private boolean snapPending;
@@ -86,6 +90,8 @@ public final class ChatPage extends Page {
 		send = new SendButton();
 		remove = new IconButton(Icons.USER_MINUS, () -> Lang.t(removeArmed() ? "nocturne.chat.remove_confirm" : "nocturne.chat.remove"), this::onRemove)
 				.activeWhen(this::removeArmed, Theme.DANGER);
+		block = new IconButton(Icons.SHIELD, () -> Lang.t(blockArmed() ? "nocturne.chat.block_confirm" : "nocturne.chat.block"), this::onBlock)
+				.activeWhen(this::blockArmed, Theme.DANGER);
 		stateAction = new Button(() -> Lang.t("nocturne.chat.state.enable"), Icons.ZAP, Button.Style.PRIMARY, this::enableFromState);
 	}
 
@@ -195,7 +201,7 @@ public final class ChatPage extends Page {
 		if (friend.id().equals(selectedFriend) && selectedConversation != null) return;
 		selectedFriend = friend.id();
 		selectedConversation = null;
-		removeArmedUntil = 0;
+		removeArmedUntil = blockArmedUntil = 0;
 		composer.setText("");
 		Conversation existing = chat.conversationWith(friend.id());
 		if (existing != null) {
@@ -241,7 +247,33 @@ public final class ChatPage extends Page {
 		chat.removeFriend(selectedFriend);
 		selectedFriend = null;
 		selectedConversation = null;
-		removeArmedUntil = 0;
+		removeArmedUntil = blockArmedUntil = 0;
+	}
+
+	private boolean blockArmed() {
+		return System.currentTimeMillis() < blockArmedUntil;
+	}
+
+	private void onBlock() {
+		Friend friend = selectedFriendData();
+		if (friend == null) return;
+		if (!blockArmed()) {
+			blockArmedUntil = System.currentTimeMillis() + 3000;
+			return;
+		}
+		selectedFriend = null;
+		selectedConversation = null;
+		blockArmedUntil = 0;
+		setBlocked(Blocks.uuid(friend.uuid()), friend.name(), true);
+	}
+
+	private void setBlocked(UUID uuid, String name, boolean blocked) {
+		Blocks.set(uuid, name, blocked, ok -> {
+			addFeedbackAt = System.currentTimeMillis();
+			addFeedbackError = !ok;
+			addFeedback = Lang.t(!ok ? "nocturne.block.failed" : blocked ? "nocturne.block.done" : "nocturne.block.undone", name);
+			chat.refreshSoon();
+		});
 	}
 
 	private void enableFromState() {
@@ -348,7 +380,20 @@ public final class ChatPage extends Page {
 			screen.draw(g, row);
 			cy += ROW_H + 2;
 		}
-		if (entries.isEmpty()) {
+		List<Blocks.Blocked> blocked = Blocks.all();
+		if (!blocked.isEmpty()) {
+			cy = sectionLabel(g, Lang.t("nocturne.chat.section.blocked"), x, cy + 6);
+			for (Blocks.Blocked b : blocked) {
+				Hotspot unblock = hotspot(() -> setBlocked(b.uuid(), b.name(), false));
+				unblock.bounds(x + w - 24, cy, 20, 18);
+				screen.draw(g, unblock);
+				boolean hover = unblock.contains(mx, my) && UiHost.isHoverable(unblock, mx, my);
+				Text.drawMiddle(g, Text.ellipsize(b.name(), FontRole.MEDIUM, w - 40), FontRole.MEDIUM, x + 8, cy, 18, Theme.TEXT_MUTED);
+				Text.icon(g, Icons.X, FontRole.ICONS_SMALL, x + w - 14, cy + 9, hover ? Theme.TEXT_PRIMARY : Theme.TEXT_MUTED);
+				cy += 20;
+			}
+		}
+		if (entries.isEmpty() && blocked.isEmpty()) {
 			float ey = top + 18;
 			Render2D.glow(g, x + w / 2f, ey + 16, 40, Colors.withAlpha(Theme.accent(), 0.25f));
 			Text.icon(g, Icons.USERS, FontRole.ICONS_LARGE, x + w / 2f, ey + 16, Theme.accent());
@@ -380,12 +425,14 @@ public final class ChatPage extends Page {
 		float hh = 48;
 		Render2D.glow(g, x + 30, y + 24, 60, 30, Colors.withAlpha(Theme.accent(), 0.16f));
 		Avatar.draw(g, friend.uuid(), friend.name(), x + 14, y + 10, 28, friend.member() ? friend.online() : null);
-		Text.draw(g, Text.ellipsize(friend.name(), FontRole.SEMIBOLD, w - 110), FontRole.SEMIBOLD, x + 50, y + 13, Theme.TEXT_PRIMARY);
+		Text.draw(g, Text.ellipsize(friend.name(), FontRole.SEMIBOLD, w - 134), FontRole.SEMIBOLD, x + 50, y + 13, Theme.TEXT_PRIMARY);
 		String status = presence(friend);
 		int statusColor = friend.online() ? Theme.SUCCESS : Theme.TEXT_MUTED;
-		Text.draw(g, Text.ellipsize(status, FontRole.SMALL, w - 110), FontRole.SMALL, x + 50, y + 26, Colors.mix(statusColor, Theme.TEXT_SECONDARY, 0.4f));
+		Text.draw(g, Text.ellipsize(status, FontRole.SMALL, w - 134), FontRole.SMALL, x + 50, y + 26, Colors.mix(statusColor, Theme.TEXT_SECONDARY, 0.4f));
 		remove.bounds(x + w - 14 - 20, y + 14, 20, 20);
 		screen.draw(g, remove);
+		block.bounds(x + w - 14 - 44, y + 14, 20, 20);
+		screen.draw(g, block);
 		Render2D.hline(g, x + 12, y + hh, w - 24, Colors.withAlpha(0xFFFFFFFF, 0.06f));
 
 		if (!friend.member()) {

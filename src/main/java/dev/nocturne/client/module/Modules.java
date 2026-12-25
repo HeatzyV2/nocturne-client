@@ -46,10 +46,15 @@ public final class Modules {
 		manager.register(new dev.nocturne.client.module.combat.ReachDisplayModule());
 		manager.register(new dev.nocturne.client.module.combat.TotemPopModule());
 		manager.register(new dev.nocturne.client.module.combat.HitSoundsModule());
-		manager.register(new dev.nocturne.client.module.combat.HitboxesModule());
+		Hooks.hitboxes = manager.register(new dev.nocturne.client.module.combat.HitboxesModule());
 		manager.register(new dev.nocturne.client.module.combat.LowHealthModule());
 		manager.register(new dev.nocturne.client.module.combat.ArmorWarningModule());
 		manager.register(new dev.nocturne.client.module.combat.CombatTimerModule());
+		Hooks.dummy = manager.register(new dev.nocturne.client.module.combat.TrainingDummyModule());
+		manager.register(new dev.nocturne.client.module.combat.KillTitleModule());
+		Hooks.shieldBreak = manager.register(new dev.nocturne.client.module.combat.ShieldBreakModule());
+		Hooks.transparentPlayers = manager.register(new dev.nocturne.client.module.combat.TransparentPlayersModule());
+		Hooks.pvpRank = manager.register(new dev.nocturne.client.module.combat.PvpRankModule());
 		// Visual
 		Hooks.fullbright = manager.register(new FullbrightModule());
 		Hooks.zoom = manager.register(new ZoomModule());
@@ -62,10 +67,12 @@ public final class Modules {
 		Hooks.blockOutline = manager.register(new dev.nocturne.client.module.visual.BlockOutlineModule());
 		Hooks.lowFire = manager.register(new dev.nocturne.client.module.visual.LowFireModule());
 		manager.register(new TimeDisplayModule());
-		manager.register(new dev.nocturne.client.module.visual.JumpCirclesModule());
+		Hooks.jumpCircles = manager.register(new dev.nocturne.client.module.visual.JumpCirclesModule());
 		manager.register(new dev.nocturne.client.module.visual.TrailsModule());
 		manager.register(new dev.nocturne.client.module.visual.FirefliesModule());
-		manager.register(new dev.nocturne.client.module.visual.CosmeticsModule());
+		Hooks.cosmetics = manager.register(new dev.nocturne.client.module.visual.CosmeticsModule());
+		dev.nocturne.client.cosmetic.CosmeticLayer.register();
+		dev.nocturne.client.cosmetic.Pets.register();
 		manager.register(new dev.nocturne.client.module.visual.AuroraModule());
 		Hooks.food = manager.register(new dev.nocturne.client.module.visual.FoodInfoModule());
 		manager.register(new dev.nocturne.client.module.visual.HitParticlesModule());
@@ -110,13 +117,17 @@ public final class Modules {
 		manager.register(new ClockModule());
 		Hooks.online = manager.register(new dev.nocturne.client.module.utility.OnlineModule());
 		manager.register(new dev.nocturne.client.module.utility.WaypointsModule());
+		Hooks.chatBubbles = manager.register(new dev.nocturne.client.module.utility.ChatBubblesModule());
+		Hooks.payments = manager.register(new dev.nocturne.client.module.utility.PaymentsModule());
+		manager.register(new dev.nocturne.client.module.utility.MenuMusicModule());
+		dev.nocturne.client.online.Blocks.registerCommand();
 		Hooks.betterChat = manager.register(new dev.nocturne.client.module.utility.BetterChatModule());
 		// Spotify: the Spotify HUD ported from Nocturne 1.1 (with 3D lyrics) replaces the Now Playing module.
 		manager.register(new ScreenshotsModule());
 		// Features ported from Nocturne Client 1.1, configured here like every other module.
 		manager.register(new dev.nocturne.client.module.ported.DeathAnimationsModule());
-		manager.register(new dev.nocturne.client.module.ported.AuraModule());
-		manager.register(new dev.nocturne.client.module.ported.EmotesModule());
+		Hooks.aura = manager.register(new dev.nocturne.client.module.ported.AuraModule());
+		Hooks.emotes = manager.register(new dev.nocturne.client.module.ported.EmotesModule());
 		manager.register(new dev.nocturne.client.module.ported.CustomSkyModule());
 		manager.register(new dev.nocturne.client.module.ported.CustomWeatherModule());
 		manager.register(new dev.nocturne.client.module.ported.EnchantGlintModule());

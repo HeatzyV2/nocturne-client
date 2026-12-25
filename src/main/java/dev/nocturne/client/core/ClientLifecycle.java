@@ -10,6 +10,9 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import dev.nocturne.client.module.Hooks;
+import dev.nocturne.client.module.combat.TrainingDummyModule;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
@@ -55,13 +58,19 @@ final class ClientLifecycle {
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> nocturne.bus().post(new WorldChangeEvent(false)));
 
-		// Fires on the client when the local player attacks: observation only, the attack is never altered.
+		// Fires on the client when the local player attacks: observation only, except hits on the client-side training dummy.
 		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (level.isClientSide() && player == Minecraft.getInstance().player) {
 				nocturne.bus().post(new AttackEvent(entity, System.currentTimeMillis()));
+				if (TrainingDummyModule.is(entity)) {
+					Hooks.dummy.hit(Minecraft.getInstance().player);
+					return InteractionResult.FAIL; // the server does not know the dummy: send nothing
+				}
 			}
 			return InteractionResult.PASS;
 		});
+		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
+				level.isClientSide() && TrainingDummyModule.is(entity) ? InteractionResult.FAIL : InteractionResult.PASS);
 
 		// The ClickGUI key also works on the title screen, so the client can be configured before joining a world.
 		nocturne.bus().subscribe(dev.nocturne.client.core.event.KeyInputEvent.class, event -> {

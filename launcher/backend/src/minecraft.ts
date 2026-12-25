@@ -91,10 +91,13 @@ export function absorbShadowAccounts(userId: string, uuid: string) {
         swift_plus_until = COALESCE(swift_plus_until, ?),
         equipped_cape = COALESCE(equipped_cape, ?),
         equipped_pet = COALESCE(equipped_pet, ?),
-        mojang_cape_url = COALESCE(mojang_cape_url, ?)
+        mojang_cape_url = COALESCE(mojang_cape_url, ?),
+        look = COALESCE(look, ?)
       WHERE id = ?
     `).run(shadow.coins ?? 0, shadow.grade ?? null, shadow.swift_plus_until ?? null, shadow.equipped_cape ?? null,
-      shadow.equipped_pet ?? null, shadow.mojang_cape_url ?? null, userId)
+      shadow.equipped_pet ?? null, shadow.mojang_cape_url ?? null, shadow.look ?? null, userId)
+    db.prepare('INSERT OR IGNORE INTO user_blocks (user_id, mc_uuid, name, created_at) SELECT ?, mc_uuid, name, created_at FROM user_blocks WHERE user_id = ?')
+      .run(userId, shadow.id)
     db.prepare('UPDATE friends SET user_id = ? WHERE user_id = ? AND (peer_id IS NULL OR peer_id <> ?)').run(userId, shadow.id, userId)
     db.prepare('UPDATE friends SET peer_id = ? WHERE peer_id = ? AND user_id <> ?').run(userId, shadow.id, userId)
     mergeConversations(userId, shadow.id)

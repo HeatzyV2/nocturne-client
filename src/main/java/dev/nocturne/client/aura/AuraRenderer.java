@@ -3,6 +3,8 @@ package dev.nocturne.client.aura;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.nocturne.client.config.NocturneClientConfig;
+import dev.nocturne.client.cosmetic.Look;
+import dev.nocturne.client.cosmetic.Looks;
 import dev.nocturne.client.outline.BlockOutlineParticleRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
@@ -29,6 +31,8 @@ public final class AuraRenderer {
    private static final int FULL_BRIGHT = 15728880;
    private static final double MAX_RENDER_DIST_SQ = 4096.0;
    private static boolean registered = false;
+   /** Colour of the aura being drawn: yours, or the one another Nocturne player chose. Render thread only. */
+   private static AuraColor drawnColor = AuraColor.CRIMSON;
 
    private AuraRenderer() {
    }
@@ -58,17 +62,19 @@ public final class AuraRenderer {
             double timeSec = System.nanoTime() * 1.0E-9;
             BlockOutlineParticleRenderer.render(consumers, mat, camPos, right, up, timeSec);
             NocturneClientConfig cfg = NocturneClientConfig.getInstance();
-            if (cfg.isAuraEnabled()) {
+            {
                boolean firstPerson = mc.options.getCameraType().isFirstPerson();
                float tickProgress = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
                AuraTargetMode targetMode = cfg.getAuraTargetMode();
-               AuraStyle style = cfg.getAuraStyle();
 
                for (AbstractClientPlayer player : mc.level.players()) {
                   if (player != null && player.isAlive() && !player.isSpectator() && !player.isInvisible()) {
                      boolean isSelf = player == mc.player;
-                     if ((!isSelf || targetMode.includesSelf())
-                        && (isSelf || targetMode.includesOthers())
+                     Look look = isSelf ? null : Looks.of(player);
+                     boolean theirs = look != null && look.aura() != null;
+                     AuraStyle style = theirs ? AuraStyle.fromId(look.aura()) : cfg.getAuraStyle();
+                     drawnColor = theirs ? AuraColor.fromId(look.auraColor()) : cfg.getAuraColor();
+                     if ((theirs || cfg.isAuraEnabled() && (isSelf ? targetMode.includesSelf() : targetMode.includesOthers()))
                         && (!isSelf || !firstPerson || cfg.isAuraShowInFirstPerson())) {
                         double px = Mth.lerp(tickProgress, player.xOld, player.getX());
                         double py = Mth.lerp(tickProgress, player.yOld, player.getY());
@@ -146,7 +152,7 @@ public final class AuraRenderer {
       double baseRadius = cfg.getAuraOrbitRadius();
       double speed = cfg.getAuraOrbitSpeed();
       float sizeMul = cfg.getAuraOrbSize();
-      AuraColor auraColor = cfg.getAuraColor();
+      AuraColor auraColor = drawnColor;
       double bodyCenterY = py + playerHeight * 0.5;
       double halfBodyH = playerHeight * 0.48;
 
@@ -220,7 +226,7 @@ public final class AuraRenderer {
       double baseRadius = cfg.getAuraOrbitRadius();
       double speed = cfg.getAuraOrbitSpeed();
       float sizeMul = cfg.getAuraOrbSize();
-      AuraColor auraColor = cfg.getAuraColor();
+      AuraColor auraColor = drawnColor;
       int baseRgb = auraColor.resolveRgb(cfg, timeSec, 0.0F);
       int br = baseRgb >> 16 & 0xFF;
       int bg = baseRgb >> 8 & 0xFF;
@@ -350,7 +356,7 @@ public final class AuraRenderer {
       double speed = cfg.getAuraOrbitSpeed();
       float sizeMul = cfg.getAuraOrbSize();
       double wingScale = cfg.getAuraOrbitRadius() / 0.95 * sizeMul;
-      AuraColor auraColor = cfg.getAuraColor();
+      AuraColor auraColor = drawnColor;
       int rgb = auraColor.resolveRgb(cfg, timeSec, 0.0F);
       int cr = rgb >> 16 & 0xFF;
       int cg = rgb >> 8 & 0xFF;
@@ -457,7 +463,7 @@ public final class AuraRenderer {
       double speed = cfg.getAuraOrbitSpeed();
       float sizeMul = cfg.getAuraOrbSize();
       double haloR = 0.46 * (cfg.getAuraOrbitRadius() / 0.95);
-      AuraColor auraColor = cfg.getAuraColor();
+      AuraColor auraColor = drawnColor;
       double haloY = py + playerHeight + 0.26 + Math.sin(timeSec * 2.2 + seed) * 0.04;
       double headTheta = timeSec * speed * 3.1 + seed;
       double tiltX = Math.sin(timeSec * 1.1 + seed) * 0.1;
@@ -602,7 +608,7 @@ public final class AuraRenderer {
       double baseRadius = cfg.getAuraOrbitRadius();
       double speed = cfg.getAuraOrbitSpeed();
       float sizeMul = cfg.getAuraOrbSize();
-      AuraColor auraColor = cfg.getAuraColor();
+      AuraColor auraColor = drawnColor;
       VertexConsumer vcRibbon = consumers.getBuffer(RenderTypes.entityTranslucentEmissive(TEX_SPARK));
       int strands = 2;
       int segs = 28;
@@ -692,7 +698,7 @@ public final class AuraRenderer {
       double baseRadius = cfg.getAuraOrbitRadius();
       double speed = cfg.getAuraOrbitSpeed();
       float sizeMul = cfg.getAuraOrbSize();
-      AuraColor auraColor = cfg.getAuraColor();
+      AuraColor auraColor = drawnColor;
       VertexConsumer vcSlash = consumers.getBuffer(RenderTypes.entityTranslucentEmissive(TEX_SPARK));
       double cy = py + playerHeight * 0.52;
 

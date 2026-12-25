@@ -40,6 +40,17 @@ public final class Hooks {
 	public static dev.nocturne.client.module.visual.ArmorBarModule armorBar;
 	public static dev.nocturne.client.module.pvp.CrystalOptimizerModule crystalOptimizer;
 	public static dev.nocturne.client.module.pvp.AnchorOptimizerModule anchorOptimizer;
+	public static dev.nocturne.client.module.visual.CosmeticsModule cosmetics;
+	public static dev.nocturne.client.module.visual.JumpCirclesModule jumpCircles;
+	public static dev.nocturne.client.module.ported.AuraModule aura;
+	public static dev.nocturne.client.module.combat.PvpRankModule pvpRank;
+	public static dev.nocturne.client.module.combat.HitboxesModule hitboxes;
+	public static dev.nocturne.client.module.combat.TransparentPlayersModule transparentPlayers;
+	public static dev.nocturne.client.module.combat.ShieldBreakModule shieldBreak;
+	public static dev.nocturne.client.module.combat.TrainingDummyModule dummy;
+	public static dev.nocturne.client.module.ported.EmotesModule emotes;
+	public static dev.nocturne.client.module.utility.ChatBubblesModule chatBubbles;
+	public static dev.nocturne.client.module.utility.PaymentsModule payments;
 
 	private Hooks() {
 	}

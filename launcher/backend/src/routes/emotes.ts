@@ -3,12 +3,19 @@
 // A "room" is a hash of the server address computed by the mod (never the address itself). Rooms live in
 // memory only: an emote is a moment, not something to store. The player's identity comes from their game
 // token (POST /api/auth/minecraft), so nobody can play an emote under someone else's name.
+//
+// Two-player emotes: the first player invites, the second one accepts, then the room gets one "start" event
+// naming both. A player is never animated without having accepted.
+import { randomInt } from 'node:crypto'
 import { Hono } from 'hono'
 import { streamSSE } from 'hono/streaming'
 import { requireAuth, type AuthVariables } from '../auth.js'
+import { blockersOf } from '../blocks.js'
+import { normUuid } from '../minecraft.js'
 
-export type EmoteEvent = { u: string, n: string, e: string, b: boolean }
-type Listener = (event: EmoteEvent) => void
+/** `k`, `t` and `r` only exist for two-player emotes: event kind, other player, and a shared random number (0-8). */
+export type EmoteEvent = { u: string, n: string, e: string, b: boolean, k?: 'invite' | 'start', t?: string, r?: number }
+type Listener = { userId: string, uuid: string, send: (event: EmoteEvent) => void }
 
 const ROOM_RE = /^[0-9a-f]{8,64}$/
 const EMOTE_RE = /^[a-z0-9_]{1,32}$/
@@ -22,6 +29,11 @@ const MAX_ROOMS = 5_000
 
 const rooms = new Map<string, Set<Listener>>()
 const lastPlay = new Map<string, number>()
+
+const INVITE_MS = 30_000
+const MAX_INVITES = 20_000
+/** Last invite of each player (key: inviter uuid): a new one replaces it. */
+const invites = new Map<string, { room: string, emote: string, to: string, name: string, at: number }>()
 
 function subscribe(room: string, listener: Listener): (() => void) | null {
   let set = rooms.get(room)
@@ -38,14 +50,31 @@ function subscribe(room: string, listener: Listener): (() => void) | null {
   }
 }
 
-/** Sends an event to everyone in the room. Returns how many listeners got it (tests, stats). */
-export function publishEmote(room: string, event: EmoteEvent): number {
+/**
+ * Sends an event to the room, or only to the player `only`. Players who blocked the sender (or the partner)
+ * never get it. Returns how many listeners got it (tests, stats).
+ */
+export function publishEmote(room: string, event: EmoteEvent, only?: string): number {
   const set = rooms.get(room)
   if (!set) return 0
+  const deaf = blockersOf(event.u)
+  if (event.k === 'start' && event.t) for (const id of blockersOf(event.t)) deaf.add(id)
+  let sent = 0
   for (const l of set) {
-    try { l(event) } catch { /* a dead stream is cleaned up by its own abort handler */ }
+    if (deaf.has(l.userId) || (only && l.uuid !== only)) continue
+    sent++
+    try { l.send(event) } catch { /* a dead stream is cleaned up by its own abort handler */ }
   }
-  return set.size
+  return sent
+}
+
+/** True when this player acted less than MIN_INTERVAL_MS ago; else remembers this action. */
+function tooFast(userId: string): boolean {
+  const now = Date.now()
+  if (now - (lastPlay.get(userId) ?? 0) < MIN_INTERVAL_MS) return true
+  if (lastPlay.size > 50_000) lastPlay.clear()
+  lastPlay.set(userId, now)
+  return false
 }
 
 export function emoteRoomCount(): number {
@@ -64,10 +93,7 @@ emoteRoutes.post('/play', async (c) => {
   const emote = typeof body?.emote === 'string' ? body.emote.toLowerCase() : ''
   if (!ROOM_RE.test(room) || !EMOTE_RE.test(emote)) return c.json({ message: 'invalid room or emote' }, 400)
 
-  const now = Date.now()
-  if (now - (lastPlay.get(user.id) ?? 0) < MIN_INTERVAL_MS) return c.json({ message: 'too fast' }, 429)
-  lastPlay.set(user.id, now)
-  if (lastPlay.size > 50_000) lastPlay.clear()
+  if (tooFast(user.id)) return c.json({ message: 'too fast' }, 429)
 
   const delivered = publishEmote(room, {
     u: user.mc_uuid,
@@ -78,7 +104,44 @@ emoteRoutes.post('/play', async (c) => {
   return c.json({ ok: true, delivered })
 })
 
+emoteRoutes.post('/duo', async (c) => {
+  const user = c.get('user')
+  if (!user.mc_uuid) return c.json({ message: 'no Minecraft account on this session' }, 403)
+  const body = await c.req.json().catch(() => null) as { room?: unknown, emote?: unknown, to?: unknown, action?: unknown } | null
+  const room = typeof body?.room === 'string' ? body.room.toLowerCase() : ''
+  const emote = typeof body?.emote === 'string' ? body.emote.toLowerCase() : ''
+  const to = typeof body?.to === 'string' ? normUuid(body.to) : ''
+  const me = normUuid(user.mc_uuid)
+  if (!ROOM_RE.test(room) || !EMOTE_RE.test(emote) || !/^[0-9a-f]{32}$/.test(to) || to === me) {
+    return c.json({ message: 'invalid room, emote or player' }, 400)
+  }
+  if (body?.action !== 'invite' && body?.action !== 'accept') return c.json({ message: 'action must be invite or accept' }, 400)
+  if (tooFast(user.id)) return c.json({ message: 'too fast' }, 429)
+
+  const now = Date.now()
+  if (body.action === 'invite') {
+    if (invites.size >= MAX_INVITES) {
+      for (const [k, i] of invites) if (now - i.at > INVITE_MS) invites.delete(k)
+      if (invites.size >= MAX_INVITES) return c.json({ message: 'busy' }, 503)
+    }
+    const name = user.mc_username ?? ''
+    invites.set(me, { room, emote, to, name, at: now })
+    const delivered = publishEmote(room, { u: user.mc_uuid, n: name, e: emote, b: false, k: 'invite', t: to }, to)
+    return c.json({ ok: true, delivered: delivered > 0 ? 1 : 0 })
+  }
+
+  // Accept: `to` is the player who invited.
+  const invite = invites.get(to)
+  if (!invite || invite.to !== me || invite.room !== room || invite.emote !== emote || now - invite.at > INVITE_MS) {
+    return c.json({ message: 'no such invite' }, 404)
+  }
+  invites.delete(to)
+  const delivered = publishEmote(room, { u: to, n: invite.name, e: emote, b: false, k: 'start', t: me, r: randomInt(9) })
+  return c.json({ ok: true, delivered })
+})
+
 emoteRoutes.get('/stream', (c) => {
+  const user = c.get('user')
   const room = (c.req.query('room') ?? '').toLowerCase()
   if (!ROOM_RE.test(room)) return c.json({ message: 'invalid room' }, 400)
 
@@ -87,9 +150,13 @@ emoteRoutes.get('/stream', (c) => {
   return streamSSE(c, async (stream) => {
     const queue: EmoteEvent[] = []
     let wake: (() => void) | null = null
-    const unsubscribe = subscribe(room, (event) => {
-      queue.push(event)
-      wake?.()
+    const unsubscribe = subscribe(room, {
+      userId: user.id,
+      uuid: user.mc_uuid ? normUuid(user.mc_uuid) : '',
+      send: (event) => {
+        queue.push(event)
+        wake?.()
+      },
     })
     if (!unsubscribe) {
       await stream.writeSSE({ event: 'error', data: 'room full' })
