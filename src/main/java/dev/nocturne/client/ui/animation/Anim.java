@@ -48,6 +48,8 @@ public final class Anim {
 	}
 
 	public float update(float target) {
+		// The pointer has no position while the window is minimised; NaN would stick for ever.
+		if (!Float.isFinite(target)) return value;
 		long now = System.nanoTime();
 		float dt = lastNanos == 0 ? 0f : Math.min(MAX_STEP, (now - lastNanos) / 1_000_000_000f);
 		lastNanos = now;

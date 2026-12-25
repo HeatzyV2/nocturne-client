@@ -61,7 +61,7 @@ public final class SettingsPage extends Page {
 
 	@Override
 	public void render(GuiGraphics g, float x, float y, float w, float h, double mx, double my) {
-		float colW = Math.min(w, 460);
+		float colW = w;
 		boolean compact = screen.nocturne().appearance().compact();
 		scroll.viewport(x - 4, y, w + 8, h);
 		float offset = scroll.offset();

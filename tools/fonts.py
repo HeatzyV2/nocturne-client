@@ -20,6 +20,7 @@ FAMILY_ROLES = {
     "semibold": ("semibold", 8),
     "title": ("semibold", 14),
     "display": ("semibold", 24),
+    "hero": ("semibold", 42),
     "hud": ("medium", 9),
 }
 FIXED_ROLES = {
@@ -29,6 +30,7 @@ FIXED_ROLES = {
     "icons_small": ("lucide", 8),
     "icons": ("lucide", 10),
     "icons_large": ("lucide", 15),
+    "icons_hero": ("lucide", 30),
 }
 FAMILIES = ["geist", "inter"]
 
@@ -38,7 +40,7 @@ def definition(ttf, size, oversample):
                            "oversample": oversample, "shift": [0, 0], "skip": ""}]}
 
 
-for old in OUT.glob("*.json"):
+for old in OUT.glob("*_[1-8].json"):
     old.unlink()
 count = 0
 for v in range(1, VARIANTS + 1):

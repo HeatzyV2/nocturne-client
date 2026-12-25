@@ -10,7 +10,9 @@ import dev.nocturne.client.module.combat.CrosshairModule;
 import dev.nocturne.client.module.setting.Setting;
 import dev.nocturne.client.module.utility.ScreenshotsModule;
 import dev.nocturne.client.ui.Icons;
+import dev.nocturne.client.ui.animation.Anim;
 import dev.nocturne.client.ui.components.Button;
+import dev.nocturne.client.ui.components.IconButton;
 import dev.nocturne.client.ui.components.KeybindButton;
 import dev.nocturne.client.ui.components.ScrollArea;
 import dev.nocturne.client.ui.components.SettingRow;
@@ -39,6 +41,7 @@ final class ModuleDetail {
 	private final ClickGuiScreen screen;
 	private final Module module;
 	private final Toggle toggle;
+	private final IconButton star;
 	private final KeybindButton keybind;
 	private final List<SettingRow> rows = new ArrayList<>();
 	private final List<SettingRow> layoutRows = new ArrayList<>();
@@ -46,6 +49,8 @@ final class ModuleDetail {
 	private final Button reset;
 	private final Button editor;
 	private final ScrollArea scroll = new ScrollArea();
+	private final Anim height = new Anim(0, 14);
+	private float contentHeight;
 	private KeybindRegistry.Entry bindEntry;
 	// Screenshots
 	private final Button openFolder;
@@ -57,6 +62,8 @@ final class ModuleDetail {
 		this.screen = screen;
 		this.module = module;
 		this.toggle = new Toggle(module::isEnabled, module::setEnabled);
+		this.star = new IconButton(Icons.STAR, () -> Lang.t(module.isFavorite() ? "nocturne.action.unfavorite" : "nocturne.action.favorite"),
+				() -> module.setFavorite(!module.isFavorite())).activeWhen(module::isFavorite, Theme.WARNING);
 		this.keybind = new KeybindButton(module.toggleKey());
 		for (Setting<?> s : module.settings().all()) if (!s.isHidden()) rows.add(new SettingRow(s));
 		if (module instanceof HudModule hud) {
@@ -91,8 +98,15 @@ final class ModuleDetail {
 	}
 
 	void render(GuiGraphics g, float x, float y, float w, float h, double mx, double my) {
-		Render2D.glassCard(g, x, y, w, h, 10);
-		float pad = 16;
+		// The panel is as tall as its settings, so a short module does not leave an empty wall.
+		float available = h;
+		h = contentHeight == 0 ? h : height.update(Math.min(h, contentHeight));
+		int accent = Theme.accent();
+		Render2D.glow(g, x + w / 2, y + 10, w * 0.7f, 60, Colors.withAlpha(accent, 0.16f));
+		Render2D.roundRect(g, x, y, w, h, 12, Colors.withAlpha(Theme.MIDNIGHT, screen.nocturne().appearance().panelAlpha() * 0.82f));
+		Render2D.roundOutline(g, x, y, w, h, 12, Colors.withAlpha(accent, 0.38f));
+		Render2D.gradientH(g, x + 12, y, w * 0.5f, Render2D.pixel(g) * 2, Colors.withAlpha(accent, 0.9f), 0);
+		float pad = w < 260 ? 12 : 16;
 		float ix = x + pad;
 		float iw = w - pad * 2;
 
@@ -101,6 +115,8 @@ final class ModuleDetail {
 		float tx = ix;
 		Text.drawTracked(g, Lang.t(module.category().translationKey()).toUpperCase(Locale.ROOT), FontRole.SMALL, tx, y + pad + 2, Theme.TEXT_MUTED, 1.0f);
 		Text.draw(g, Text.ellipsize(Lang.t(module.nameKey()), FontRole.TITLE, iw - 50), FontRole.TITLE, tx, y + pad + 14, Theme.TEXT_PRIMARY);
+		star.bounds(x + w - pad - 16, y + pad - 5, 16, 16);
+		screen.draw(g, star);
 		if (module.isToggleable()) {
 			toggle.bounds(x + w - pad - Toggle.WIDTH, y + pad + 14 + Text.capHeight(FontRole.TITLE) / 2f - 8, Toggle.WIDTH, 16);
 			screen.draw(g, toggle);
@@ -147,6 +163,8 @@ final class ModuleDetail {
 			cy += 28;
 		}
 		screen.popClip(g);
+		contentHeight = cy + offset - y + 8;
+		if (height.get() == 0) height.snap(Math.min(available, contentHeight));
 		scroll.setContentHeight(cy + offset - bodyTop);
 		scroll.end(g, mx, my);
 	}
@@ -162,9 +180,11 @@ final class ModuleDetail {
 	private float renderRows(GuiGraphics g, List<SettingRow> list, float x, float y, float w, boolean compact, double mx, double my) {
 		for (SettingRow row : list) {
 			if (list != layoutRows && !row.setting.isVisible()) continue;
-			row.render(g, x, y, w, compact, mx, my);
+			boolean narrow = w < 250;
+			if (narrow) row.renderStacked(g, x, y, w, mx, my);
+			else row.render(g, x, y, w, compact, mx, my);
 			screen.draw(g, row.control);
-			y += row.height(compact);
+			y += narrow ? row.stackedHeight() : row.height(compact);
 		}
 		return y;
 	}

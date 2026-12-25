@@ -174,7 +174,7 @@ public abstract class NocturneScreen extends Screen implements UiHost {
 	@Override
 	public void renderBackground(GuiGraphics g, int mx, int my, float partialTick) {
 		if (minecraft.level == null) {
-			dev.nocturne.client.ui.rendering.NightScene.draw(g, width, height, mx / (float) width - 0.5f, my / (float) height - 0.5f);
+			renderScene(g, mx / (float) width - 0.5f, my / (float) height - 0.5f);
 		}
 		// Blur cannot be faded: while closing it is dropped halfway through, hidden by the fading panel.
 		var appearance = Nocturne.get().appearance();
@@ -184,6 +184,11 @@ public abstract class NocturneScreen extends Screen implements UiHost {
 		// Out of a world the night scene is the backdrop: keep it visible rather than burying it in shade.
 		float shade = seeThrough || minecraft.level == null ? 0.45f : 1f;
 		g.fillGradient(0, 0, width, height, Colors.withAlpha(0xFF06060C, 0.60f * shade * openProgress), Colors.withAlpha(0xFF06060C, 0.78f * shade * openProgress));
+	}
+
+	/** The landscape behind this screen outside a world. */
+	protected void renderScene(GuiGraphics g, float px, float py) {
+		dev.nocturne.client.ui.rendering.NightScene.draw(g, width, height, px, py);
 	}
 
 	// ------------------------------------------------------------------ UiHost

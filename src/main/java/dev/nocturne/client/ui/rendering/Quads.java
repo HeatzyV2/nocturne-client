@@ -54,7 +54,12 @@ final class Quads implements GuiElementRenderState {
 		return new Quads(g, RenderPipelines.GUI_TEXTURED, Render2D.GLOW, capacity);
 	}
 
-	private void add(float x, float y, float w, float h, float u0, float v0, float u1, float v1, int color) {
+	/** Pieces of a picture. */
+	static Quads picture(GuiGraphics g, Identifier texture, int capacity) {
+		return new Quads(g, RenderPipelines.GUI_TEXTURED, texture, capacity);
+	}
+
+	void add(float x, float y, float w, float h, float u0, float v0, float u1, float v1, int color) {
 		color = Render2D.fade(color);
 		if (w <= 0 || h <= 0 || (color >>> 24) == 0) return;
 		if (count == colors.length) {

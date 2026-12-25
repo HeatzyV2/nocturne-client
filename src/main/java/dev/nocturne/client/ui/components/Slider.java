@@ -16,7 +16,7 @@ import org.lwjgl.glfw.GLFW;
  * number. Arrow keys step the value when focused (Shift = ×10).
  */
 public class Slider extends Widget {
-	private static final float VALUE_W = 34;
+	private static final float VALUE_W = 46;
 	private final NumberSetting setting;
 	private final TextField input;
 	private boolean dragging;

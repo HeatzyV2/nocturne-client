@@ -17,11 +17,6 @@ public abstract class Page {
 
 	public abstract String title();
 
-	/** Pages with their own hero header (Overview) return true. */
-	public boolean customHeader() {
-		return false;
-	}
-
 	public void onOpen() {
 	}
 

@@ -1,37 +1,61 @@
 package dev.nocturne.client.ui.rendering;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.DepthTestFunction;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.nocturne.client.core.Nocturne;
+import dev.nocturne.client.core.PerformanceMode;
+import dev.nocturne.client.ui.animation.Anim;
 import dev.nocturne.client.ui.theme.Appearance;
 import dev.nocturne.client.ui.theme.Colors;
 import dev.nocturne.client.ui.theme.Theme;
-import com.mojang.blaze3d.platform.NativeImage;
-import java.util.HashMap;
-import java.util.Map;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.gui.render.state.GuiElementRenderState;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
+import org.joml.Matrix3x2f;
 
 /**
- * Nocturne's procedural night landscape, drawn instead of the vanilla panorama outside a world: sky gradient,
- * drifting nebulae, an aurora, three layers of stars, a moon, layered mountain ridges in haze, and fireflies.
- * Colours follow the theme and the Appearance "ambient" settings. Works in any coordinate space.
+ * Nocturne's night landscape, drawn instead of the vanilla panorama outside a world. One shader pass
+ * ({@code night_scene.fsh}) paints the sky, the mountains, the lake and the forest; fireflies, meteors and the moon go
+ * on top. Every screen shares the same camera, so moving from one to the next never cuts the scene. Colours follow the
+ * theme and the Appearance "ambient" settings. Expects to cover the whole screen.
  */
 public final class NightScene {
-	private static final int STAR_COUNT = 240;
 	private static final int FIREFLY_COUNT = 46;
-	private static final float[][] STARS = new float[STAR_COUNT][4];
 	private static final float[][] FLIES = new float[FIREFLY_COUNT][4];
 	private static final long START = System.nanoTime();
 
+	private static final RenderPipeline PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+			.withLocation(id("pipeline/night_scene"))
+			.withVertexShader(id("core/night_scene"))
+			.withFragmentShader(id("core/night_scene"))
+			.withoutBlend()
+			.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+			.withVertexFormat(DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS)
+			.build();
+	static final RenderPipeline MOON_PIPELINE = RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
+			.withLocation(id("pipeline/moon"))
+			.withVertexShader(id("core/sdf_shape"))
+			.withFragmentShader(id("core/moon"))
+			.build();
+
+	/** Camera shared by every screen: position around the landscape (1 = a full turn) and hue shift of the lights. */
+	private static float pan, hue;
+	/** Where the moon was last drawn, in screen heights: screens without a moon of their own ease it back to rest. */
+	private static final Anim MOON_X = new Anim(0, 4), MOON_Y = new Anim(0.17f, 5), MOON_R = new Anim(0.055f, 5);
+	/** Zoom left over from the last dive of the main menu, and when it started to settle. */
+	private static float landingZoom;
+	private static long landedAt;
+	private static Boolean supported;
+
 	static {
 		long seed = 0x6E6F637475726E65L;
-		for (float[] s : STARS) {
-			s[0] = rand(seed = next(seed));
-			s[1] = (float) Math.pow(rand(seed = next(seed)), 1.35);
-			s[2] = rand(seed = next(seed));
-			s[3] = rand(seed = next(seed)) * 6.2832f;
-		}
 		for (float[] f : FLIES) {
 			f[0] = rand(seed = next(seed));
 			f[1] = rand(seed = next(seed));
@@ -43,6 +67,10 @@ public final class NightScene {
 	private NightScene() {
 	}
 
+	private static Identifier id(String path) {
+		return Identifier.fromNamespaceAndPath("nocturne", path);
+	}
+
 	private static long next(long s) {
 		return s * 6364136223846793005L + 1442695040888963407L;
 	}
@@ -51,79 +79,156 @@ public final class NightScene {
 		return (s >>> 40) / (float) (1L << 24);
 	}
 
+	public static float pan() {
+		return pan;
+	}
+
+	/** Eases the moon back above the centre; returns how far it still is, in screen heights. */
+	public static float drift() {
+		return MOON_X.update(0f);
+	}
+
+	/** Hue shift that gives the lights the hue of {@code color}. */
+	public static float hueTo(int color) {
+		float d = Colors.toHsv(color)[0] - Colors.toHsv(base(true))[0];
+		return d - (float) Math.floor(d + 0.5f);
+	}
+
+	/** Turns the camera: {@code turn} full turns around the landscape, with the lights' hue shifted by {@code shift}. */
+	public static void look(float turn, float shift) {
+		pan = turn;
+		hue = shift;
+	}
+
+	/** The next screen opens with the camera still moving forward from {@code zoom}. */
+	public static void land(float zoom) {
+		landingZoom = zoom;
+		landedAt = System.nanoTime();
+	}
+
+	/** Remembers where a screen drew the moon itself ({@code y} and {@code r} in screen heights). */
+	public static void moonAt(float y, float r) {
+		MOON_Y.snap(y);
+		MOON_R.snap(r);
+	}
+
 	/**
+	 * The landscape behind an ordinary screen.
+	 *
 	 * @param px, py pointer offset from the centre, as fractions of the size (-0.5..0.5), for parallax
 	 */
 	public static void draw(GuiGraphics g, float w, float h, float px, float py) {
-		Appearance ap = Nocturne.get().appearance();
-		boolean ambient = ap.ambient.value();
-		float intensity = ambient ? ap.ambientIntensity.floatValue() : 0f;
-		float opacity = ap.ambientOpacity.floatValue();
-		float radius = ap.ambientRadius.floatValue();
-		float time = (System.nanoTime() - START) / 1_000_000_000f;
-		float drift = ap.ambientAnimation.value() ? time : 0f;
-		int c1, c2;
-		switch (ap.ambientMode.value()) {
-			case CUSTOM -> { c1 = ap.ambientPrimary.argb(); c2 = Colors.mix(c1, 0xFFFFFFFF, 0.35f); }
-			case TWO_COLOR -> { c1 = ap.ambientPrimary.argb(); c2 = ap.ambientSecondary.argb(); }
-			default -> { c1 = Theme.accent(); c2 = Theme.accent2(); }
-		}
-		float s = h / 400f;
-
-		// Sky: near-black zenith to a theme-tinted horizon.
-		int zenith = Colors.mix(Theme.OBSIDIAN, 0xFF000000, 0.55f);
-		int horizon = Colors.mix(Colors.mix(Theme.OBSIDIAN, c1, 0.22f), 0xFF000000, 0.15f);
-		Render2D.gradientV(g, 0, 0, w, h * 0.62f, zenith, horizon);
-		Render2D.rect(g, 0, h * 0.62f, w, h * 0.38f + 1, horizon);
-
-		// The big soft lights cover the screen many times over: too much for a weak graphics card.
-		boolean lights = !dev.nocturne.client.core.PerformanceMode.active();
-
-		// Nebulae: very large, slow, soft.
-		float neb = 0.16f * intensity * opacity;
-		if (lights) {
-			Render2D.glow(g, w * (0.30f + 0.04f * (float) Math.sin(drift * 0.031)), h * 0.24f, w * 0.42f * radius, h * 0.34f * radius, Colors.withAlpha(c1, neb));
-			Render2D.glow(g, w * (0.72f + 0.05f * (float) Math.cos(drift * 0.023)), h * 0.36f, w * 0.36f * radius, h * 0.28f * radius, Colors.withAlpha(c2, neb * 0.9f));
-			Render2D.glow(g, w * 0.52f, h * (0.10f + 0.02f * (float) Math.sin(drift * 0.05)), w * 0.30f * radius, h * 0.18f * radius, Colors.withAlpha(Colors.mix(c1, c2, 0.5f), neb * 0.7f));
-		}
-
-		drawStars(g, w, h, px, py, s, time);
-		drawShootingStar(g, w, h, s, time);
-		drawMoon(g, w, h, px, py, s, c2);
-		if (lights && intensity > 0) drawAurora(g, w, h, px, s, drift, c1, c2, intensity * opacity, radius);
-
-		// Ridges, far to near, with haze between them.
-		int far = Colors.mix(horizon, Colors.mix(Theme.OBSIDIAN, c1, 0.30f), 0.55f);
-		int mid = Colors.mix(Theme.OBSIDIAN, c1, 0.12f);
-		int near = Colors.mix(Theme.OBSIDIAN, 0xFF000000, 0.55f);
-		ridge(g, w, h, px * 10 * s, 0.60f, 0.10f, 1.7f, 11, far);
-		Render2D.glow(g, w * 0.5f, h * 0.70f, w * 0.75f, h * 0.10f, Colors.withAlpha(c1, 0.10f * Math.max(0.4f, intensity)));
-		ridge(g, w, h, px * 22 * s, 0.70f, 0.085f, 2.6f, 23, mid);
-		Render2D.glow(g, w * 0.4f, h * 0.80f, w * 0.8f, h * 0.08f, Colors.withAlpha(c2, 0.07f * Math.max(0.4f, intensity)));
-		if (lights) drawFireflies(g, w, h, px, s, time, c2);
-		ridge(g, w, h, px * 40 * s, 0.82f, 0.07f, 3.8f, 37, near);
-
-		// Vignette.
-		Render2D.gradientV(g, 0, 0, w, h * 0.18f, Colors.withAlpha(0xFF000000, 0.45f), 0);
-		Render2D.gradientV(g, 0, h * 0.86f, w, h * 0.14f + 1, 0, Colors.withAlpha(0xFF000000, 0.55f));
-		Render2D.gradientH(g, 0, 0, w * 0.12f, h, Colors.withAlpha(0xFF000000, 0.35f), 0);
-		Render2D.gradientH(g, w * 0.88f, 0, w * 0.12f + 1, h, 0, Colors.withAlpha(0xFF000000, 0.35f));
+		draw(g, w, h, px, py, 0f, 0f, 0.17f, 0.055f);
 	}
 
-	private static void drawStars(GuiGraphics g, float w, float h, float px, float py, float s, float t) {
-		Quads discs = Quads.shapes(g, STAR_COUNT), glows = Quads.glows(g, 32);
-		for (float[] st : STARS) {
-			float depth = st[2];
-			float x = st[0] * w - px * 18 * s * depth;
-			float y = st[1] * h * 0.70f - py * 10 * s * depth;
-			float tw = 0.55f + 0.45f * (float) Math.sin(t * (0.7 + depth * 1.6) + st[3]);
-			float r = (0.30f + depth * depth * 0.85f) * s;
-			int color = depth > 0.85f ? Colors.mix(0xFFFFFFFF, Theme.accent2(), 0.25f) : 0xFFFFFFFF;
-			discs.round(x, y, r, r, Colors.withAlpha(color, (0.25f + 0.6f * tw) * (0.35f + 0.65f * depth)));
-			if (depth > 0.93f) glows.round(x, y, r * 7, r * 7, Colors.withAlpha(color, 0.18f * tw));
+	/** Same, settling with the camera at {@code zoom} and the moon at the given place (in screen heights, x from the centre). */
+	public static void draw(GuiGraphics g, float w, float h, float px, float py, float zoom, float moonX, float moonY, float moonR) {
+		float left = Math.max(0f, 1f - (System.nanoTime() - landedAt) / 700_000_000f);
+		float x = MOON_X.update(moonX), y = MOON_Y.update(moonY), r = MOON_R.update(moonR);
+		draw(g, w, h, px, py, zoom + (landingZoom - zoom) * left * left * left, x, y);
+		moon(g, w / 2f + (x - px * 0.015f) * h, (y - py * 0.01f) * h, r * h, 1f, 0, 1f);
+	}
+
+	/** The landscape without its moon: only the light it sheds from there. */
+	public static void draw(GuiGraphics g, float w, float h, float px, float py, float zoom, float moonX, float moonY) {
+		Appearance ap = Nocturne.get().appearance();
+		boolean full = !PerformanceMode.active();
+		float strength = ap.ambient.value() ? Math.min(2f, ap.ambientIntensity.floatValue() * ap.ambientOpacity.floatValue()) : 0f;
+		float seconds = (System.nanoTime() - START) / 1_000_000_000f;
+		float time = ap.ambientAnimation.value() ? seconds : 0f;
+		int a = light(false), b = light(true);
+		float s = h / 400f;
+
+		if (supported()) {
+			g.guiRenderState.submitGuiElement(new Pass(new Matrix3x2f(g.pose()), w, h, time,
+					Colors.withAlpha(a, strength / 2f), b & 0xFFFFFF,
+					Math.round((full ? 1 : -1) * ap.ambientRadius.floatValue() * 1000), Math.round(moonY * 10000),
+					(short) (int) Math.floor((pan + px * 0.012 - Math.floor(pan + px * 0.012)) * 65536), Math.round(zoom * 10000), moonX / 2f));
+		} else {
+			Render2D.gradientV(g, 0, 0, w, h, Colors.mix(Theme.OBSIDIAN, 0xFF000000, 0.55f), Colors.mix(Theme.OBSIDIAN, a, 0.22f));
 		}
-		discs.submit();
-		glows.submit();
+		drawShootingStar(g, w, h, s, seconds);
+		if (full) drawFireflies(g, w, h, px, s, seconds, b);
+	}
+
+	/** One of the two colours of the lights, shifted by the current mood. */
+	public static int light(boolean second) {
+		int c = base(second);
+		if (hue == 0) return c;
+		float[] hsv = Colors.toHsv(c);
+		return Colors.fromHsv(hsv[0] + hue, hsv[1], hsv[2], 0xFF);
+	}
+
+	private static int base(boolean second) {
+		Appearance ap = Nocturne.get().appearance();
+		return switch (ap.ambientMode.value()) {
+			case CUSTOM -> second ? Colors.mix(ap.ambientPrimary.argb(), 0xFFFFFFFF, 0.35f) : ap.ambientPrimary.argb();
+			case TWO_COLOR -> second ? ap.ambientSecondary.argb() : ap.ambientPrimary.argb();
+			default -> second ? Theme.accent2() : Theme.accent();
+		};
+	}
+
+	private static boolean supported() {
+		if (supported == null) {
+			supported = RenderSystem.getDevice().precompilePipeline(PIPELINE).isValid();
+			if (!supported) Nocturne.LOG.warn("The night landscape shader does not work on this graphics card; showing a plain sky");
+		}
+		return supported;
+	}
+
+	/**
+	 * A globe lit as a moon.
+	 *
+	 * @param lit how much of it is lit: 0 = new moon, 1 = full moon
+	 * @param seed which moon (its craters); even ones are lit from the right, odd ones from the left
+	 */
+	public static void moon(GuiGraphics g, float cx, float cy, float r, float lit, int seed, float alpha) {
+		if (r <= 0 || alpha <= 0) return;
+		int tint = light(false);
+		Render2D.glow(g, cx, cy, r * 3.4f, Colors.withAlpha(Colors.mix(tint, 0xFFFFFFFF, 0.5f), 0.26f * lit * alpha));
+		var pose = g.pose();
+		pose.pushMatrix();
+		pose.translate(cx - r, cy - r);
+		pose.scale(r * 2, r * 2);
+		g.blit(MOON_PIPELINE, Render2D.WHITE, 0, 0, 2f * seed, 2f * Math.round(lit * 1000), 1, 1, 2, 2, 2, 2,
+				Render2D.fade(Colors.withAlpha(tint, alpha)));
+		pose.popMatrix();
+	}
+
+	/** The full-screen quad; the vertex attributes carry the parameters (see {@code night_scene.vsh}). */
+	private record Pass(Matrix3x2f pose, float w, float h, float time, int color, int second, int radius, int moonY, int pan, int zoom, float moonX)
+			implements GuiElementRenderState {
+		@Override
+		public void buildVertices(VertexConsumer out) {
+			vertex(out, 0, 0);
+			vertex(out, 0, h);
+			vertex(out, w, h);
+			vertex(out, w, 0);
+		}
+
+		private void vertex(VertexConsumer out, float x, float y) {
+			out.addVertexWith2DPose(pose, x, y).setColor(color).setUv(time, second).setUv1(radius, moonY).setUv2(pan, zoom).setNormal(moonX, 0, 0);
+		}
+
+		@Override
+		public RenderPipeline pipeline() {
+			return PIPELINE;
+		}
+
+		@Override
+		public TextureSetup textureSetup() {
+			return TextureSetup.noTexture();
+		}
+
+		@Override
+		public ScreenRectangle scissorArea() {
+			return null;
+		}
+
+		@Override
+		public ScreenRectangle bounds() {
+			return new ScreenRectangle(0, 0, (int) Math.ceil(w), (int) Math.ceil(h)).transformMaxBounds(pose);
+		}
 	}
 
 	/** One meteor every few seconds, at a deterministic place for each period. */
@@ -139,103 +244,16 @@ public final class NightScene {
 		float dx = -0.86f, dy = 0.5f;
 		float head = local * len * 2.2f;
 		float fade = local < 0.15f ? local / 0.15f : 1f - (local - 0.15f) / 0.85f;
-		Quads trail = Quads.shapes(g, 24);
-		for (int i = 0; i < 24; i++) {
-			float k = i / 24f;
-			float d = head - k * len;
-			if (d < 0) continue;
-			trail.round(sx + dx * d, sy + dy * d, (1.1f - k * 0.9f) * s, (1.1f - k * 0.9f) * s, Colors.withAlpha(0xFFFFFFFF, fade * (1 - k) * 0.85f));
-		}
-		trail.submit();
+		float tail = Math.min(head, len);
+		var pose = g.pose();
+		pose.pushMatrix();
+		pose.translate(sx + dx * head, sy + dy * head);
+		pose.rotate((float) Math.atan2(-dy, -dx));
+		int white = Colors.withAlpha(0xFFFFFFFF, fade * 0.85f);
+		Render2D.gradientH(g, 0, -0.5f * s, tail, 1f * s, white, 0x00FFFFFF);
+		Render2D.gradientH(g, 0, -1.2f * s, tail * 0.45f, 2.4f * s, Colors.withAlpha(0xFFFFFFFF, fade * 0.25f), 0x00FFFFFF);
+		pose.popMatrix();
 		Render2D.glow(g, sx + dx * head, sy + dy * head, 9 * s, Colors.withAlpha(0xFFFFFFFF, fade * 0.5f));
-	}
-
-	private static void drawMoon(GuiGraphics g, float w, float h, float px, float py, float s, int tint) {
-		float cx = w * 0.47f - px * 6 * s, cy = h * 0.17f - py * 4 * s;
-		float r = 22 * s;
-		Render2D.glow(g, cx, cy, r * 9, Colors.withAlpha(Colors.mix(0xFFFFFFFF, tint, 0.4f), 0.10f));
-		Render2D.glow(g, cx, cy, r * 3.2f, Colors.withAlpha(0xFFFFFFFF, 0.16f));
-		Render2D.circle(g, cx, cy, r, 0xFFEDEBF6);
-		// Shading and maria.
-		Render2D.glow(g, cx + r * 0.45f, cy + r * 0.35f, r * 1.1f, Colors.withAlpha(0xFF7D7A99, 0.55f));
-		Render2D.circle(g, cx - r * 0.32f, cy - r * 0.18f, r * 0.26f, 0x22545070);
-		Render2D.circle(g, cx + r * 0.18f, cy + r * 0.30f, r * 0.18f, 0x22545070);
-		Render2D.circle(g, cx + r * 0.36f, cy - r * 0.34f, r * 0.12f, 0x1E545070);
-		Render2D.circle(g, cx - r * 0.10f, cy + r * 0.52f, r * 0.10f, 0x1A545070);
-	}
-
-	private static void drawAurora(GuiGraphics g, float w, float h, float px, float s, float t, int c1, int c2, float strength, float radius) {
-		int steps = 70;
-		Quads glows = Quads.glows(g, 4 * (steps + 1));
-		for (int band = 0; band < 2; band++) {
-			float base = h * (band == 0 ? 0.30f : 0.40f);
-			float amp = h * (band == 0 ? 0.07f : 0.05f);
-			float alpha = strength * (band == 0 ? 0.26f : 0.16f);
-			for (int i = 0; i <= steps; i++) {
-				float k = i / (float) steps;
-				float x = k * w * 1.1f - w * 0.05f - px * 14 * s;
-				float y = base + (float) Math.sin(k * 5.2 + t * 0.22 + band * 1.7) * amp
-						+ (float) Math.sin(k * 11.0 - t * 0.15 + band) * amp * 0.35f;
-				float curtain = 0.6f + 0.4f * (float) Math.sin(k * 23.0 + t * 0.6 + band * 2.1);
-				int color = Colors.mix(c1, c2, (float) (0.5 + 0.5 * Math.sin(k * 3.1 + t * 0.1 + band)));
-				float rx = w / steps * 2.4f;
-				float ry = h * 0.11f * radius * curtain;
-				// The curtain hangs upwards from its bright lower edge.
-				glows.round(x, y - ry * 0.55f, rx, ry, Colors.withAlpha(color, alpha * curtain));
-				glows.round(x, y, rx * 0.8f, ry * 0.25f, Colors.withAlpha(Colors.mix(color, 0xFFFFFFFF, 0.3f), alpha * 0.9f * curtain));
-			}
-		}
-		glows.submit();
-	}
-
-	/** One baked ridge silhouette: a white alpha mask, tinted when drawn. */
-	private record RidgeMask(Identifier id, float w, float h, float ppu) {
-	}
-
-	private static final Map<Integer, RidgeMask> RIDGES = new HashMap<>();
-
-	/**
-	 * A ridge line from summed sines, filled downwards. The crest is baked once into a mask texture (per size and
-	 * pixel density): drawing it as hundreds of thin columns every frame cost most of the menu's frame time.
-	 */
-	private static void ridge(GuiGraphics g, float w, float h, float shift, float base, float amp, float freq, int seed, int color) {
-		float ppu = Render2D.pixelsPerUnit(g);
-		// The largest parallax shift any caller uses (40 * s * 0.5), plus a pixel.
-		float margin = h / 400f * 20f + 1f;
-		shift = Math.max(-margin, Math.min(margin, shift));
-		float top = h * (base - amp) - 1f, bottom = h * (base + amp);
-		RidgeMask mask = RIDGES.get(seed);
-		if (mask == null || mask.w() != w || mask.h() != h || mask.ppu() != ppu) {
-			mask = bakeRidge(w, h, ppu, margin, top, bottom, base, amp, freq, seed);
-			if (mask == null) return;
-			RIDGES.put(seed, mask);
-		}
-		Render2D.image(g, mask.id(), -margin - shift, top, w + 2 * margin, bottom - top, color);
-		Render2D.rect(g, 0, bottom, w, h - bottom + 1, color);
-	}
-
-	private static RidgeMask bakeRidge(float w, float h, float ppu, float margin, float top, float bottom, float base, float amp, float freq, int seed) {
-		if (ppu <= 0 || w <= 0 || h <= 0) return null;
-		int pw = Math.min(8192, (int) Math.ceil((w + 2 * margin) * ppu));
-		int ph = Math.min(4096, (int) Math.ceil((bottom - top) * ppu));
-		if (pw <= 0 || ph <= 0) return null;
-		float p1 = seed * 0.37f, p2 = seed * 1.13f, p3 = seed * 2.71f;
-		NativeImage image = new NativeImage(pw, ph, true);
-		for (int x = 0; x < pw; x++) {
-			float u = (-margin + (x + 0.5f) * (w + 2 * margin) / pw) / w;
-			double v = Math.sin(u * freq * 3.1 + p1) * 0.55
-					+ Math.sin(u * freq * 7.3 + p2) * 0.28
-					+ Math.abs(Math.sin(u * freq * 15.7 + p3)) * 0.17;
-			float crest = (h * base - (float) v * h * amp - top) * ph / (bottom - top);
-			for (int y = 0; y < ph; y++) {
-				float coverage = Math.max(0f, Math.min(1f, y + 1 - crest)); // one pixel of anti-aliasing on the crest
-				image.setPixel(x, y, Math.round(coverage * 255) << 24 | 0xFFFFFF);
-			}
-		}
-		Identifier id = Identifier.fromNamespaceAndPath("nocturne", "dynamic/ridge_" + seed);
-		// Registering under the same id closes the previous mask.
-		Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, image));
-		return new RidgeMask(id, w, h, ppu);
 	}
 
 	private static void drawFireflies(GuiGraphics g, float w, float h, float px, float s, float t, int tint) {

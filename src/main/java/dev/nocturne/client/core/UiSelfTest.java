@@ -19,7 +19,7 @@ import java.util.List;
  * Any exception thrown while rendering surfaces in the log exactly as it would for a player.
  */
 final class UiSelfTest {
-	private static final int STEP_TICKS = 25;
+	private static final int STEP_TICKS = 14;
 
 	private final List<Runnable> steps = new ArrayList<>();
 	private int tick;
@@ -36,6 +36,26 @@ final class UiSelfTest {
 
 	UiSelfTest(Nocturne nocturne) {
 		Minecraft mc = Minecraft.getInstance();
+		if (System.getenv("NOCTURNE_TEST_SERVERS") != null) {
+			servers(nocturne, mc);
+			return;
+		}
+		if (System.getenv("NOCTURNE_TEST_WORLDS") != null) {
+			worlds(nocturne, mc);
+			return;
+		}
+		if (System.getenv("NOCTURNE_TEST_CREATE") != null) {
+			creation(nocturne, mc);
+			return;
+		}
+		if (System.getenv("NOCTURNE_TEST_GUI") != null) {
+			gui(nocturne, mc);
+			return;
+		}
+		if (System.getenv("NOCTURNE_TEST_MENU") != null) {
+			menu(nocturne, mc);
+			return;
+		}
 		// Real key presses through Minecraft's keyboard handler, exactly like a player pressing the keys.
 		int rshift = org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_SHIFT;
 		steps.add(() -> check(mc, "Nocturne main menu replaces the title screen", MainMenuScreen.class));
@@ -224,6 +244,440 @@ final class UiSelfTest {
 		});
 	}
 
+	/** The main menu alone: every destination, a turn of the sky, a shortcut, a dive, window sizes. */
+	private void menu(Nocturne nocturne, Minecraft mc) {
+		int[][] sizes = {{1920, 1080}, {1280, 720}, {854, 480}, {2560, 1080}};
+		steps.add(() -> {
+			nocturne.preferences().language.set(Lang.Language.FRENCH);
+			nocturne.lastSession().setForTest(new LastSession.Entry(LastSession.Kind.SERVER, "play.example.net", "Example SMP", System.currentTimeMillis() - 7_300_000L));
+			org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().handle(), 1920, 1080);
+			org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().handle(), 1200, 400);
+		});
+		steps.add(() -> {
+			mc.resizeDisplay();
+			MainMenuScreen.replayIntroForTest();
+			mc.setScreen(new MainMenuScreen());
+			burst("menu-intro", 50);
+		});
+		steps.add(() -> {
+		});
+		for (int i = 0; i < 7; i++) {
+			int n = i;
+			steps.add(() -> ((MainMenuScreen) mc.screen).showForTest(n));
+			steps.add(() -> {
+			});
+			steps.add(() -> shot("menu-" + n));
+		}
+		steps.add(() -> {
+			pressKey(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT);
+			burst("menu-turn", 12);
+		});
+		steps.add(() -> pressKey(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_2));
+		steps.add(() -> pressKey(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN));
+		steps.add(() -> shot("menu-shortcut"));
+		steps.add(() -> pressKey(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_UP));
+		steps.add(() -> {
+			pressKey(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER);
+			burst("menu-dive", 16);
+		});
+		steps.add(() -> check(mc, "enter opens the world list", dev.nocturne.client.ui.screen.WorldsScreen.class));
+		steps.add(() -> mc.setScreen(new MainMenuScreen()));
+		for (int[] size : sizes) {
+			steps.add(() -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().handle(), size[0], size[1]));
+			steps.add(() -> mc.resizeDisplay());
+			steps.add(() -> {
+			});
+			steps.add(() -> {
+				Nocturne.LOG.info("UI self-test menu at {}x{}: {} fps", size[0], size[1], mc.getFps());
+				shot("menu-size-" + size[0] + "x" + size[1]);
+			});
+		}
+		steps.add(() -> {
+			nocturne.lastSession().setForTest(null);
+			mc.stop();
+		});
+	}
+
+	private static void verify(String what, boolean ok, Object detail) {
+		Nocturne.LOG.info("UI self-test {}: {} ({})", ok ? "PASS" : "FAIL", what, detail);
+	}
+
+	private static String saved(Minecraft mc) {
+		var list = new net.minecraft.client.multiplayer.ServerList(mc);
+		list.load();
+		StringBuilder names = new StringBuilder();
+		for (int i = 0; i < list.size(); i++) names.append(i == 0 ? "" : ",").append(list.get(i).name);
+		return names.toString();
+	}
+
+	/** The server list, against local status servers on ports 25601.. (tools/fake_servers.py). Needs an empty list. */
+	private void servers(Nocturne nocturne, Minecraft mc) {
+		var S = net.minecraft.client.multiplayer.ServerData.Type.OTHER;
+		String[] names = {"Hypernova", "Verdania SMP", "Crimson PvP", "Skyline Network", "Мир Полуночи", "Vieux serveur", "Le Lagon"};
+		steps.add(() -> {
+			if (!saved(mc).isEmpty()) throw new IllegalStateException("The server list of the test instance is not empty");
+			nocturne.preferences().language.set(Lang.Language.FRENCH);
+			org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().handle(), 1920, 1080);
+			org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().handle(), 1700, 900);
+			mc.setScreen(new dev.nocturne.client.ui.screen.MultiplayerScreen(new MainMenuScreen()));
+		});
+		steps.add(mc::resizeDisplay);
+		steps.add(() -> shot("servers-empty"));
+		steps.add(() -> pressKey(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER));
+		steps.add(() -> shot("servers-add"));
+		steps.add(() -> {
+			var screen = (dev.nocturne.client.ui.screen.MultiplayerScreen) mc.screen;
+			screen.submitForTest("ADD", "Bad", "bad host:99999999");
+			screen.submitForTest("ADD", names[0], "127.0.0.1:25601");
+			verify("a server added from the form is saved", saved(mc).equals(names[0]), saved(mc));
+			var list = new net.minecraft.client.multiplayer.ServerList(mc);
+			list.load();
+			for (int i = 1; i < names.length; i++) list.add(new net.minecraft.client.multiplayer.ServerData(names[i], "127.0.0.1:" + (25601 + i), S), false);
+			list.save();
+			mc.setScreen(new net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen(new TitleScreen()));
+			check(mc, "Nocturne's server list replaces the vanilla one", dev.nocturne.client.ui.screen.MultiplayerScreen.class);
+			burst("servers-open", 10);
+		});
+		for (int i = 0; i < names.length; i++) {
+			int n = i;
+			steps.add(() -> {
+			});
+			steps.add(() -> {
+				shot("servers-" + n);
+				pressKey(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN);
+				if (n == 2) burst("servers-turn", 8);
+			});
+		}
+		steps.add(() -> {
+			pressKey(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_UP);
+			pressKey(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_DELETE);
+		});
+		steps.add(() -> shot("servers-delete"));
+		steps.add(() -> {
+			pressKey(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER);
+			verify("removing a server is saved", !saved(mc).contains("Lagon") && saved(mc).contains("Vieux"), saved(mc));
+			pressKey(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_HOME);
+			var screen = (dev.nocturne.client.ui.screen.MultiplayerScreen) mc.screen;
+			screen.submitForTest("EDIT", "Hypernova 2", "127.0.0.1:25601");
+			verify("editing a server is saved", saved(mc).startsWith("Hypernova 2,Verdania SMP,"), saved(mc));
+			screen.keyPressed(new net.minecraft.client.input.KeyEvent(org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN, 0, org.lwjgl.glfw.GLFW.GLFW_MOD_SHIFT));
+			verify("moving a server is saved", saved(mc).startsWith("Verdania SMP,Hypernova 2,"), saved(mc));
+		});
+		int[][] sizes = {{1280, 720}, {854, 480}, {2560, 1080}};
+		for (int[] size : sizes) {
+			steps.add(() -> {
+				org.lwjgl.glfw.GLFW.glfwRestoreWindow(mc.getWindow().handle());
+				org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().handle(), size[0], size[1]);
+			});
+			steps.add(mc::resizeDisplay);
+			steps.add(() -> {
+			});
+			steps.add(() -> shot("servers-size-" + size[0] + "x" + size[1]));
+		}
+		steps.add(() -> {
+			pressKey(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE);
+			burst("servers-back", 14);
+		});
+		steps.add(() -> {
+			check(mc, "escape returns to the main menu", MainMenuScreen.class);
+			mc.setScreen(new dev.nocturne.client.ui.screen.MultiplayerScreen(mc.screen));
+		});
+		steps.add(() -> {
+			String before = saved(mc);
+			((dev.nocturne.client.ui.screen.MultiplayerScreen) mc.screen).submitForTest("DIRECT", "", "127.0.0.1:25699");
+			verify("quick connect leaves the visible list alone", saved(mc).equals(before), saved(mc));
+			burst("servers-join", 14);
+		});
+		steps.add(() -> {
+		});
+		steps.add(() -> verify("quick connect joins the server", mc.screen instanceof net.minecraft.client.gui.screens.ConnectScreen
+				|| mc.screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen, mc.screen));
+		steps.add(() -> {
+			var list = new net.minecraft.client.multiplayer.ServerList(mc);
+			list.load();
+			while (list.size() > 0) list.remove(list.get(0));
+			if (list.get("127.0.0.1:25699") != null) list.remove(list.get("127.0.0.1:25699"));
+			mc.options.lastMpIp = "";
+			mc.options.save();
+			list.save();
+			mc.stop();
+		});
+	}
+
+	/** The world list, with the worlds of tools/fake_worlds.py next to "Nocturne Test". */
+	private static net.minecraft.client.gui.screens.worldselection.WorldCreationUiState creationState(Minecraft mc) {
+		return ((dev.nocturne.client.ui.screen.CreationScreen) mc.screen).stateForTest();
+	}
+
+	/** World creation: choices reach Minecraft's own settings, its sub-screens come back, and the world opens. */
+	private void creation(Nocturne nocturne, Minecraft mc) {
+		var modes = net.minecraft.client.gui.screens.worldselection.WorldCreationUiState.SelectedGameMode.class;
+		java.nio.file.Path world = mc.gameDirectory.toPath().resolve("saves/nocturne-fake-create");
+		int tab = org.lwjgl.glfw.GLFW.GLFW_KEY_TAB, enter = org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER;
+		steps.add(() -> {
+			if (java.nio.file.Files.exists(world)) throw new IllegalStateException("Run tools/fake_worlds.py --clean first");
+			nocturne.preferences().language.set(Lang.Language.FRENCH);
+			org.lwjgl.glfw.GLFW.glfwRestoreWindow(mc.getWindow().handle());
+			org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().handle(), 1920, 1080);
+			org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().handle(), 1850, 90);
+		});
+		steps.add(() -> {
+			mc.resizeDisplay();
+			var parent = new dev.nocturne.client.ui.screen.WorldsScreen(new MainMenuScreen());
+			mc.setScreen(parent);
+			net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc, () -> mc.setScreen(parent));
+			check(mc, "Nocturne's creation screen replaces the vanilla one", dev.nocturne.client.ui.screen.CreationScreen.class);
+		});
+		steps.add(() -> {
+			shot("create-survival");
+			mc.screen.onClose();
+			check(mc, "closing goes back to the world list", dev.nocturne.client.ui.screen.WorldsScreen.class);
+			var parent = mc.screen;
+			net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc, () -> mc.setScreen(parent));
+		});
+		// Loading the world data swallows ticks: leave the new screen time to draw.
+		steps.add(() -> {
+		});
+		steps.add(() -> {
+			// The link in the lower right corner; Nocturne's unit is two pixels at this size.
+			double px = 2.0 / mc.getWindow().getGuiScale();
+			mc.screen.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(mc.screen.width - 58 * px, mc.screen.height - 17 * px, new net.minecraft.client.input.MouseButtonInfo(0, 0)), false);
+			check(mc, "Minecraft's own creation screen stays within reach", net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.class);
+			mc.screen.onClose();
+			var parent = mc.screen;
+			net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc, () -> mc.setScreen(parent));
+			check(mc, "and Nocturne's one is back the next time", dev.nocturne.client.ui.screen.CreationScreen.class);
+		});
+		String[] types = {"flat", "large_biomes", "amplified", "single_biome_surface"};
+		for (int i = 0; i < types.length; i++) {
+			int n = i;
+			steps.add(() -> {
+				var state = creationState(mc);
+				state.setGameMode(modes.getEnumConstants()[n % 3]);
+				for (var t : state.getNormalPresetList()) {
+					if (t.preset().unwrapKey().orElseThrow().identifier().getPath().equals(types[n])) state.setWorldType(t);
+				}
+			});
+			steps.add(() -> shot("create-" + types[n]));
+		}
+		int[][] sizes = {{1280, 720}, {854, 480}, {2560, 1080}, {1920, 1080}};
+		for (int[] size : sizes) {
+			steps.add(() -> {
+				var state = creationState(mc);
+				state.setWorldType(state.getNormalPresetList().getFirst());
+				state.setGameMode(modes.getEnumConstants()[0]);
+				org.lwjgl.glfw.GLFW.glfwRestoreWindow(mc.getWindow().handle());
+				org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().handle(), size[0], size[1]);
+			});
+			steps.add(mc::resizeDisplay);
+			steps.add(() -> {
+				Nocturne.LOG.info("UI self-test creation at {}x{}: {} fps", size[0], size[1], mc.getFps());
+				shot("create-size-" + size[0] + "x" + size[1]);
+			});
+		}
+		steps.add(() -> {
+			// The first field is the second thing Tab reaches: the back arrow is not a stop.
+			pressKey(mc, tab);
+			for (int i = 0; i < 40; i++) pressKey(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_BACKSPACE);
+			for (char c : "nocturne-fake-create".toCharArray()) mc.screen.charTyped(new net.minecraft.client.input.CharacterEvent(c, 0));
+			verify("typing sets the world name", creationState(mc).getName().equals("nocturne-fake-create"), creationState(mc).getName());
+			pressKey(mc, tab);
+			pressKey(mc, tab);
+			pressKey(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE);
+			verify("the keyboard picks Creative", creationState(mc).getGameMode() == modes.getEnumConstants()[2], creationState(mc).getGameMode());
+			creationState(mc).setSeed("2026");
+			var state = creationState(mc);
+			((dev.nocturne.client.mixin.CreateWorldScreenAccessor) (Object) ((dev.nocturne.client.ui.screen.CreationScreen) mc.screen).engineForTest())
+					.nocturne$dataPacks(state.getSettings().dataConfiguration());
+			check(mc, "data packs open", net.minecraft.client.gui.screens.packs.PackSelectionScreen.class);
+			mc.screen.onClose();
+			check(mc, "data packs come back to Nocturne's screen", dev.nocturne.client.ui.screen.CreationScreen.class);
+			verify("with every choice kept", creationState(mc) == state && state.getName().equals("nocturne-fake-create"), state.getName());
+		});
+		steps.add(() -> {
+			shot("create-ready");
+			pressKey(mc, enter);
+			burst("create-dive", 12);
+		});
+		for (int i = 0; i < 14; i++) steps.add(() -> {
+		});
+		steps.add(() -> {
+			var server = mc.getSingleplayerServer();
+			verify("the world opens with its name, mode and seed", mc.level != null && server != null
+					&& server.getWorldData().getLevelName().equals("nocturne-fake-create")
+					&& server.getWorldData().getGameType() == net.minecraft.world.level.GameType.CREATIVE
+					&& server.getWorldData().worldGenOptions().seed() == 2026, mc.screen);
+			mc.stop();
+		});
+	}
+
+	/** The Nocturne menu: every moon answers to a click where it is drawn, at several window sizes. */
+	private void gui(Nocturne nocturne, Minecraft mc) {
+		steps.add(() -> nocturne.preferences().language.set(Lang.Language.FRENCH));
+		for (int[] size : new int[][]{{1920, 1080}, {1280, 720}, {854, 480}, {2560, 1080}}) {
+			String tag = size[0] + "x" + size[1];
+			steps.add(() -> {
+				org.lwjgl.glfw.GLFW.glfwRestoreWindow(mc.getWindow().handle());
+				org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().handle(), size[0], size[1]);
+			});
+			steps.add(() -> {
+				mc.resizeDisplay();
+				gui = new ClickGuiScreen(new MainMenuScreen());
+				mc.setScreen(gui);
+				gui.navigate(Nav.OVERVIEW);
+				if (size[0] == 1920) burst("gui-open", 10);
+			});
+			steps.add(() -> {
+				StringBuilder wrong = new StringBuilder();
+				for (Nav nav : Nav.values()) {
+					float[] at = gui.dialForTest(nav);
+					gui.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(at[0], at[1], new net.minecraft.client.input.MouseButtonInfo(0, 0)), false);
+					if (gui.navForTest() != nav) wrong.append(nav).append("->").append(gui.navForTest()).append(' ');
+				}
+				verify("every moon opens its page at " + tag, wrong.isEmpty(), wrong);
+				gui.navigate(Nav.OVERVIEW);
+			});
+			// Each step captures one page and opens the next, which then has the whole step to settle.
+			List<Nav> pages = size[0] == 1920 ? List.of(Nav.values()) : List.of(Nav.OVERVIEW, Nav.COMBAT, Nav.CHAT, Nav.APPEARANCE);
+			for (int i = 0; i < pages.size(); i++) {
+				Nav shown = pages.get(i), next = i + 1 < pages.size() ? pages.get(i + 1) : null;
+				steps.add(() -> {
+					shot("gui-" + tag + "-" + shown.name().toLowerCase());
+					if (next != null) {
+						gui.navigate(next);
+						return;
+					}
+					gui.openModule(nocturne.modules().get("crosshair"));
+					float[] at = gui.dialForTest(Nav.HUD);
+					double s = mc.getWindow().getGuiScale();
+					org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().handle(), at[0] * s, at[1] * s);
+				});
+			}
+			steps.add(() -> {
+				shot("gui-" + tag + "-module");
+				var module = nocturne.modules().get("crosshair");
+				boolean before = module.isEnabled();
+				boolean[] seen = new boolean[3];
+				for (int i = 0; i < 3; i++) {
+					gui.mouseClicked(gui.orbForTest(module, i == 1 ? 1 : 0), false);
+					seen[i] = module.isEnabled();
+				}
+				verify("a click switches a module, a right click does not, at " + tag, seen[0] != before && seen[1] == seen[0] && seen[2] == before, "");
+				gui.setQuery("zo");
+			});
+			steps.add(() -> shot("gui-" + tag + "-search"));
+		}
+		steps.add(() -> {
+			Nocturne.LOG.info("UI self-test finished at {} fps", mc.getFps());
+			mc.stop();
+		});
+	}
+
+	private void worlds(Nocturne nocturne, Minecraft mc) {
+		java.nio.file.Path saves = mc.gameDirectory.toPath().resolve("saves");
+		int right = org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT, left = org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT, enter = org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER;
+		steps.add(() -> {
+			if (!mc.getLevelSource().levelExists("nocturne-fake-6")) throw new IllegalStateException("Run tools/fake_worlds.py first");
+			nocturne.preferences().language.set(Lang.Language.FRENCH);
+			org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().handle(), 1920, 1080);
+			org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().handle(), 1850, 700);
+		});
+		steps.add(() -> {
+			mc.resizeDisplay();
+			mc.setScreen(new net.minecraft.client.gui.screens.worldselection.SelectWorldScreen(new TitleScreen()));
+			check(mc, "Nocturne's world list replaces the vanilla one", dev.nocturne.client.ui.screen.WorldsScreen.class);
+			burst("worlds-open", 12);
+		});
+		steps.add(() -> pressKey(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_HOME));
+		for (int i = 0; i < 7; i++) {
+			int n = i;
+			steps.add(() -> {
+			});
+			steps.add(() -> {
+				shot("worlds-" + n);
+				pressKey(mc, right);
+				if (n == 1) burst("worlds-turn", 8);
+			});
+		}
+		steps.add(() -> {
+			for (char c : "royaume".toCharArray()) mc.screen.charTyped(new net.minecraft.client.input.CharacterEvent(c, 0));
+		});
+		steps.add(() -> {
+		});
+		steps.add(() -> {
+			shot("worlds-search");
+			pressKey(mc, enter);
+			((dev.nocturne.client.ui.screen.WorldsScreen) mc.screen).renameForTest("Royaume Ecarlate II");
+		});
+		steps.add(() -> {
+			String now;
+			try (var access = mc.getLevelSource().createAccess("nocturne-fake-2")) {
+				now = access.getSummary(access.getDataTag()).getLevelName();
+			} catch (java.io.IOException e) {
+				now = e.toString();
+			}
+			verify("renaming a world is saved", now.equals("Royaume Ecarlate II"), now);
+			pressKey(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_DELETE);
+		});
+		steps.add(() -> {
+			shot("worlds-delete");
+			pressKey(mc, enter);
+			verify("enter alone does not delete a world", java.nio.file.Files.exists(saves.resolve("nocturne-fake-2")), saves);
+			pressKey(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_DELETE);
+			pressKey(mc, right);
+			pressKey(mc, enter);
+			verify("deleting removes that world only", !java.nio.file.Files.exists(saves.resolve("nocturne-fake-2"))
+					&& java.nio.file.Files.exists(saves.resolve("nocturne-fake-1")) && java.nio.file.Files.exists(saves.resolve("Nocturne Test")), saves);
+		});
+		steps.add(() -> shot("worlds-none"));
+		steps.add(() -> {
+			mc.setScreen(new dev.nocturne.client.ui.screen.WorldsScreen(new MainMenuScreen()));
+		});
+		steps.add(() -> pressKey(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_HOME));
+		steps.add(() -> pressKey(mc, right));
+		steps.add(() -> ((dev.nocturne.client.ui.screen.WorldsScreen) mc.screen).editForTest());
+		int[][] sizes = {{1920, 1080}, {1280, 720}, {854, 480}, {2560, 1080}};
+		for (int[] size : sizes) {
+			steps.add(() -> {
+				org.lwjgl.glfw.GLFW.glfwRestoreWindow(mc.getWindow().handle());
+				org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().handle(), size[0], size[1]);
+			});
+			steps.add(mc::resizeDisplay);
+			steps.add(() -> {
+				shot("worlds-edit-" + size[0] + "x" + size[1]);
+				pressKey(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE);
+			});
+			steps.add(() -> {
+			});
+			steps.add(() -> {
+				Nocturne.LOG.info("UI self-test worlds at {}x{}: {} fps", size[0], size[1], mc.getFps());
+				shot("worlds-size-" + size[0] + "x" + size[1]);
+				((dev.nocturne.client.ui.screen.WorldsScreen) mc.screen).editForTest();
+			});
+		}
+		steps.add(() -> {
+			pressKey(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE);
+			((dev.nocturne.client.ui.screen.WorldsScreen) mc.screen).recreateForTest();
+			check(mc, "re-create opens the creation screen", dev.nocturne.client.ui.screen.CreationScreen.class);
+		});
+		steps.add(() -> {
+			shot("worlds-recreate");
+			mc.screen.onClose();
+			check(mc, "and comes back to the list", dev.nocturne.client.ui.screen.WorldsScreen.class);
+		});
+		steps.add(() -> {
+			pressKey(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_HOME);
+			pressKey(mc, enter);
+			burst("worlds-dive", 14);
+		});
+		for (int i = 0; i < 12; i++) steps.add(() -> {
+		});
+		steps.add(() -> {
+			verify("enter opens the last played world", mc.level != null, mc.screen);
+			mc.stop();
+		});
+	}
+
 	void tick(Minecraft mc) {
 		if (index < 0) {
 			if (!(mc.screen instanceof TitleScreen || mc.screen instanceof MainMenuScreen) || mc.getOverlay() != null) return;
@@ -255,7 +709,10 @@ final class UiSelfTest {
 
 	private static void pressKey(Minecraft mc, int key) {
 		try {
-			var method = net.minecraft.client.KeyboardHandler.class.getDeclaredMethod("keyPress", long.class, int.class, net.minecraft.client.input.KeyEvent.class);
+			// Found by its parameters: its name is another one in the released jar.
+			var method = java.util.Arrays.stream(net.minecraft.client.KeyboardHandler.class.getDeclaredMethods())
+					.filter(m -> java.util.Arrays.equals(m.getParameterTypes(), new Class<?>[]{long.class, int.class, net.minecraft.client.input.KeyEvent.class}))
+					.findFirst().orElseThrow(NoSuchMethodException::new);
 			method.setAccessible(true);
 			long window = mc.getWindow().handle();
 			int scancode = org.lwjgl.glfw.GLFW.glfwGetKeyScancode(key);

@@ -1,5 +1,6 @@
 package dev.nocturne.client.ui.rendering;
 
+import dev.nocturne.client.ui.theme.Colors;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -287,6 +288,26 @@ public final class Render2D {
 		pose.popMatrix();
 	}
 
+	private static final RenderPipeline PLANET_PIPELINE = RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
+			.withLocation(Identifier.fromNamespaceAndPath("nocturne", "pipeline/planet"))
+			.withVertexShader(Identifier.fromNamespaceAndPath("nocturne", "core/sdf_shape"))
+			.withFragmentShader(Identifier.fromNamespaceAndPath("nocturne", "core/planet"))
+			.build();
+
+	/** A turning planet and its air. {@code look} is described in {@code planet.fsh}; {@code turn}: 65536 = one day. */
+	public static void planet(GuiGraphics g, float cx, float cy, float radius, int seed, int look, int turn) {
+		if (radius <= 0) return;
+		// The gas giant and the hologram need room for their rings; planet.fsh has the same numbers.
+		int kind = look & 15;
+		float half = radius * (kind == 7 || kind == 10 ? 2f : 1.25f);
+		Matrix3x2fStack pose = g.pose();
+		pose.pushMatrix();
+		pose.translate(cx - half, cy - half);
+		pose.scale(half * 2, half * 2);
+		g.blit(PLANET_PIPELINE, WHITE, 0, 0, 2f * seed, 2f * look, 1, 1, 2, 2, 2, 2, fade(0xFF000000 | (turn & 0xFFFF) << 8));
+		pose.popMatrix();
+	}
+
 	// ------------------------------------------------------------------ images
 
 	/** Soft radial light, for the rare place a light source is the subject (never as decoration). */
@@ -320,6 +341,20 @@ public final class Render2D {
 			return;
 		}
 		textured(g, texture, x, y, w, h, color);
+	}
+
+	/** What still water shows of a picture standing above it; without a {@code texture}, of a plain sheet of {@code color}. */
+	public static void reflection(GuiGraphics g, Identifier texture, float x, float y, float w, float h, int color) {
+		int strips = 40;
+		float depth = h * 0.62f, time = System.nanoTime() / 1_000_000L % 3_600_000L / 1000f;
+		Quads quads = Quads.picture(g, texture == null ? WHITE : texture, strips);
+		for (int i = 0; i < strips; i++) {
+			float t = i / (float) strips, end = (i + 1) / (float) strips;
+			float shift = (float) (Math.sin(time * 1.7 + t * 21) + 0.6 * Math.sin(time * 2.6 - t * 47)) * w * 0.012f * (0.3f + t);
+			float v = 1 - t * 0.8f, v1 = 1 - end * 0.8f;
+			quads.add(x + shift, y + depth * t, w, depth / strips, 0, v, 1, v1, Colors.fade(color, (1 - t) * (1 - t)));
+		}
+		quads.submit();
 	}
 
 	private static void textured(GuiGraphics g, Identifier texture, float x, float y, float w, float h, int color) {

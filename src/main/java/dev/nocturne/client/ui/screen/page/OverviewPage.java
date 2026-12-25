@@ -63,17 +63,12 @@ public final class OverviewPage extends Page {
 
 	@Override
 	public String eyebrow() {
-		return Lang.t("nocturne.nav.overview");
+		return Lang.t("nocturne.overview.eyebrow");
 	}
 
 	@Override
 	public String title() {
-		return Lang.t("nocturne.nav.overview");
-	}
-
-	@Override
-	public boolean customHeader() {
-		return true;
+		return Lang.t("nocturne.overview.welcome") + " " + Lang.t("nocturne.overview.brand");
 	}
 
 	@Override
@@ -86,20 +81,10 @@ public final class OverviewPage extends Page {
 		Nocturne n = screen.nocturne();
 		if (pickedProfile == null || !n.profiles().names().contains(pickedProfile)) pickedProfile = n.profiles().active();
 
-		// ---------------------------------------------------------------- header
-		// Typography carries the page: one strong line, one quiet line, no illustration.
-		Text.drawTracked(g, (Lang.t("nocturne.overview.eyebrow") + "  ·  v" + n.version()).toUpperCase(Locale.ROOT), FontRole.SMALL, x, y + 3, Theme.TEXT_MUTED, 1.0f);
-		String headline = Lang.t("nocturne.overview.welcome") + " " + Lang.t("nocturne.overview.brand");
-		Text.draw(g, headline, FontRole.DISPLAY, x, y + 20, Theme.TEXT_PRIMARY);
-		float subY = y + 20 + Text.capHeight(FontRole.DISPLAY) + 15;
-		Text.draw(g, Text.ellipsize(Lang.t("nocturne.overview.subtitle"), FontRole.BODY, w - 200), FontRole.BODY, x, subY, Theme.TEXT_SECONDARY);
-		float heroH = subY + Text.capHeight(FontRole.BODY) + 22 - y;
-
 		// ---------------------------------------------------------------- status
 		// Four figures in one row, separated by hairlines; colour only where a value needs attention.
-		float stripY = y + heroH;
+		float stripY = y - 6;
 		float stripH = 52;
-		Render2D.hline(g, x, stripY, w, Theme.BORDER);
 		Render2D.hline(g, x, stripY + stripH, w, Theme.BORDER);
 		int conflicts = n.keybinds().recentConflictCount();
 		boolean dirty = n.config().isDirty();

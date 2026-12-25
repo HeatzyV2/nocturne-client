@@ -6,6 +6,7 @@
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"MinecraftSessionAccessor",
+		"CreateWorldScreenAccessor",
 		"PlayerInfoAccessor",
 		"GuiLayerNodeMixin",
 		"GuiLayerSearchMixin",
@@ -45,6 +46,7 @@
 		"GuiGraphicsTintMixin",
 		"ContainerScreenMixin",
 		"ScreenDimMixin",
+		"ScreenPanoramaMixin",
 		"HeldItemVisualsMixin",
 		"FogRendererMixin",
 		"VisualTimeMixin",

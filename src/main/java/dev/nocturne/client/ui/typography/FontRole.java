@@ -12,13 +12,15 @@ public enum FontRole {
 	SEMIBOLD("semibold", true, 8f),
 	TITLE("title", true, 14f),
 	DISPLAY("display", true, 24f),
+	HERO("hero", true, 42f),
 	HUD("hud", true, 9f),
 	MONO("mono", false, 8f),
 	MONO_HUD("mono_hud", false, 9f),
 	MONO_SMALL("mono_small", false, 7f),
 	ICONS_SMALL("icons_small", false, 8f),
 	ICONS("icons", false, 10f),
-	ICONS_LARGE("icons_large", false, 15f);
+	ICONS_LARGE("icons_large", false, 15f),
+	ICONS_HERO("icons_hero", false, 30f);
 
 	final String file;
 	/** True when the role follows the user's font family preference. */
@@ -32,6 +34,6 @@ public enum FontRole {
 	}
 
 	public boolean isIcon() {
-		return this == ICONS || this == ICONS_SMALL || this == ICONS_LARGE;
+		return this == ICONS || this == ICONS_SMALL || this == ICONS_LARGE || this == ICONS_HERO;
 	}
 }

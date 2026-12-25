@@ -8,8 +8,10 @@ import dev.nocturne.client.ui.Icons;
 import dev.nocturne.client.ui.components.IconButton;
 import dev.nocturne.client.ui.components.TextField;
 import dev.nocturne.client.ui.navigation.Nav;
-import dev.nocturne.client.ui.navigation.NavItem;
+import dev.nocturne.client.ui.navigation.MoonDial;
+import dev.nocturne.client.ui.rendering.NightScene;
 import dev.nocturne.client.ui.rendering.Render2D;
+import dev.nocturne.client.ui.rendering.Stars;
 import dev.nocturne.client.ui.screen.page.AppearancePage;
 import dev.nocturne.client.ui.screen.page.KeybindsPage;
 import dev.nocturne.client.ui.screen.page.ModulesPage;
@@ -36,29 +38,29 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The Nocturne ClickGUI: a sidebar with the official mark and navigation, an editorial header, and the page.
- * Global search is always available (Ctrl+F, or just start typing).
+ * The Nocturne menu. No window: the page floats over the world in the sky and the
+ * {@link MoonDial} along the bottom leads everywhere. Global search is always available (Ctrl+F, or just start typing).
  */
 public final class ClickGuiScreen extends NocturneScreen {
-	public static final float SIDEBAR = 172;
-	private static final float RADIUS = 12;
+	private static final float RADIUS = 14;
 	private static Nav lastNav = Nav.OVERVIEW;
 
 	private final Nocturne nocturne = Nocturne.get();
 	private final Map<Nav, Page> pages = new EnumMap<>(Nav.class);
-	private final Map<Nav, NavItem> navItems = new EnumMap<>(Nav.class);
+	private final MoonDial dial;
+	private final dev.nocturne.client.ui.animation.Anim lookX = new dev.nocturne.client.ui.animation.Anim(0, 3), lookY = new dev.nocturne.client.ui.animation.Anim(0, 3);
 	private final TextField search;
 	private final IconButton close;
 	private final ModulesPage searchPage;
 	private Nav nav;
 	private Page page;
-	/** Page transition: content fades in and settles 6 units upwards whenever the page changes. */
+	/** Page transition: content fades in and comes closer whenever the page changes. */
 	private final dev.nocturne.client.ui.animation.Anim pageAnim = new dev.nocturne.client.ui.animation.Anim(1, 15);
 	private Page shownPage;
 
 	public ClickGuiScreen(Screen parent) {
 		super(Component.literal("Nocturne"), parent);
-		for (Nav n : Nav.values()) navItems.put(n, new NavItem(n, () -> nav == n && !searching(), this::navigate));
+		dial = new MoonDial(this, () -> searching() ? null : nav, this::navigate);
 		search = new TextField(40, c -> true).placeholder(Lang.t("nocturne.search.placeholder")).icon(Icons.SEARCH)
 				.onChange(this::onSearchChanged)
 				.onCancel(this::clearSearch);
@@ -148,100 +150,42 @@ public final class ClickGuiScreen extends NocturneScreen {
 		return activePage();
 	}
 
+	/** The page selected in the dial (self-test). */
+	public Nav navForTest() {
+		return nav;
+	}
+
+	/** Where a moon is, in Minecraft's own coordinates (self-test). */
+	public float[] dialForTest(Nav target) {
+		float[] at = dial.centre(target);
+		return new float[]{(float) (at[0] * unit / guiScale()), (float) (at[1] * unit / guiScale())};
+	}
+
+	/** A press on a module of the open page (self-test). */
+	public net.minecraft.client.input.MouseButtonEvent orbForTest(Module module, int button) {
+		float[] at = ((ModulesPage) page).orbForTest(module);
+		return new net.minecraft.client.input.MouseButtonEvent(at[0] * unit / guiScale(), at[1] * unit / guiScale(),
+				new net.minecraft.client.input.MouseButtonInfo(button, 0));
+	}
+
 	public Nocturne nocturne() {
 		return nocturne;
 	}
 
 	// ------------------------------------------------------------------ layout
 
-	public float panelW() {
-		return Math.max(660, Math.min(880, viewW - 48));
-	}
-
-	public float panelH() {
-		return Math.max(376, Math.min(520, viewH - 48));
-	}
-
-	public float panelX() {
-		return (viewW - panelW()) / 2f;
-	}
-
-	public float panelY() {
-		return (viewH - panelH()) / 2f;
-	}
-
 	@Override
 	protected void renderUnits(GuiGraphics g, double mx, double my) {
-		float open = openProgress;
-		float pw = panelW(), ph = panelH();
-		float px = panelX(), py = panelY();
-		Matrix3x2fStack pose = g.pose();
-		pose.pushMatrix();
-		// Opening: fade in while rising 8 units. A translation (no scaling) keeps text on the pixel grid.
-		pose.translate(0, (1 - open) * 8);
-
-		// Glass panel: accent light seeping from behind, a lit top edge and a faint white rim.
-		float alpha = nocturne.appearance().panelAlpha();
-		int accent = Theme.accent(), accent2 = Theme.accent2();
-		Render2D.glow(g, px + pw * 0.22f, py + ph * 0.18f, pw * 0.55f, ph * 0.55f, Colors.withAlpha(accent, 0.22f * open));
-		Render2D.glow(g, px + pw * 0.85f, py + ph * 0.9f, pw * 0.45f, ph * 0.45f, Colors.withAlpha(accent2, 0.14f * open));
-		Render2D.roundRect(g, px, py, pw, ph, RADIUS, Colors.withAlpha(Theme.MIDNIGHT, alpha));
-		Render2D.roundRectLeft(g, px, py, SIDEBAR, ph, RADIUS, Colors.withAlpha(0xFF0B0C15, alpha * 0.85f));
-		// Aurora light pooling in the sidebar and the content header.
-		pushClip(g, px, py, pw, ph);
-		Render2D.glow(g, px + SIDEBAR * 0.3f, py + 20, SIDEBAR * 1.1f, 120, Colors.withAlpha(accent, 0.30f));
-		Render2D.glow(g, px + SIDEBAR * 0.5f, py + ph, SIDEBAR * 1.2f, 90, Colors.withAlpha(accent2, 0.14f));
-		Render2D.glow(g, px + SIDEBAR + (pw - SIDEBAR) * 0.72f, py, (pw - SIDEBAR) * 0.55f, 90, Colors.withAlpha(accent2, 0.12f));
-		popClip(g);
-		Render2D.hline(g, px + RADIUS, py, pw - RADIUS * 2, Colors.withAlpha(0xFFFFFFFF, 0.10f));
-		Render2D.gradientV(g, px + SIDEBAR, py + 18, 1, ph - 36, Colors.withAlpha(accent, 0.35f), Colors.withAlpha(0xFFFFFFFF, 0.05f));
-		Render2D.roundOutline(g, px, py, pw, ph, RADIUS, Colors.withAlpha(0xFFFFFFFF, 0.09f));
-
-		renderSidebar(g, px, py, ph);
-		renderContent(g, px + SIDEBAR, py, pw - SIDEBAR, ph, mx, my);
-		pose.popMatrix();
-	}
-
-	private void renderSidebar(GuiGraphics g, float px, float py, float ph) {
-		// Official mark, never altered: drawn from the original file at its own aspect ratio.
-		Render2D.glow(g, px + 33, py + 35, 30, Colors.withAlpha(Theme.accent(), 0.35f));
-		Render2D.image(g, Render2D.LOGO, px + 18, py + 20, 30, 30, 0xFFFFFFFF);
-		Text.drawTracked(g, "NOCTURNE", FontRole.SEMIBOLD, px + 56, py + 25, Theme.TEXT_PRIMARY, 1.7f);
-		Text.drawTracked(g, "CLIENT", FontRole.SMALL, px + 56, py + 38, Theme.TEXT_SECONDARY, 2.2f);
-
-		boolean compact = nocturne.appearance().compact();
-		float itemH = compact ? 21 : 24;
-		float gap = compact ? 2 : 3;
-		float y = py + 72;
-		// Shrink the entries on short windows so the last one never runs into the footer.
-		float room = ph - 72 - 18 - 34;
-		int count = Nav.values().length;
-		if (count * (itemH + gap) > room) {
-			itemH = Math.max(17, room / count - gap);
+		// Out of a world the night landscape already has its own stars.
+		if (minecraft.level != null) {
+			Stars.dust(g, viewW, viewH, lookX.update((float) (mx / viewW - 0.5)), lookY.update((float) (my / viewH - 0.5)));
 		}
-		int conflicts = nocturne.keybinds().recentConflictCount();
-		navItems.get(Nav.KEYBINDS).setBadge(conflicts > 0 ? Integer.toString(conflicts) : null);
-		int unread = dev.nocturne.client.online.ChatService.get().totalUnread();
-		navItems.get(Nav.CHAT).setBadge(unread > 0 ? (unread > 99 ? "99+" : Integer.toString(unread)) : null, Theme.accent());
-		for (Nav n : Nav.values()) {
-			if (n == Nav.APPEARANCE) {
-				y += 8;
-				Render2D.hline(g, px + 22, y, SIDEBAR - 44, Colors.withAlpha(0xFFFFFFFF, 0.07f));
-				y += 10;
-			}
-			NavItem item = navItems.get(n);
-			item.bounds(px + 12, y, SIDEBAR - 24, itemH);
-			draw(g, item);
-			y += itemH + gap;
-		}
-
-		// Footer: version and save state
-		float fy = py + ph - 26;
-		boolean dirty = nocturne.config().isDirty();
-		Render2D.circle(g, px + 24, fy + 3, 2, dirty ? Theme.WARNING : Theme.accent());
-		Text.draw(g, "v" + nocturne.version(), FontRole.SMALL, px + 31, fy, Theme.TEXT_SECONDARY);
-		String profile = Text.ellipsize(nocturne.profiles().active(), FontRole.SMALL, 80);
-		Text.drawRight(g, profile, FontRole.SMALL, px + SIDEBAR - 18, fy, Theme.TEXT_MUTED);
+		float margin = Math.max(16, viewW * 0.035f);
+		// Modules spread over the whole sky; the other pages are easier to read in a narrower column.
+		float w = Math.min(activePage() instanceof ModulesPage ? 1040 : 780, viewW - margin * 2);
+		float y = 16;
+		renderContent(g, (viewW - w) / 2, y, w, Math.min(600, viewH - y - MoonDial.HEIGHT - 6), mx, my);
+		dial.render(g, viewW, viewH, openProgress);
 	}
 
 	private void renderContent(GuiGraphics g, float x, float y, float w, float h, double mx, double my) {
@@ -251,42 +195,62 @@ public final class ClickGuiScreen extends NocturneScreen {
 			shownPage = current;
 		}
 		float pageT = pageAnim.update(1f);
-		float padX = 26;
-		float cx = x + padX;
-		float cw = w - padX - 22;
-		float top = y + 22;
 
-		// Header-right: search and close (always available)
-		float searchW = 170;
-		close.bounds(x + w - 22 - 20, top, 20, 20);
+		// Header: always in place, so the search field never moves.
+		float searchW = Math.min(180, w * 0.3f);
+		close.bounds(x + w - 20, y + 1, 20, 20);
 		draw(g, close);
-		search.bounds(close.x - 8 - searchW, top, searchW, 20);
+		search.bounds(close.x - 8 - searchW, y, searchW, 22);
 		draw(g, search);
 		float actionsW = current.headerActionsWidth();
-		if (actionsW > 0) current.renderHeaderActions(g, search.x - 10, top, 20);
+		if (actionsW > 0) current.renderHeaderActions(g, search.x - 8, y, 22);
 
 		Matrix3x2fStack pose = g.pose();
 		pose.pushMatrix();
-		pose.translate(0, (1 - pageT) * 6);
+		pose.translate(0, (1 - pageT) * 8 + (1 - openProgress) * 12);
 		float previousAlpha = Render2D.pushAlpha(pageT);
-		float contentTop;
-		if (current.customHeader()) {
-			contentTop = top;
+		float titleW = w - searchW - 72 - (actionsW > 0 ? actionsW + 8 : 0);
+		Render2D.image(g, Render2D.LOGO, x, y - 1, 25, 25, 0xFFFFFFFF);
+		String line = (current.eyebrow() + "  ·  v" + nocturne.version() + "  ·  " + nocturne.profiles().active()).toUpperCase(Locale.ROOT);
+		line = Text.ellipsize(line, FontRole.SMALL, titleW * 0.8f);
+		float end = x + 33 + Text.drawTracked(g, line, FontRole.SMALL, x + 33, y - 1, Colors.mix(Theme.TEXT_SECONDARY, Theme.accent(), 0.5f), 1.0f);
+		// Unsaved changes, written to disk a moment later.
+		if (nocturne.config().isDirty()) Render2D.circle(g, end + 6, y + 1.5f, 2, Theme.WARNING);
+		Text.draw(g, Text.ellipsize(current.title(), FontRole.TITLE, titleW), FontRole.TITLE, x + 33, y + 10, Theme.TEXT_PRIMARY);
+		float top = y + 34, pageH = h - 34;
+		if (current instanceof ModulesPage) {
+			current.render(g, x, top, w, pageH, mx, my);
 		} else {
-			String eyebrow = current.eyebrow().toUpperCase(Locale.ROOT);
-			Text.drawTracked(g, eyebrow, FontRole.SMALL, cx, top + 2, Colors.mix(Theme.TEXT_SECONDARY, Theme.accent(), 0.7f), 1.3f);
-			Text.draw(g, current.title(), FontRole.TITLE, cx, top + 14, Theme.TEXT_PRIMARY);
-			contentTop = top + 44;
+			glass(g, x, top, w, pageH);
+			current.render(g, x + 16, top + 16, w - 32, pageH - 32, mx, my);
 		}
-		current.render(g, cx, contentTop, cw, y + h - 20 - contentTop, mx, my);
 		Render2D.setAlpha(previousAlpha);
 		pose.popMatrix();
+	}
+
+	private void glass(GuiGraphics g, float x, float y, float w, float h) {
+		Render2D.glow(g, x + w / 2, y + h, w * 0.6f, 60, Colors.withAlpha(Theme.accent(), 0.22f));
+		Render2D.roundRect(g, x, y, w, h, RADIUS, Colors.withAlpha(Theme.MIDNIGHT, nocturne.appearance().panelAlpha() * 0.8f));
+		Render2D.roundOutline(g, x, y, w, h, RADIUS, Colors.withAlpha(0xFFFFFFFF, 0.12f));
+		// Lit from below, by the moons.
+		Render2D.gradientH(g, x + w * 0.2f, y + h - Render2D.pixel(g), w * 0.3f, Render2D.pixel(g), 0, Colors.withAlpha(Theme.accent2(), 0.8f));
+		Render2D.gradientH(g, x + w * 0.5f, y + h - Render2D.pixel(g), w * 0.3f, Render2D.pixel(g), Colors.withAlpha(Theme.accent2(), 0.8f), 0);
+	}
+
+	/** The moons along the bottom are the only ones in this sky. */
+	@Override
+	protected void renderScene(GuiGraphics g, float px, float py) {
+		NightScene.draw(g, width, height, px, py, 0, 0, 0.17f);
 	}
 
 	// ------------------------------------------------------------------ input
 
 	@Override
 	protected boolean onScroll(double mx, double my, double amount) {
+		if (dial.contains(mx, my)) {
+			dial.turn(amount > 0 ? -1 : 1);
+			return true;
+		}
 		return activePage().scroll(mx, my, amount);
 	}
 

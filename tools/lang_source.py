@@ -38,6 +38,9 @@ for k, en, fr in [
     ("keybinds", "Keybinds", "Raccourcis"), ("profiles", "Profiles", "Profils"), ("settings", "Settings", "Paramètres"),
 ]:
     add(f"nocturne.nav.{k}", en, fr)
+add("nocturne.sky.hint", "Click a module to switch it on or off", "Clique sur un module pour l'activer ou le désactiver")
+add("nocturne.sky.count", "on out of %s", "actifs sur %s")
+add("nocturne.nav.resource_packs.short", "Packs", "Packs")
 add("nocturne.nav.resource_packs", "Resource packs", "Packs de ressources")
 add("nocturne.page.packs.eyebrow", "Modrinth", "Modrinth")
 add("nocturne.packs.search", "Search resource packs…", "Rechercher des packs…")
@@ -97,28 +100,18 @@ add("nocturne.section.preview", "Preview", "Aperçu")
 # --------------------------------------------------------------------------- overview
 # Main menu
 add("nocturne.menu.singleplayer", "Singleplayer", "Solo")
-add("nocturne.menu.singleplayer.desc", "Your worlds, or a new one.", "Tes mondes, ou un nouveau.")
 add("nocturne.menu.multiplayer", "Multiplayer", "Multijoueur")
-add("nocturne.menu.multiplayer.desc", "Your servers and LAN games.", "Tes serveurs et les parties en réseau local.")
 add("nocturne.menu.realms", "Realms", "Realms")
-add("nocturne.menu.realms.desc", "Worlds hosted by Minecraft Realms.", "Les mondes hébergés par Minecraft Realms.")
 add("nocturne.menu.nocturne", "Nocturne", "Nocturne")
-add("nocturne.menu.nocturne.desc", "Modules, HUD, appearance and profiles.", "Modules, HUD, apparence et profils.")
 add("nocturne.menu.mods", "Mods", "Mods")
-add("nocturne.menu.mods.desc", "Installed mods and their settings.", "Les mods installés et leurs réglages.")
 add("nocturne.menu.options", "Options", "Options")
-add("nocturne.menu.options.desc", "Video, sound, controls and language.", "Vidéo, son, commandes et langue.")
 add("nocturne.menu.quit", "Quit", "Quitter")
-add("nocturne.menu.section.play", "Play", "Jouer")
-add("nocturne.menu.section.client", "Client", "Client")
-add("nocturne.menu.quit.desc", "Close the game.", "Fermer le jeu.")
 add("nocturne.menu.resume.world", "Resume world", "Reprendre le monde")
 add("nocturne.menu.resume.server", "Rejoin server", "Rejoindre le serveur")
 add("nocturne.menu.greeting.morning", "Good morning, %s", "Bonjour, %s")
 add("nocturne.menu.greeting.afternoon", "Good afternoon, %s", "Bon après-midi, %s")
 add("nocturne.menu.greeting.evening", "Good evening, %s", "Bonsoir, %s")
 add("nocturne.menu.greeting.night", "Good night, %s", "Bonne nuit, %s")
-add("nocturne.menu.hint", "↑ ↓  Enter  ·  R to resume", "↑ ↓  Entrée  ·  R pour reprendre")
 add("nocturne.menu.vanilla", "Vanilla menu", "Menu vanilla")
 add("nocturne.menu.back_to_nocturne", "Nocturne menu", "Menu Nocturne")
 setting("nocturne.preferences.custom_main_menu", "Nocturne main menu", "Menu principal Nocturne", "Replace Minecraft's title screen with Nocturne's.", "Remplace l'écran titre de Minecraft par celui de Nocturne.")
@@ -1143,6 +1136,109 @@ module("menu_music", "Menu Music", "Musique du menu", "Soft music while the Noct
 setting("nocturne.module.menu_music.track", "Track", "Morceau")
 setting("nocturne.module.menu_music.volume", "Volume", "Volume")
 enum("menutrack", {"indigo": ("Indigo Night", "Nuit indigo"), "velours": ("Velvet", "Velours"), "cristal": ("Crystal", "Cristal"), "neon": ("Neon", "Néon"), "cosmos": ("Cosmos", "Cosmos")})
+
+
+# --------------------------------------------------------------------------- main menu: the sky
+for k, en, fr in [
+    ("resume", "Resume", "Reprendre"), ("character", "Character", "Personnage"), ("packs", "Content", "Contenu"),
+    ("singleplayer.desc", "Your worlds are waiting where you left them.", "Tes mondes t'attendent là où tu les as laissés."),
+    ("multiplayer.desc", "Join your friends and your favourite servers.", "Retrouve tes amis et tes serveurs préférés."),
+    ("nocturne.desc", "Shape your client: modules, HUD, colours and friends.", "Façonne ton client : modules, HUD, couleurs et amis."),
+    ("character.desc", "Your skins, your accounts, your look.", "Tes skins, tes comptes, ton style."),
+    ("mods.desc", "Everything installed, and its settings.", "Tout ce qui est installé, et ses réglages."),
+    ("packs.desc", "Resource packs and Nocturne profiles.", "Packs de ressources et profils Nocturne."),
+    ("options.desc", "Picture, sound, controls and language.", "Image, son, commandes et langue."),
+    ("kicker.singleplayer", "Your worlds", "Tes mondes"), ("kicker.multiplayer", "Together", "Ensemble"),
+    ("kicker.nocturne", "Your client", "Ton client"), ("kicker.character", "Your identity", "Ton identité"),
+    ("kicker.mods", "Your collection", "Ta collection"), ("kicker.packs", "Your collection", "Ta collection"),
+    ("kicker.options", "Settings", "Réglages"),
+    ("go.resume", "Play now", "Jouer maintenant"), ("go.singleplayer", "See my worlds", "Voir mes mondes"),
+    ("go.multiplayer", "See my servers", "Voir mes serveurs"), ("go.nocturne", "Open Nocturne", "Ouvrir Nocturne"),
+    ("go.character", "Change skin", "Changer de skin"), ("go.mods", "Manage mods", "Gérer les mods"),
+    ("go.packs", "Find packs", "Trouver des packs"), ("go.options", "All options", "Toutes les options"),
+    ("card.new_world", "New world", "Nouveau monde"), ("card.new_world.desc", "Start from scratch", "Partir de zéro"),
+    ("card.realms.desc", "Hosted worlds", "Mondes hébergés"), ("card.accounts.desc", "Switch player", "Changer de joueur"),
+    ("card.combat.desc", "PvP modules", "Modules PvP"), ("card.hud.desc", "On screen", "À l'écran"),
+    ("card.appearance.desc", "Theme and colours", "Thème et couleurs"), ("card.chat.desc", "Friends", "Amis"),
+    ("card.resource_packs.desc", "From Modrinth", "Depuis Modrinth"), ("card.profiles.desc", "Your setups", "Tes configurations"),
+    ("card.video", "Video", "Vidéo"), ("card.video.desc", "Picture and FPS", "Image et FPS"),
+    ("card.sound", "Sound", "Son"), ("card.sound.desc", "Music and volume", "Musique et volume"),
+    ("card.controls", "Controls", "Commandes"), ("card.controls.desc", "Mouse and keys", "Souris et touches"),
+    ("card.language", "Language", "Langue"), ("card.language.desc", "Minecraft", "Minecraft"),
+    ("ago.now", "Just now", "À l'instant"), ("ago.minutes", "%s min ago", "Il y a %s min"), ("ago.hours", "%s h ago", "Il y a %s h"),
+    ("ago.yesterday", "Yesterday", "Hier"), ("ago.days", "%s days ago", "Il y a %s jours"),
+    ("hint", "← →  Turn the sky   ·   ↓  Shortcuts   ·   Enter  Open", "← →  Tourner le ciel   ·   ↓  Raccourcis   ·   Entrée  Ouvrir"),
+    ("hint.simple", "← →  Turn the sky   ·   Enter  Open", "← →  Tourner le ciel   ·   Entrée  Ouvrir"),
+    ("hint.resume", "← →  Turn the sky   ·   ↓  Shortcuts   ·   Enter  Open   ·   R  Resume", "← →  Tourner le ciel   ·   ↓  Raccourcis   ·   Entrée  Ouvrir   ·   R  Reprendre"),
+]:
+    add(f"nocturne.menu.{k}", en, fr)
+
+
+# --------------------------------------------------------------------------- server list
+for k, en, fr in [
+    ("title", "Multiplayer", "Multijoueur"), ("count", "%s servers  ·  %s online", "%s serveurs  ·  %s en ligne"),
+    ("direct", "Quick connect", "Connexion rapide"), ("add", "Add a server", "Ajouter un serveur"),
+    ("add.desc", "Give it a name and an address: it joins your list.", "Un nom, une adresse, et il rejoint ta liste."),
+    ("join", "Join", "Rejoindre"), ("edit", "Edit", "Modifier"), ("delete", "Remove", "Supprimer"),
+    ("state.online", "Online", "En ligne"), ("state.offline", "Offline", "Hors ligne"), ("state.pinging", "Reaching…", "Connexion…"),
+    ("state.incompatible", "Other version", "Autre version"), ("state.lan", "Local network", "Réseau local"),
+    ("players", "Players", "Joueurs"), ("ping", "Ping", "Ping"), ("version", "Version", "Version"),
+    ("offline.desc", "This server does not answer right now.", "Ce serveur ne répond pas pour le moment."),
+    ("form.add", "New server", "Nouveau serveur"), ("form.edit", "Edit server", "Modifier le serveur"),
+    ("form.direct", "Quick connect", "Connexion rapide"), ("form.delete", "Remove this server?", "Supprimer ce serveur ?"),
+    ("form.delete.desc", "%s will leave your list. You can add it again at any time.", "%s quittera ta liste. Tu pourras toujours le rajouter."),
+    ("form.name", "Name", "Nom"), ("form.address", "Address", "Adresse"), ("form.save", "Save", "Enregistrer"),
+    ("form.connect", "Connect", "Se connecter"), ("form.cancel", "Cancel", "Annuler"), ("form.packs", "Server resource packs", "Packs du serveur"),
+    ("form.packs.prompt", "Ask", "Demander"), ("form.packs.enabled", "Accept", "Accepter"), ("form.packs.disabled", "Refuse", "Refuser"),
+    ("form.invalid", "This address is not valid.", "Cette adresse n'est pas valide."),
+    ("default_name", "Minecraft server", "Serveur Minecraft"), ("vanilla", "Vanilla screen", "Écran vanilla"),
+    ("hint", "↑ ↓  Choose   ·   Enter  Join   ·   Shift + ↑ ↓  Move   ·   F5  Refresh   ·   Esc  Back", "↑ ↓  Choisir   ·   Entrée  Rejoindre   ·   Maj + ↑ ↓  Déplacer   ·   F5  Actualiser   ·   Échap  Retour"),
+]:
+    add(f"nocturne.servers.{k}", en, fr)
+
+
+# --------------------------------------------------------------------------- world list
+for k, en, fr in [
+    ("title", "Singleplayer", "Solo"), ("count", "%s worlds", "%s mondes"), ("count.one", "1 world", "1 monde"),
+    ("search", "Search a world", "Chercher un monde"), ("new", "New world", "Nouveau monde"),
+    ("new.kicker", "A blank page", "Page blanche"), ("new.desc", "Start from scratch, with your own rules.", "Pars de zéro, avec tes propres règles."),
+    ("none", "No world has that name.", "Aucun monde ne porte ce nom."), ("create", "Create", "Créer"),
+    ("play", "Play", "Jouer"), ("repair", "Repair", "Réparer"), ("details", "Find out more", "En savoir plus"),
+    ("edit", "Edit", "Modifier"), ("recreate", "Re-create", "Recréer"), ("delete", "Delete", "Supprimer"),
+    ("mode.survival", "Survival", "Survie"), ("mode.creative", "Creative", "Créatif"), ("mode.adventure", "Adventure", "Aventure"),
+    ("mode.spectator", "Spectator", "Spectateur"), ("mode.hardcore", "Hardcore", "Hardcore"),
+    ("commands", "Commands on", "Commandes activées"), ("experimental", "Experimental", "Expérimental"),
+    ("problem", "Attention", "Attention"), ("corrupted", "This world is damaged. Minecraft can try to repair it.", "Ce monde est abîmé. Minecraft peut essayer de le réparer."),
+    ("symlink", "This world contains links to other folders.", "Ce monde contient des liens vers d'autres dossiers."),
+    ("locked", "This world is already open in another game.", "Ce monde est déjà ouvert dans un autre jeu."),
+    ("conversion", "This world is too old: open it once in Minecraft 1.6.4 first.", "Ce monde est trop ancien : ouvre-le d'abord dans Minecraft 1.6.4."),
+    ("incompatible", "This world cannot be opened in this version (%s).", "Ce monde ne s'ouvre pas dans cette version (%s)."),
+    ("newer", "Last played in a newer version (%s): it may be damaged here.", "Joué dans une version plus récente (%s) : il risque d'être abîmé ici."),
+    ("form.edit", "Edit world", "Modifier le monde"), ("form.name", "Name", "Nom"), ("form.save", "Save", "Enregistrer"),
+    ("form.backup", "Back up", "Sauvegarde"), ("form.folder", "Folder", "Dossier"), ("form.more", "Advanced", "Avancé"),
+    ("form.delete", "Delete this world?", "Supprimer ce monde ?"),
+    ("form.delete.desc", "%s will be deleted for good, with everything you built in it.", "%s sera supprimé pour toujours, avec tout ce que tu y as construit."),
+    ("form.keep", "Keep it", "Le garder"),
+    ("hint", "← →  Choose   ·   Enter  Play   ·   Type to search   ·   Del  Delete   ·   Esc  Back", "← →  Choisir   ·   Entrée  Jouer   ·   Écris pour chercher   ·   Suppr  Supprimer   ·   Échap  Retour"),
+]:
+    add(f"nocturne.worlds.{k}", en, fr)
+
+
+# --------------------------------------------------------------------------- world creation
+for k, en, fr in [
+    ("title", "New world", "Nouveau monde"), ("line", "The planet is your world: it changes with every choice.", "La planète, c'est ton monde : elle change à chaque choix."),
+    ("name", "World name", "Nom du monde"), ("go", "Create the world", "Créer le monde"),
+    ("survival.desc", "Gather, build, survive.", "Récolte, construis, survis."), ("creative.desc", "Endless blocks, and you fly.", "Blocs infinis, et tu voles."),
+    ("hardcore.desc", "One life. No second chance.", "Une seule vie. Pas de retour."),
+    ("difficulty", "Difficulty", "Difficulté"), ("difficulty.locked", "Always Hard in Hardcore", "Toujours Difficile en Hardcore"),
+    ("type", "World type", "Type de monde"), ("seed", "Seed", "Graine"), ("seed.random", "Random", "Au hasard"), ("seed.roll", "Roll another world", "Tirer un autre monde"),
+    ("commands", "Commands", "Commandes"), ("commands.desc", "Allow /gamemode, /give and other cheats", "Autorise /gamemode, /give et les autres triches"),
+    ("structures", "Structures", "Structures"), ("structures.desc", "Villages, strongholds, shipwrecks…", "Villages, forteresses, épaves…"),
+    ("chest", "Bonus chest", "Coffre bonus"), ("chest.desc", "A few items next to where you start", "Quelques objets à côté de ton point de départ"),
+    ("rules", "Game rules", "Règles du jeu"), ("packs", "Data packs", "Packs de données"), ("experiments", "Experiments", "Expériences"),
+    ("hint", "Enter  Create   ·   Tab  Next   ·   Esc  Back", "Entrée  Créer   ·   Tab  Suivant   ·   Échap  Retour"),
+]:
+    add(f"nocturne.create.{k}", en, fr)
 
 
 def main():
