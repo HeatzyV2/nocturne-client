@@ -9,8 +9,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.repository.PackRepository;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+
 /** Resource packs shipped inside the mod (resources/resourcepacks/), switched on by their module. */
 final class BuiltinPacks {
+	/** What each module asked for since the last frame. */
+	private static final Map<BuiltinPacks, Optional<String>> WANTED = new LinkedHashMap<>();
+
 	private final String[] names;
 
 	BuiltinPacks(String... names) {
@@ -26,17 +33,29 @@ final class BuiltinPacks {
 		return Identifier.fromNamespaceAndPath(Nocturne.MOD_ID, name);
 	}
 
-	/** Selects one of the packs (or none) and reloads resources only when the selection changed. */
+	/**
+	 * Selects one of the packs (or none). Resources reload only when the selection really changed, and once for all the
+	 * modules: a profile being applied switches them off and on again.
+	 */
 	void select(String wanted) {
 		Minecraft mc = Minecraft.getInstance();
 		// Modules are all disabled on exit: the selection in options.txt must survive that.
 		if (mc == null || mc.options == null || !mc.isRunning()) return;
+		if (WANTED.isEmpty()) mc.schedule(BuiltinPacks::apply);
+		WANTED.put(this, Optional.ofNullable(wanted));
+	}
+
+	private static void apply() {
+		Minecraft mc = Minecraft.getInstance();
 		PackRepository repository = mc.getResourcePackRepository();
 		boolean changed = false;
-		for (String name : names) {
-			String pack = id(name).toString();
-			changed |= name.equals(wanted) ? repository.addPack(pack) : repository.removePack(pack);
+		for (var entry : WANTED.entrySet()) {
+			for (String name : entry.getKey().names) {
+				String pack = id(name).toString();
+				changed |= name.equals(entry.getValue().orElse(null)) ? repository.addPack(pack) : repository.removePack(pack);
+			}
 		}
-		if (changed) mc.options.updateResourcePacks(repository);
+		WANTED.clear();
+		if (changed && mc.isRunning()) mc.options.updateResourcePacks(repository);
 	}
 }
