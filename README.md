@@ -28,10 +28,14 @@ L'installeur n'est pas signé : si Windows SmartScreen s'affiche, choisis « Inf
 
 ## Ce qu'il y a dedans
 
-- **Combat :** CPS, touches, viseur, état de l'armure, combos, sprint automatique, outils pour le PvP cristal et ancre.
-- **Visuel :** zoom, luminosité, pseudos, particules, potions, couteaux et finitions, reflets, lucioles.
+- **Combat :** CPS, touches, viseur, état de l'armure, combos, sprint automatique, outils pour le PvP cristal et ancre,
+  vue d'équipe, flash à l'écran quand tu prends un coup.
+- **Cartes :** minicarte ronde ou carrée avec les vraies textures des blocs, grande carte en plein écran (touche **M**)
+  et carte 3D. Sous terre, la minicarte ne montre que la grotte où tu es.
+- **Visuel :** zoom, luminosité, pseudos, particules, potions, couteaux et finitions, reflets, lucioles,
+  objets posés au sol, couleur des cœurs et du ciel, blocage d'épée 1.8 (purement visuel).
 - **Utilitaires :** coordonnées, FPS, ping, points de passage, captures d'écran, carte Spotify avec paroles.
-- **Éditeur de HUD :** chaque élément se déplace, se redimensionne et se règle.
+- **Éditeur de HUD :** chaque élément se déplace, se redimensionne et se règle, scoreboard compris.
 - **Cosmos :** choisis une planète et tout le jeu prend son style, du ciel aux armes.
 - **Nocturne Online :** capes, badge, emotes, amis et messages entre joueurs de Nocturne.
 - **Profils :** autant de configurations que tu veux, à exporter et partager.
