@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nocturne Client, client PvP gratuit pour Minecraft 1.21.11</title>
+  <meta name="description" content="98 modules PvP, HUD et confort pour Minecraft 1.21.11, dans un menu où chaque catégorie est une planète. Mod Fabric gratuit, avec un launcher pour Windows.">
+  <meta name="theme-color" content="#070914">
+  <link rel="canonical" href="https://nocturneclient.fr/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/logo-512.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://nocturneclient.fr/">
+  <meta property="og:title" content="Nocturne Client">
+  <meta property="og:description" content="98 modules PvP, HUD et confort pour Minecraft 1.21.11. Gratuit.">
+  <meta property="og:image" content="https://nocturneclient.fr/assets/img/partage.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="assets/fonts/geist_semibold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="modulepreload" href="shaders.js">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#telecharger">Aller au téléchargement</a>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="veil" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="brand" href="#accueil"><img src="assets/favicon.svg" alt="" width="34" height="34">Nocturne</a>
+    <nav aria-label="Sections">
+      <a href="#planetes">Modules</a>
+      <a href="#monde">Créer un monde</a>
+      <a href="#ecrans">Menus</a>
+      <a href="#questions">Questions</a>
+    </nav>
+    <a class="btn small" href="#telecharger">Télécharger</a>
+  </header>
+
+  <nav class="dial" aria-label="Avancer dans la nuit"></nav>
+  <p class="clock" aria-hidden="true"><time>21:00</time></p>
+
+  <main>
+    <section id="accueil" class="hero" data-moon="Accueil">
+      <div class="hero-copy">
+        <h1><span><i>La nuit</i></span> <span><i>t'appartient.</i></span></h1>
+        <p class="lead">98 modules PvP, HUD et confort pour Minecraft 1.21.11, dans un menu où chaque catégorie est une planète.</p>
+        <div class="cta">
+          <a class="btn" href="#telecharger">Télécharger gratuitement</a>
+          <a class="btn ghost" href="#planetes">Faire le tour</a>
+        </div>
+        <p class="note">Launcher Windows ou mod Fabric <span data-version></span></p>
+      </div>
+    </section>
+
+    <section class="climb" aria-label="Présentation du menu">
+      <p class="climb-text">Appuie sur <kbd>Shift droit</kbd> en jeu et le ciel s'ouvre.</p>
+    </section>
+
+    <section id="planetes" class="planets" data-moon="Modules">
+      <div class="stage">
+        <h2 class="sr">Les modules, planète par planète</h2>
+        <div class="orbit" role="group" aria-label="Modules en orbite"></div>
+        <article data-planet="combat" style="--tint:#ff8a6b">
+          <h3>Combat</h3>
+          <p class="count"><b>22</b> modules</p>
+          <p>Ton CPS, ta portée et tes combos s'affichent pendant le duel. Entre deux matchs, le mannequin d'entraînement mesure tes dégâts par seconde.</p>
+        </article>
+        <article data-planet="visuel" style="--tint:#ffb1cb">
+          <h3>Visuel</h3>
+          <p class="count"><b>49</b> modules</p>
+          <p>Zoom fluide, vue libre, eau claire, ciel personnalisé. Pour te faire remarquer, il y a 22 couteaux en 3D, 13 familiers et 9 chapeaux.</p>
+        </article>
+        <article data-planet="crystal" style="--tint:#d99bff">
+          <h3>Crystal PvP</h3>
+          <p class="count"><b>5</b> modules</p>
+          <p>L'optimiseur masque un cristal dès que tu le frappes, sans attendre la réponse du serveur. Il est désactivé par défaut, car certains serveurs l'interdisent.</p>
+        </article>
+        <article data-planet="anchor" style="--tint:#ffc069">
+          <h3>Anchor PvP</h3>
+          <p class="count"><b>5</b> modules</p>
+          <p>Le son et l'effet de charge partent au moment du clic. Une alerte te prévient quand tu vas manquer de pierre lumineuse.</p>
+        </article>
+        <article data-planet="utilitaires" style="--tint:#8ec5ff">
+          <h3>Utilitaires</h3>
+          <p class="count"><b>17</b> modules</p>
+          <p>Points de passage, coordonnées du Nether, TPS du serveur, durabilité des outils. Le chat affiche l'heure et regroupe les messages répétés.</p>
+        </article>
+        <article data-planet="hud" style="--tint:#6fdcff">
+          <h3>HUD</h3>
+          <p class="count"><b>27</b> éléments à placer</p>
+          <p>Déplace chaque élément à la souris et change sa taille. La grille l'aligne pour toi. L'éditeur s'ouvre en jeu ou depuis le menu principal.</p>
+        </article>
+        <p class="hint">Clique sur un satellite pour allumer le module. En jeu, c'est le même geste.</p>
+      </div>
+    </section>
+
+    <section id="monde" class="world" data-moon="Créer un monde">
+      <div class="stage">
+        <form class="maker">
+          <h2>Écris une graine, regarde naître la planète.</h2>
+          <p>Cet écran existe dans le mod. En jeu, le dernier bouton crée un vrai monde.</p>
+          <label class="field" for="seed">Graine
+            <span><input id="seed" name="seed" type="text" value="nocturne" maxlength="32" autocomplete="off" spellcheck="false"><button type="button" id="dice">Au hasard</button></span>
+          </label>
+          <fieldset><legend>Type de monde</legend>
+            <label><input type="radio" name="kind" value="0" checked><span>Normal</span></label>
+            <label><input type="radio" name="kind" value="1"><span>Plat</span></label>
+            <label><input type="radio" name="kind" value="2"><span>Grands biomes</span></label>
+            <label><input type="radio" name="kind" value="3"><span>Amplifié</span></label>
+          </fieldset>
+          <fieldset><legend>Mode de jeu</legend>
+            <label><input type="radio" name="mode" value="0" checked><span>Survie</span></label>
+            <label><input type="radio" name="mode" value="2"><span>Créatif</span></label>
+            <label><input type="radio" name="mode" value="1"><span>Hardcore</span></label>
+          </fieldset>
+          <button class="btn" type="submit">Plonger dans ce monde</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="ecrans" class="screens" data-moon="Menus">
+      <div class="stage">
+        <h2>Tous les menus ont changé de ciel.</h2>
+        <figure>
+          <div class="frame">
+            <img src="assets/img/ecran-menu.webp" width="1600" height="900" loading="lazy" alt="Menu principal de Nocturne : une pleine lune au-dessus d'un lac, des lunes plus petites pour chaque page et le personnage du joueur">
+            <img src="assets/img/ecran-modules.webp" width="1600" height="900" loading="lazy" alt="Page Combat du menu Nocturne : une planète de lave et ses modules en orbite">
+            <img src="assets/img/ecran-multijoueur.webp" width="1600" height="900" loading="lazy" alt="Écran Multijoueur de Nocturne : la liste des serveurs à gauche, le serveur choisi à droite">
+            <img src="assets/img/ecran-solo.webp" width="1600" height="900" loading="lazy" alt="Écran Solo de Nocturne : les mondes en galerie, reflétés dans le lac">
+            <img src="assets/img/ecran-creation.webp" width="1600" height="900" loading="lazy" alt="Création de monde dans Nocturne : les réglages à gauche, la planète à droite">
+          </div>
+          <figcaption>
+            <p><b>Menu principal</b> Chaque page est une lune. Celle que tu regardes est pleine.</p>
+            <p><b>Modules</b> Un clic allume un module, ses réglages s'ouvrent à côté.</p>
+            <p><b>Multijoueur</b> Le ciel prend la couleur du serveur choisi. Ceux-ci sont des exemples.</p>
+            <p><b>Solo</b> Tes mondes sont exposés au bord du lac.</p>
+            <p><b>Nouveau monde</b> La planète que tu viens d'essayer, dans le jeu.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="together">
+      <div class="reveal">
+        <h2>Les joueurs Nocturne se reconnaissent.</h2>
+        <p>Une lune apparaît devant leur pseudo. Tu vois leurs capes, leurs emotes et leurs danses, et tu discutes avec tes amis sans quitter la partie.</p>
+        <p>Il faut un compte Microsoft. Ton token Minecraft reste sur ton PC, et un seul module coupe tout si tu préfères jouer seul.</p>
+      </div>
+      <img class="reveal" src="assets/img/ecran-messages.webp" width="854" height="480" loading="lazy" alt="La messagerie de Nocturne, ouverte sur une conversation entre amis">
+    </section>
+
+    <section id="telecharger" class="download" data-moon="Télécharger">
+      <h2>Installe-le avant l'aube.</h2>
+      <div class="ways">
+        <article class="reveal">
+          <h3>Avec le launcher</h3>
+          <p>Il installe Minecraft 1.21.11, Fabric et Nocturne, puis les garde à jour.</p>
+          <a class="btn" href="https://github.com/HeatzyV2/nocturne-client/releases/download/launcher-v1.1.0/Nocturne-Launcher-1.1.0-x64-setup.exe">Télécharger pour Windows</a>
+          <p class="note">Windows 10 ou 11, 64 bits. L'installeur n'est pas signé. Si SmartScreen s'affiche, ouvre « Informations complémentaires » puis « Exécuter quand même ».</p>
+        </article>
+        <article class="reveal">
+          <h3>À la main</h3>
+          <ol>
+            <li>Installe <a href="https://fabricmc.net/use/installer/">Fabric Loader</a> 0.20.1 ou plus récent.</li>
+            <li>Ajoute <a href="https://modrinth.com/mod/fabric-api/versions?g=1.21.11">Fabric API</a> pour 1.21.11.</li>
+            <li>Glisse les deux fichiers dans <code>.minecraft/mods</code>.</li>
+          </ol>
+          <a class="btn ghost" data-jar href="https://github.com/HeatzyV2/nocturne-client/releases/latest">Télécharger le mod</a>
+          <p class="note"><span data-version>Dernière version</span> <span data-size></span></p>
+        </article>
+      </div>
+    </section>
+
+    <section id="questions" class="questions" data-moon="Questions">
+      <h2>Avant de te lancer</h2>
+      <div>
+        <details><summary>Est-ce que je risque un ban ?</summary>
+          <p>Ça dépend du serveur, alors lis ses règles. Nocturne n'automatise aucun combat et n'affiche que ce que ton jeu connaît déjà. L'optimiseur de cristaux est le module le plus discuté. Il est éteint au départ, et un serveur peut le couper lui-même.</p></details>
+        <details><summary>C'est vraiment gratuit ?</summary>
+          <p>Oui, le mod et le launcher sont gratuits.</p></details>
+        <details><summary>Ça marche avec mes autres mods ?</summary>
+          <p>Nocturne se charge comme n'importe quel mod Fabric, à côté des tiens. Si l'un d'eux pose problème, ouvre un ticket <a href="https://github.com/HeatzyV2/nocturne-client/issues">sur GitHub</a> avec ton fichier de log.</p></details>
+        <details><summary>Je peux garder les menus de Minecraft ?</summary>
+          <p>Oui. Un lien en bas de chaque nouvel écran ouvre celui de Minecraft, et le menu principal se désactive dans les réglages.</p></details>
+        <details><summary>Le code est public ?</summary>
+          <p>Non. Le mod et le launcher se téléchargent <a href="https://github.com/HeatzyV2/nocturne-client/releases">sur GitHub</a>, mais le code n'est pas public. Demande avant de redistribuer les fichiers.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="#accueil"><img src="assets/favicon.svg" alt="" width="28" height="28">Nocturne</a>
+    <nav aria-label="Liens">
+      <a href="https://github.com/HeatzyV2/nocturne-client">GitHub</a>
+      <a href="https://github.com/HeatzyV2/nocturne-client/releases">Toutes les versions</a>
+      <a href="https://github.com/HeatzyV2/nocturne-client/issues">Signaler un bug</a>
+      <a href="assets/fonts/Geist-OFL.txt">Licence de la police</a>
+    </nav>
+    <p>Nocturne Client n'est pas affilié à Mojang ni à Microsoft. Minecraft est une marque de Mojang AB.</p>
+  </footer>
+</body>
+</html>
